@@ -26,5 +26,5 @@ export interface Member{
   name:string
   phone:string
   point:number
-  status:'active' | 'inactive'
+  status:'Active' | 'In-Active'
 }

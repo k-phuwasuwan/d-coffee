@@ -10,34 +10,14 @@
 
         <q-card-section class="q-pt-none">
           <q-form ref="form" @submit="onSubmit" @reset="onReset" class="q-gutter-md">
-            <q-input
-              filled
-              v-model="email"
-              label="Your email *"
-              hint="Name and surname"
-              lazy-rules
-              :rules="[(val) => (val && val.length > 0) || 'Please type something']"
-            />
+            <q-input filled v-model="email" label="Your email *" hint="Name and surname" lazy-rules
+              :rules="[(val) => (val && val.length > 0) || 'Please type something']" />
 
-            <q-input
-              filled
-              type="password"
-              v-model="password"
-              label="Your Password *"
-              lazy-rules
-              :rules="[(val) => (val !== null && val !== '') || 'Please type your password']"
-            />
+            <q-input filled type="password" v-model="password" label="Your Password *" lazy-rules
+              :rules="[(val) => (val !== null && val !== '') || 'Please type your password']" />
 
-            <q-select
-              filled
-              v-model="role"
-              :options="roleOptions"
-              label="Role *"
-              emit-value
-              map-options
-              lazy-rules
-              :rules="[(val) => !!val || 'Please select role']"
-            />
+            <q-select filled v-model="role" :options="roleOptions" label="Role *" emit-value map-options lazy-rules
+              :rules="[(val) => !!val || 'Please select role']" />
             <q-card-actions align="right" class="text-primary">
               <q-btn flat label="Cancel" type="reset" color="black" @click="reset" />
               <q-btn label="Add" type="submit" color="green" @click="save" />
