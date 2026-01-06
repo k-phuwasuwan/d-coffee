@@ -12,3 +12,19 @@ export interface User {
   password: string;
   role: string;
 }
+
+export interface Stock{
+  id:number;
+  name:string;
+  qty:number;
+  used:number;
+  exp:string
+
+}
+export interface Member{
+  id:number
+  name:string
+  phone:string
+  point:number
+  status:'active' | 'inactive'
+}
