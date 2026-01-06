@@ -5,10 +5,9 @@
         <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" />
 
         <q-toolbar-title
-          ><q-icon name="local_cafe" size="24px" class="q-mr-sm" /> D-Coffe
+          ><q-icon name="local_cafe" size="24px" class="q-mr-sm" /> D-Coffee
         </q-toolbar-title>
-
-        <div>Quasar v{{ $q.version }}</div>
+        
       </q-toolbar>
     </q-header>
 
