@@ -3,58 +3,69 @@ import type { RouteRecordRaw } from 'vue-router';
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
-    component: () => import('layouts/MainLayout.vue'),
-    children: [{ path: '', component: () => import('pages/IndexPage.vue') }],
+    component: () => import('layouts/FullScreen.vue'),
+    children: [{ path: '', component: () => import('pages/LoginPage.vue') }],
+    meta: { requiresAuth: false },
   },
   {
     path: '/home_page',
     component: () => import('layouts/MainLayout.vue'),
     children: [{ path: '', component: () => import('pages/HomePage.vue') }],
+    meta: { requiresAuth: true },
   },
   {
     path: '/attendance_page',
     component: () => import('layouts/MainLayout.vue'),
     children: [{ path: '', component: () => import('pages/AttendancePage.vue') }],
+    meta: { requiresAuth: true },
   },
-  {
-    path: '/login_page',
-    component: () => import('layouts/MainLayout.vue'),
-    children: [{ path: '', component: () => import('pages/LoginPage.vue') }],
-  },
+  // {
+  //   path: '/login_page',
+  //   component: () => import('layouts/FullScreen.vue'),
+  //   children: [{ path: '', component: () => import('pages/LoginPage.vue') }],
+  //   meta: { requiresAuth: false },
+  // },
   {
     path: '/member_page',
     component: () => import('layouts/MainLayout.vue'),
     children: [{ path: '', component: () => import('pages/MemberPage.vue') }],
+    meta: { requiresAuth: true },
   },
   {
     path: '/pos_page',
     component: () => import('layouts/MainLayout.vue'),
     children: [{ path: '', component: () => import('pages/PosPage.vue') }],
+    meta: { requiresAuth: true },
   },
   {
     path: '/product_page',
     component: () => import('layouts/MainLayout.vue'),
     children: [{ path: '', component: () => import('pages/ProductPage.vue') }],
+    meta: { requiresAuth: true },
   },
   {
     path: '/salary_page',
     component: () => import('layouts/MainLayout.vue'),
     children: [{ path: '', component: () => import('pages/SalaryPayMentPage.vue') }],
+    meta: { requiresAuth: true },
   },
   {
     path: '/stock_page',
     component: () => import('layouts/MainLayout.vue'),
     children: [{ path: '', component: () => import('pages/StockPage.vue') }],
+    meta: { requiresAuth: true },
   },
   {
     path: '/user_page',
     component: () => import('layouts/MainLayout.vue'),
     children: [{ path: '', component: () => import('pages/UserPage.vue') }],
+    meta: { requiresAuth: true },
   },
   {
     path: '/promotion_page',
     component: () => import('layouts/MainLayout.vue'),
     children: [{ path: '', component: () => import('pages/PromotionPage.vue') }],
+    meta: { requiresAuth: true },
   },
 
   // Always leave this as last one,

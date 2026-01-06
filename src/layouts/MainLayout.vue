@@ -4,10 +4,9 @@
       <q-toolbar>
         <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" />
 
-        <q-toolbar-title
-          ><q-icon name="local_cafe" size="24px" class="q-mr-sm" /> D-Coffee
+        <q-toolbar-title><q-icon name="local_cafe" size="24px" class="q-mr-sm" /> D-Coffee
         </q-toolbar-title>
-        
+        <div><q-btn icon="logout" @click="authStore.logout()"></q-btn></div>
       </q-toolbar>
     </q-header>
 
@@ -17,10 +16,7 @@
 
         <EssentialLink v-for="link in linksList" :key="link.title" v-bind="link" />
       </q-list>
-       <q-btn class="btnLogout" color="primary" style="width:200px">
-        <q-icon name="logout" size="24px" class="q-mr-sm" />
-        logout
-       </q-btn>
+
     </q-drawer>
 
     <q-page-container>
@@ -30,6 +26,8 @@
 </template>
 
 <script setup lang="ts">
+import { useAuthStore } from 'src/stores/authStore';
+const authStore = useAuthStore();
 import { ref } from 'vue';
 import EssentialLink, { type EssentialLinkProps } from 'components/EssentialLink.vue';
 
@@ -97,12 +95,11 @@ function toggleLeftDrawer() {
 }
 </script>
 <style scoped>
-.btnLogout{
-  display:flex;
+.btnLogout {
+  display: flex;
   margin-top: 200px;
   margin-left: 50px;
   text-align: center;
-  
-}
 
+}
 </style>
