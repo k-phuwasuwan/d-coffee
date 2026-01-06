@@ -16,9 +16,11 @@ export interface User {
 export interface Stock{
   id:number;
   name:string;
+  total:number;
   qty:number;
   used:number;
   exp:string
+  checkdate:string
 
 }
 export interface Member{
