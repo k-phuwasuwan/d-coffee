@@ -28,23 +28,30 @@
               :rules="[(val) => (val !== null && val !== '') || 'Please type your password']"
             />
 
-            <div>
-              <q-btn label="Submit" type="submit" color="primary" />
-              <q-btn label="Cancel" type="reset" color="primary" flat class="q-ml-sm" />
-            </div>
+            <q-select
+              filled
+              v-model="role"
+              :options="roleOptions"
+              label="Role *"
+              emit-value
+              map-options
+              lazy-rules
+              :rules="[(val) => !!val || 'Please select role']"
+            />
+            <q-card-actions align="right" class="text-primary">
+              <q-btn flat label="Cancel" type="reset" color="black" @click="reset" />
+              <q-btn label="Add" type="submit" color="green" @click="save" />
+            </q-card-actions>
           </q-form>
         </q-card-section>
-
-        <q-card-actions align="right" class="text-primary">
-          <q-btn flat label="Cancel" @click="reset" />
-          <q-btn flat label="Submit" @click="save" />
-        </q-card-actions>
       </q-card>
     </q-dialog>
     <q-table :columns="columns" :rows="userStore.users">
-      <template v-slot:body-cell-operation="{ row }">
-        <q-btn flat icon="edit" @click="edit(row)"></q-btn
-        ><q-btn flat icon="delete" @click="remove(row)"></q-btn>
+      <template v-slot:body-cell-operation="props">
+        <q-td :props="props">
+          <q-btn flat icon="edit" @click="edit(props.row)"></q-btn>
+          <q-btn flat icon="delete" @click="remove(props.row)"></q-btn>
+        </q-td>
       </template>
     </q-table>
   </q-page>
@@ -78,8 +85,14 @@ const columns: QTableColumn[] = [
     align: 'center',
   },
   {
+    name: 'role',
+    label: 'role',
+    field: 'role',
+    align: 'center',
+  },
+  {
     name: 'operation',
-    label: 'operation',
+    label: '',
     field: 'operation',
     align: 'center',
   },
@@ -102,11 +115,27 @@ function remove(row: User) {
   userStore.deleteUser(row);
 }
 
+const roleOptions = [
+  { label: 'Manager', value: 'manager' },
+  { label: 'Supervisor', value: 'supervisor' },
+  { label: 'Employee', value: 'employee' },
+];
+
 function onSubmit() {
   if (id.value === 0) {
-    userStore.addUser({ id: id.value, email: email.value, password: password.value, role: role.value });
+    userStore.addUser({
+      id: id.value,
+      email: email.value,
+      password: password.value,
+      role: role.value,
+    });
   } else {
-    userStore.updateUser({ id: id.value, email: email.value, password: password.value, role: role.value });
+    userStore.updateUser({
+      id: id.value,
+      email: email.value,
+      password: password.value,
+      role: role.value,
+    });
   }
   dialog.value = false;
   onReset();
@@ -118,9 +147,19 @@ function save() {
     .then((success) => {
       if (success) {
         if (id.value === 0) {
-          userStore.addUser({ id: id.value, email: email.value, password: password.value, role: role.value });
+          userStore.addUser({
+            id: id.value,
+            email: email.value,
+            password: password.value,
+            role: role.value,
+          });
         } else {
-          userStore.updateUser({ id: id.value, email: email.value, password: password.value, role: role.value });
+          userStore.updateUser({
+            id: id.value,
+            email: email.value,
+            password: password.value,
+            role: role.value,
+          });
         }
         dialog.value = false;
         onReset();
@@ -148,4 +187,3 @@ function onReset() {
   dialog.value = false;
 }
 </script>
-

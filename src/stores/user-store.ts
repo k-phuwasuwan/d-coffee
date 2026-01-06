@@ -26,7 +26,7 @@ export const useUserStore = defineStore('User', () => {
 
   let lastUserId = 3;
   function addUser(u: User) {
-    users.value.push({ ...u, id: lastUserId++ });
+    users.value.push({ ...u, id: ++lastUserId });
   }
 
   function deleteUser(u: User) {
