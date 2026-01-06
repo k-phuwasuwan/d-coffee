@@ -2,7 +2,7 @@
   <q-layout view="hHh Lpr fFf">
     <q-header elevated>
       <q-toolbar>
-        <q-toolbar-title> Quasar App </q-toolbar-title>
+        <q-toolbar-title> D-Coffee </q-toolbar-title>
 
 
       </q-toolbar>
