@@ -4,7 +4,9 @@
       <q-toolbar>
         <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" />
 
-        <q-toolbar-title> Quasar App </q-toolbar-title>
+        <q-toolbar-title
+          ><q-icon name="local_cafe" size="24px" class="q-mr-sm" /> D-Coffe
+        </q-toolbar-title>
 
         <div>Quasar v{{ $q.version }}</div>
       </q-toolbar>
@@ -12,7 +14,7 @@
 
     <q-drawer v-model="leftDrawerOpen" show-if-above bordered>
       <q-list>
-        <q-item-label header> Essential Links </q-item-label>
+        <q-item-label header> </q-item-label>
 
         <EssentialLink v-for="link in linksList" :key="link.title" v-bind="link" />
       </q-list>
@@ -30,46 +32,58 @@ import EssentialLink, { type EssentialLinkProps } from 'components/EssentialLink
 
 const linksList: EssentialLinkProps[] = [
   {
-    title: 'Docs',
-    caption: 'quasar.dev',
-    icon: 'school',
-    link: 'https://quasar.dev',
+    title: 'HomePage',
+    caption: 'HomePage',
+    icon: 'home',
+    link: '/home_page',
   },
   {
-    title: 'Github',
-    caption: 'github.com/quasarframework',
-    icon: 'code',
-    link: 'https://github.com/quasarframework',
+    title: 'PosPage',
+    caption: 'PosPage',
+    icon: 'point_of_sale',
+    link: 'pos_page',
   },
   {
-    title: 'Discord Chat Channel',
-    caption: 'chat.quasar.dev',
-    icon: 'chat',
-    link: 'https://chat.quasar.dev',
+    title: 'AttendancePage',
+    caption: 'AttendancePage',
+    icon: 'article',
+    link: '/attendance_page',
   },
   {
-    title: 'Forum',
-    caption: 'forum.quasar.dev',
-    icon: 'record_voice_over',
-    link: 'https://forum.quasar.dev',
+    title: 'MemberPage',
+    caption: 'MemberPage',
+    icon: 'person',
+    link: '/member_page',
   },
   {
-    title: 'Twitter',
-    caption: '@quasarframework',
-    icon: 'rss_feed',
-    link: 'https://twitter.quasar.dev',
+    title: 'ProductPage',
+    caption: 'ProductPage',
+    icon: 'inventory_2',
+    link: '/product_page',
   },
   {
-    title: 'Facebook',
-    caption: '@QuasarFramework',
-    icon: 'public',
-    link: 'https://facebook.quasar.dev',
+    title: 'SalaryPayMentPage',
+    caption: 'SalaryPayMentPage',
+    icon: 'payments',
+    link: '/salary_page',
   },
   {
-    title: 'Quasar Awesome',
-    caption: 'Community Quasar projects',
-    icon: 'favorite',
-    link: 'https://awesome.quasar.dev',
+    title: 'StockPage',
+    caption: 'StockPage',
+    icon: 'warehouse',
+    link: '/stock_page',
+  },
+  {
+    title: 'UserPage',
+    caption: 'UserPage',
+    icon: 'assignment_ind',
+    link: '/user_page',
+  },
+  {
+    title: 'PromotionPage',
+    caption: 'PromotionPage',
+    icon: 'sell',
+    link: '/promotion_page',
   },
 ];
 
