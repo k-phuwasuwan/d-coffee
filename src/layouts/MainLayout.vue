@@ -17,6 +17,10 @@
 
         <EssentialLink v-for="link in linksList" :key="link.title" v-bind="link" />
       </q-list>
+       <q-btn class="btnLogout" color="primary" style="width:200px">
+        <q-icon name="logout" size="24px" class="q-mr-sm" />
+        logout
+       </q-btn>
     </q-drawer>
 
     <q-page-container>
@@ -92,3 +96,13 @@ function toggleLeftDrawer() {
   leftDrawerOpen.value = !leftDrawerOpen.value;
 }
 </script>
+<style scoped>
+.btnLogout{
+  display:flex;
+  margin-top: 200px;
+  margin-left: 50px;
+  text-align: center;
+  
+}
+
+</style>
