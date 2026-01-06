@@ -68,7 +68,8 @@ function onSelect() {
 
 <style scoped>
 .product-card {
-  width: 100%;
+  width: 200px;
+  height: 100%;
   border-radius: 12px;
   overflow: hidden;
   background: whitesmoke;
@@ -112,7 +113,7 @@ function onSelect() {
   color: #fff;
   border-radius: 999px;
   font-weight: 600;
-  font-size: 0.85rem;
+  font-size: 15px;
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
 }
 .qty-badge {
@@ -138,7 +139,7 @@ function onSelect() {
   padding: 6px 8px;
   border-radius: 6px;
   font-weight: 600;
-  font-size: 0.78rem;
+  font-size: 15px;
 }
 
 .product-meta {
@@ -146,7 +147,7 @@ function onSelect() {
 }
 .product-name {
   font-weight: 800;
-  font-size: 0.96rem;
+  font-size: 20px;
   color: #332a20;
   white-space: nowrap;
   overflow: hidden;
