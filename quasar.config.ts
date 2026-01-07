@@ -116,7 +116,7 @@ export default defineConfig((ctx) => {
       // directives: [],
 
       // Quasar plugins
-      plugins: ['Notify','LocalStorage','SessionStorage'],
+      plugins: ['Notify', 'LocalStorage', 'SessionStorage'],
     },
 
     // animations: 'all', // --- includes all animations

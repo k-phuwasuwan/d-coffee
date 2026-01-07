@@ -12,7 +12,10 @@
               <img src="https://cdn.quasar.dev/img/boy-avatar.png">
             </q-avatar>
           </q-item-section>
-          <q-item-section>Image avatar<q-item-section>role</q-item-section></q-item-section>
+          <q-item-section><q-item-label>{{ authStore.user?.email || 'Guest' }}</q-item-label>
+            <q-item-label caption class="text-white">
+              {{ authStore.user?.role }}
+            </q-item-label></q-item-section>
 
         </q-item>
         <div><q-btn icon="logout" @click="confirmLogout = true"></q-btn></div>
@@ -41,7 +44,7 @@
       <q-list>
         <q-item-label header> </q-item-label>
 
-        <EssentialLink v-for="link in linksList" :key="link.title" v-bind="link" />
+        <EssentialLink v-for="link in filteredLinks" :key="link.title" v-bind="link" />
       </q-list>
 
     </q-drawer>
@@ -55,7 +58,7 @@
 <script setup lang="ts">
 import { useAuthStore } from 'src/stores/authStore';
 const authStore = useAuthStore();
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import EssentialLink, { type EssentialLinkProps } from 'components/EssentialLink.vue';
 import { useQuasar } from 'quasar';
 // import type { User } from 'src/Models';
@@ -68,54 +71,63 @@ const linksList: EssentialLinkProps[] = [
     caption: 'HomePage',
     icon: 'home',
     link: '/home_page',
+    roles: ['supervisor', 'manager', 'employee']
   },
   {
     title: 'PosPage',
     caption: 'PosPage',
     icon: 'point_of_sale',
     link: 'pos_page',
+    roles: ['supervisor', 'manager', 'employee']
   },
   {
     title: 'AttendancePage',
     caption: 'AttendancePage',
     icon: 'article',
     link: '/attendance_page',
+    roles: ['supervisor', 'manager']
   },
   {
     title: 'MemberPage',
     caption: 'MemberPage',
     icon: 'person',
     link: '/member_page',
+    roles: ['supervisor', 'manager']
   },
   {
     title: 'ProductPage',
     caption: 'ProductPage',
     icon: 'inventory_2',
     link: '/product_page',
+    roles: ['supervisor', 'manager']
   },
   {
     title: 'SalaryPayMentPage',
     caption: 'SalaryPayMentPage',
     icon: 'payments',
     link: '/salary_page',
+    roles: ['manager']
   },
   {
     title: 'StockPage',
     caption: 'StockPage',
     icon: 'warehouse',
     link: '/stock_page',
+    roles: ['supervisor', 'manager']
   },
   {
     title: 'UserPage',
     caption: 'UserPage',
     icon: 'assignment_ind',
     link: '/user_page',
+    roles: ['manager']
   },
   {
     title: 'PromotionPage',
     caption: 'PromotionPage',
     icon: 'sell',
     link: '/promotion_page',
+    roles: ['supervisor', 'manager']
   },
 ];
 
@@ -138,6 +150,15 @@ async function handleLogoutAction() {
   });
 
 }
+
+const filteredLinks = computed(() => {
+  const userRole = authStore.user?.role || '';
+
+  return linksList.filter(link => {
+    if (!link.roles) return true;
+    return link.roles.includes(userRole);
+  });
+});
 
 </script>
 <style scoped>

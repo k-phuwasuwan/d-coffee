@@ -36,13 +36,15 @@ export const useAuthStore = defineStore('auth', () => {
     }
     return false;
   }
+
   async function logout() {
     await router.push({ path: '/' });
     clearUserFromStorqge();
     user.value = null;
   }
+
   loadUserFromStorage();
-  return { login, isLogin, logout };
+  return { login, isLogin, logout, user };
 });
 
 if (import.meta.hot) {

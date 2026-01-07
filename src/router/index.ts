@@ -27,19 +27,27 @@ export default defineRouter(function (/* { store, ssrContext } */) {
   const Router = createRouter({
     scrollBehavior: () => ({ left: 0, top: 0 }),
     routes,
-
-    // Leave this as is and make changes in quasar.conf.js instead!
-    // quasar.conf.js -> build -> vueRouterMode
-    // quasar.conf.js -> build -> publicPath
     history: createHistory(process.env.VUE_ROUTER_BASE),
   });
+
   Router.beforeEach((to) => {
     const authStore = useAuthStore();
+    const userRole = authStore.user?.role;
     if (to.meta.requiresAuth && !authStore.isLogin) {
       return {
         path: '/login_page',
         query: { redirect: to.fullPath },
       };
+    }
+
+    if (to.meta.roles) {
+      const allowedRoles = to.meta.roles as string[];
+      if (!userRole || !allowedRoles.includes(userRole)) {
+        return {
+          path: '/home_page',
+          query: { redirect: to.fullPath },
+        };
+      }
     }
   });
 

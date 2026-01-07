@@ -17,6 +17,7 @@ export interface EssentialLinkProps {
   caption?: string;
   link?: string;
   icon?: string;
+  roles?: string[];
 }
 
 withDefaults(defineProps<EssentialLinkProps>(), {
