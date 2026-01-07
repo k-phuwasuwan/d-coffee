@@ -6,6 +6,15 @@
 
         <q-toolbar-title><q-icon name="local_cafe" size="24px" class="q-mr-sm" /> D-Coffee
         </q-toolbar-title>
+        <q-item clickable v-ripple>
+          <q-item-section avatar>
+            <q-avatar>
+              <img src="https://cdn.quasar.dev/img/boy-avatar.png">
+            </q-avatar>
+          </q-item-section>
+          <q-item-section>Image avatar<q-item-section>role</q-item-section></q-item-section>
+
+        </q-item>
         <div><q-btn icon="logout" @click="confirmLogout = true"></q-btn></div>
       </q-toolbar>
     </q-header>
@@ -49,6 +58,7 @@ const authStore = useAuthStore();
 import { ref } from 'vue';
 import EssentialLink, { type EssentialLinkProps } from 'components/EssentialLink.vue';
 import { useQuasar } from 'quasar';
+// import type { User } from 'src/Models';
 const $q = useQuasar();
 const confirmLogout = ref(false);
 

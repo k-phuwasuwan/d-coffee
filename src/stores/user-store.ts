@@ -22,10 +22,16 @@ export const useUserStore = defineStore('User', () => {
       password: '1234',
       role: 'employee',
     },
+    {
+      id: 4,
+      email: 'a',
+      password: '1234',
+      role: 'manager',
+    },
     
   ]);
 
-  let lastUserId = 3;
+  let lastUserId = 4;
   function addUser(u: User) {
     users.value.push({ ...u, id: ++lastUserId });
   }
