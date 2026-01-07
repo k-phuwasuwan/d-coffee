@@ -100,50 +100,58 @@
       </div>
 
       <q-dialog v-model="showFindMemberDialog" persistent>
-        <q-card style="min-width: 500px">
-          <q-card-section class="row items-center q-pa-md">
-            <div class="col">
-              <div class="text-h6">กรุณาระบุเบอร์สมาชิก</div>
-              <div style="
-                  width: 100px;
-                  height: 100px;
+        <q-card>
+          <q-card-section class="row items-center">
+            <div>
+              <div class="text-h4 flex flex-center">กรุณาระบุเบอร์สมาชิก</div>
+              <div class="text-h5" style="
+                  padding: 20px 0 0 0;
+                  width: 100%;
+                  height: 50px;
                   background-color: white;
                   text-align: center;
-                  border-color: black;
-                  border: 2;
                 ">
                 {{ phoneNumber }}
               </div>
-              <div>
-                <table border="1">
-                  <tr>
-                    <td><q-btn color="white" text-color="black" label="1" /></td>
-                    <td><q-btn color="white" text-color="black" label="2" /></td>
-                    <td><q-btn color="white" text-color="black" label="3" /></td>
-                  </tr>
-                  <tr>
-                    <td><q-btn color="white" text-color="black" label="4" /></td>
-                    <td><q-btn color="white" text-color="black" label="5" /></td>
-                    <td><q-btn color="white" text-color="black" label="6" /></td>
-                  </tr>
-                  <tr>
-                    <td><q-btn color="white" text-color="black" label="7" /></td>
-                    <td><q-btn color="white" text-color="black" label="8" /></td>
-                    <td><q-btn color="white" text-color="black" label="9" /></td>
-                  </tr>
-                  <tr>
-                    <td><q-btn color="white" text-color="black" label="0" /></td>
-                  </tr>
-                </table>
-              </div>
+            </div>
+
+          </q-card-section>
+
+          <q-separator />
+
+          <q-card-section class="row items-center q-pa-md justify-between">
+            <div style="margin:0 auto;">
+              <table border="1" style="">
+                <tr>
+                  <td><q-btn color="white" text-color="black" label="1" @click="insertPhoneNumber('1')" /></td>
+                  <td><q-btn color="white" text-color="black" label="2" @click="insertPhoneNumber('2')" /></td>
+                  <td><q-btn color="white" text-color="black" label="3" @click="insertPhoneNumber('3')" /></td>
+                </tr>
+                <tr>
+                  <td><q-btn color="white" text-color="black" label="4" @click="insertPhoneNumber('4')" /></td>
+                  <td><q-btn color="white" text-color="black" label="5" @click="insertPhoneNumber('5')" /></td>
+                  <td><q-btn color="white" text-color="black" label="6" @click="insertPhoneNumber('6')" /></td>
+                </tr>
+                <tr>
+                  <td><q-btn color="white" text-color="black" label="7" @click="insertPhoneNumber('7')" /></td>
+                  <td><q-btn color="white" text-color="black" label="8" @click="insertPhoneNumber('8')" /></td>
+                  <td><q-btn color="white" text-color="black" label="9" @click="insertPhoneNumber('9')" /></td>
+                </tr>
+                <tr>
+                  <td colspan="2"><q-btn style="width: 100%;" color="white" text-color="black" label="0"
+                      @click="insertPhoneNumber('0')" />
+                  </td>
+                  <td><q-btn color="white" text-color="black" label="<" @click="insertPhoneNumber('-')" /></td>
+                </tr>
+              </table>
             </div>
           </q-card-section>
 
           <q-separator />
 
           <q-card-actions align="right" class="q-pa-sm">
-            <q-btn flat label="ยกเลิก" v-close-popup @click="showCheckoutDialog = false" />
-            <q-btn label="ตกลง" color="primary" @click="confirmCheckout" />
+            <q-btn flat label="ยกเลิก" @click="showFindMemberDialog = false" />
+            <q-btn label="ตกลง" color="primary" @click="getmember" />
           </q-card-actions>
         </q-card>
       </q-dialog>
@@ -191,6 +199,7 @@ import { ref, computed } from 'vue';
 import ProductCard from 'src/components/ProductCard.vue';
 import type { Product } from 'src/Models';
 import { useQuasar } from 'quasar';
+import { useMemberStore } from 'src/stores/member-store';
 
 interface ProductItem {
   id: number;
@@ -208,6 +217,7 @@ const showEmptyCartDialog = ref(false);
 const showFindMemberDialog = ref(false);
 const memberName = ref('');
 const phoneNumber = ref('');
+const memberStore = useMemberStore();
 function setCategory(cat: 'All' | 'Coffee' | 'Beverage' | 'Bakery') {
   filterCategory.value = cat;
 }
@@ -314,6 +324,42 @@ function findmember() {
     return;
   }
   showFindMemberDialog.value = true;
+}
+
+function getmember() {
+  if (phoneNumber.value.length !== 10) {
+    $q.notify({
+      message: 'กรุณากรอกเบอร์โทรศัพท์ให้ครบถ้วน',
+      color: 'yellow-9',
+      position: 'top',
+    });
+    return;
+  }
+
+  const member = memberStore.getMemberByPhone(phoneNumber.value);
+
+  if (!member) {
+    $q.notify({
+      message: 'ไม่พบสมาชิกในระบบ',
+      color: 'red-5',
+      position: 'top',
+    });
+    return;
+  }
+
+  memberName.value = member.name;
+  showFindMemberDialog.value = false;
+}
+
+function insertPhoneNumber(key: string) {
+  if (key === '-' && phoneNumber.value.length > 0) {
+    phoneNumber.value = phoneNumber.value.slice(0, -1);
+    return;
+  }
+
+  if (phoneNumber.value.length < 10 && /^\d$/.test(key)) {
+    phoneNumber.value += key;
+  }
 }
 
 const sumPrice = computed(() => {
@@ -458,6 +504,15 @@ function getAmount(productId: number) {
   width: 32%;
   height: 60px;
   font-size: 25px;
+}
+
+.flex {
+  display: flex;
+}
+
+.flex-center {
+  justify-content: center;
+  align-items: center;
 }
 
 @media (max-width: 1100px) {
