@@ -5,48 +5,25 @@
         <div class="col left-col">
           <div class="pos-header row items-center q-mb-md">
             <div>
-              <q-btn
-                style="font-size: 20px; padding: 15px; margin-left: 16px"
-                :color="filterCategory === 'All' ? 'primary' : 'grey-10'"
-                label="All"
-                @click="setCategory('All')"
-                unelevated
-              />
-              <q-btn
-                style="font-size: 20px; padding: 15px; margin-left: 16px"
-                :color="filterCategory === 'Coffee' ? 'primary' : 'grey-10'"
-                label="Coffee"
-                @click="setCategory('Coffee')"
-                unelevated
-              />
-              <q-btn
-                style="font-size: 20px; padding: 15px; margin-left: 16px"
-                :color="filterCategory === 'Beverage' ? 'primary' : 'grey-10'"
-                label="Beverage"
-                @click="setCategory('Beverage')"
-                unelevated
-              />
-              <q-btn
-                style="font-size: 20px; padding: 15px; margin-left: 16px"
-                :color="filterCategory === 'Bakery' ? 'primary' : 'grey-10'"
-                label="Bakery"
-                @click="setCategory('Bakery')"
-                unelevated
-              />
+              <q-btn style="font-size: 20px; padding: 15px; margin-left: 16px"
+                :color="filterCategory === 'All' ? 'primary' : 'grey-10'" label="All" @click="setCategory('All')"
+                unelevated />
+              <q-btn style="font-size: 20px; padding: 15px; margin-left: 16px"
+                :color="filterCategory === 'Coffee' ? 'primary' : 'grey-10'" label="Coffee"
+                @click="setCategory('Coffee')" unelevated />
+              <q-btn style="font-size: 20px; padding: 15px; margin-left: 16px"
+                :color="filterCategory === 'Beverage' ? 'primary' : 'grey-10'" label="Beverage"
+                @click="setCategory('Beverage')" unelevated />
+              <q-btn style="font-size: 20px; padding: 15px; margin-left: 16px"
+                :color="filterCategory === 'Bakery' ? 'primary' : 'grey-10'" label="Bakery"
+                @click="setCategory('Bakery')" unelevated />
             </div>
             <q-card-actions align="center">
               <div class="text-h5">Total products: {{ filteredProducts.length }}</div>
             </q-card-actions>
             <div class="row items-center q-ml-md">
-              <q-input
-                dense
-                outlined
-                v-model="search"
-                placeholder="ค้นหาสินค้า..."
-                rounded
-                debounce="300"
-                hide-bottom-space
-              />
+              <q-input dense outlined v-model="search" placeholder="ค้นหาสินค้า..." rounded debounce="300"
+                hide-bottom-space />
             </div>
           </div>
 
@@ -68,15 +45,7 @@
             <q-card-section class="row items-center justify-between q-px-md q-pt-md sticky-header">
               <div class="text-h5">Cart</div>
               <div class="row items-center">
-                <q-btn
-                  size="sm"
-                  dense
-                  flat
-                  round
-                  icon="delete_sweep"
-                  @click="clearCart"
-                  title="Clear cart"
-                />
+                <q-btn size="sm" dense flat round icon="delete_sweep" @click="clearCart" title="Clear cart" />
               </div>
             </q-card-section>
 
@@ -85,11 +54,7 @@
             <q-card-section class="cart-list q-pa-none">
               <q-scroll-area style="height: 300px">
                 <div class="cart-table">
-                  <div
-                    v-for="item in productItems"
-                    :key="item.id"
-                    class="cart-row row items-center q-pa-sm"
-                  >
+                  <div v-for="item in productItems" :key="item.id" class="cart-row row items-center q-pa-sm">
                     <div class="col">
                       <div class="text-h6">{{ item.product.name }}</div>
                       <div class="text-h7">ราคา: {{ formatCurrency(item.product.price) }}</div>
@@ -124,20 +89,10 @@
               <div class="row q-mt-md" style="gap: 10px">
                 <q-btn class="right-col-btn" label="เงินสด" color="primary" @click="checkout" />
                 <q-btn class="right-col-btn" label="สแกนจ่าย" color="primary" @click="checkout" />
-                <q-btn
-                  class="right-col-btn"
-                  label="สะสมคะแนน"
-                  color="primary"
-                  @click="findmember"
-                />
+                <q-btn class="right-col-btn" label="สะสมคะแนน" color="primary" @click="findmember" />
                 <q-btn class="right-col-btn" label="พักบิล" color="primary" @click="checkout" />
                 <q-btn class="right-col-btn" label="เรียกบิล" color="primary" @click="checkout" />
-                <q-btn
-                  class="right-col-btn"
-                  label="สมัครสมาชิก"
-                  color="primary"
-                  @click="checkout"
-                />
+                <q-btn class="right-col-btn" label="สมัครสมาชิก" color="primary" @click="checkout" />
               </div>
             </q-card-section>
           </q-card>
@@ -149,16 +104,14 @@
           <q-card-section class="row items-center q-pa-md">
             <div class="col">
               <div class="text-h6">กรุณาระบุเบอร์สมาชิก</div>
-              <div
-                style="
+              <div style="
                   width: 100px;
                   height: 100px;
                   background-color: white;
                   text-align: center;
                   border-color: black;
                   border: 2;
-                "
-              >
+                ">
                 {{ phoneNumber }}
               </div>
               <div>
@@ -280,14 +233,14 @@ const products = ref<Product[]>([
   { id: 18, name: 'Affogato', price: 65, size: 'SML', image: 'coffee18.png' },
   { id: 19, name: 'Thai Milk Tea', price: 40, size: 'SML', image: 'beverage1.png' },
   { id: 20, name: 'Green Tea Latte', price: 45, size: 'SML', image: 'beverage2.png' },
-  { id: 21, name: 'Matcha Latte', price: 50, size: 'SML', image: 'beverage3.png' },
-  { id: 22, name: 'Lemon Tea', price: 40, size: 'SML', image: 'beverage4.png' },
-  { id: 23, name: 'Peach Tea', price: 45, size: 'SML', image: 'beverage5.png' },
-  { id: 24, name: 'Earl Grey Tea', price: 40, size: 'SML', image: 'beverage6.png' },
-  { id: 25, name: 'Oolong Milk Tea', price: 45, size: 'SML', image: 'beverage7.png' },
-  { id: 26, name: 'Honey Lemon Tea', price: 45, size: 'SML', image: 'beverage8.png' },
-  { id: 27, name: 'Cocoa', price: 45, size: 'SML', image: 'beverage9.png' },
-  { id: 28, name: 'Iced Cocoa', price: 50, size: 'SML', image: 'beverage10.png' },
+  { id: 21, name: 'Cocoa', price: 50, size: 'SML', image: 'beverage3.png' },
+  { id: 22, name: 'Iced Cocoa', price: 40, size: 'SML', image: 'beverage4.png' },
+  { id: 23, name: 'Matcha Latte', price: 45, size: 'SML', image: 'beverage5.png' },
+  { id: 24, name: 'Honey Lemon Tea', price: 40, size: 'SML', image: 'beverage6.png' },
+  { id: 25, name: 'Peach Tea', price: 45, size: 'SML', image: 'beverage7.png' },
+  { id: 26, name: 'Earl Grey Tea', price: 45, size: 'SML', image: 'beverage8.png' },
+  { id: 27, name: 'Boba Milk Tea', price: 45, size: 'SML', image: 'beverage9.png' },
+  { id: 28, name: 'Lemon Tea', price: 50, size: 'SML', image: 'beverage10.png' },
   { id: 29, name: 'Strawberry Smoothie', price: 60, size: 'SML', image: 'beverage11.png' },
   { id: 30, name: 'Blueberry Smoothie', price: 60, size: 'SML', image: 'beverage12.png' },
   { id: 31, name: 'Mango Smoothie', price: 60, size: 'SML', image: 'beverage13.png' },
@@ -462,6 +415,7 @@ function getAmount(productId: number) {
     background 0.12s ease,
     transform 0.12s ease;
 }
+
 .empty-clickable:hover {
   background: rgba(0, 0, 0, 0.03);
   transform: translateY(-2px);
@@ -505,18 +459,22 @@ function getAmount(productId: number) {
   height: 60px;
   font-size: 25px;
 }
+
 @media (max-width: 1100px) {
   .pos-container {
     width: 100%;
     padding: 8px;
   }
+
   .product-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+
   .right-col {
     display: none;
   }
 }
+
 @media (max-width: 640px) {
   .product-grid {
     grid-template-columns: repeat(1, 1fr);

@@ -2,6 +2,10 @@
   <q-card flat class="pd product-card">
     <div class="color image-wrap">
       <q-img :src="product.image" ratio="1" class="product-img" style="max-height: 300px" />
+      <q-badge v-if="product.status" class="status-badge" :color="product.status === 'new' ? 'green' : 'red'">
+        {{ product.status === 'new' ? 'NEW' : 'OUT OF STOCK' }}
+      </q-badge>
+
 
       <q-icon name="visibility" class="eye-icon" size="20px" @click.stop="emit('view', product)" />
     </div>
@@ -15,6 +19,7 @@
 
 <script setup lang="ts">
 interface PProduct {
+  status: string;
   name: string;
   price: number;
   image: string;
@@ -73,5 +78,16 @@ const emit = defineEmits(['view']);
 .product-card:hover .eye-icon {
   opacity: 1;
   transform: scale(1);
+}
+
+.status-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 6px;
+  z-index: 2;
 }
 </style>
