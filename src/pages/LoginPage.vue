@@ -2,39 +2,19 @@
   <q-page class="flex flex-center bg-grey-2">
     <q-card flat bordered class="login-card q-pa-lg shadow-2 text-brown-9">
       <q-card-section class="text-center">
-        <q-avatar
-          size="100px"
-          font-size="52px"
-          color="brown-5"
-          text-color="white"
-          icon="local_cafe"
-          class="q-mb-md"
-        />
+        <q-avatar size="100px" font-size="52px" color="brown-5" text-color="white" icon="local_cafe" class="q-mb-md" />
         <div class="text-h5 text-weight-bold">Welcome Back!</div>
         <div class="text-subtitle2 text-grey-7">กลิ่นกาแฟหอมๆ รอคุณอยู่...</div>
       </q-card-section>
 
       <q-card-section class="q-gutter-y-md">
-        <q-input
-          filled
-          v-model="username"
-          label="ชื่อผู้ใช้งาน"
-          color="brown-5"
-          label-color="brown-5"
-        >
+        <q-input filled v-model="username" label="ชื่อผู้ใช้งาน" color="brown-5" label-color="brown-5">
           <template v-slot:prepend>
             <q-icon name="person" color="brown-5" />
           </template>
         </q-input>
 
-        <q-input
-          filled
-          v-model="password"
-          type="password"
-          label="รหัสผ่าน"
-          color="brown-5"
-          label-color="brown-5"
-        >
+        <q-input filled v-model="password" type="password" label="รหัสผ่าน" color="brown-5" label-color="brown-5">
           <template v-slot:prepend>
             <q-icon name="lock" color="brown-5" />
           </template>
@@ -42,14 +22,8 @@
       </q-card-section>
 
       <q-card-section>
-        <q-btn
-          unelevated
-          rounded
-          color="brown-6"
-          label="เข้าสู่ระบบ"
-          class="full-width q-py-sm text-subtitle1"
-          @click="onLogin"
-        />
+        <q-btn unelevated rounded color="brown-6" label="เข้าสู่ระบบ" class="full-width q-py-sm text-subtitle1"
+          @click="onLogin" />
       </q-card-section>
 
       <q-card-section class="text-center q-pt-none">
@@ -79,8 +53,8 @@ const onLogin = async () => {
       color: 'positive',
       position: 'top',
     });
-    const redirectTo = route.query.redirect || '/home_page';
-    await router.push(redirectTo.toString());
+    const redirectToMange = route.query.redirect || '/home_page';
+    await router.push(redirectToMange.toString());
   } else if (username.value === '' || password.value === '') {
     $q.notify({
       message: 'กรุณากรอกชื่อผู้ใช้งานและรหัสผ่านให้ครบถ้วน',

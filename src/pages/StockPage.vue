@@ -1,10 +1,10 @@
 <template>
   <q-page padding>
     <div class="top-section">
-      <div class="row_justify-end"><q-btn icon="add" flat @click="dialog = true">เพิ่มวัตถุดิบ</q-btn></div>
       <q-input class="searchBar" rounded outlined v-model="filter" dense debounce="300" placeholder="ค้นหาชื่อวัตถุดิบ">
         <template #append><q-icon name="search" /></template>
       </q-input>
+      <div class="row_justify-end"><q-btn icon="add" @click="dialog = true">เพิ่มวัตถุดิบ</q-btn></div>
     </div>
 
     <q-dialog v-model="dialog" persistent>
@@ -50,13 +50,13 @@
 
 
 
-    <q-table style="text-align: center; height:500px ;" :columns="columns" :rows="stockStore.Stocks" :filter="filter"
-      table-header-class="bg-primary" :filter-method="filterByName">
-      <template v-slot:body-cell-edit="{ row }">
-        <q-btn flat icon="edit" @click="edit(row)"></q-btn>
-        <q-btn flat icon="delete" @click="remove(row)">
-          <template #default></template>
-        </q-btn>
+    <q-table dense :columns="columns" :rows="stockStore.Stocks" :filter="filter" table-header-class="bg-primary"
+      :filter-method="filterByName" v-model:pagination="pagination" :rows-per-page-options="[0]" style="height: 500px;">
+      <template v-slot:body-cell-operation="props">
+        <q-td :props="props">
+          <q-btn flat icon="edit" @click="edit(props.row)"></q-btn>
+          <q-btn flat icon="delete" @click="remove(props.row)"></q-btn>
+        </q-td>
       </template>
     </q-table>
 
@@ -69,13 +69,20 @@ import { ref } from 'vue'
 import type { Stock } from 'src/Models'
 import { type QTableColumn, type QForm } from 'quasar';
 import { useStockStore } from 'src/stores/stockStore';
+import type { QTableProps } from 'quasar'
+
+
+const pagination = ref<QTableProps['pagination']>({
+  page: 1,
+  rowsPerPage: 0
+})
 
 const filter = ref('')
-const id = ref(0)
+const id = ref()
 const name = ref('')
-const total = ref(0)
-const qty = ref(0)
-const used = ref(0)
+const total = ref()
+const qty = ref()
+const used = ref()
 const exp = ref('')
 const checkdate = ref('')
 const stockStore = useStockStore()
@@ -133,9 +140,9 @@ const columns: QTableColumn[] = [
   }
   ,
   {
-    name: 'edit',
+    name: 'operation',
     label: 'เเก้ไข',
-    field: 'edit',
+    field: 'operation',
     align: 'center'
   },
 
@@ -239,14 +246,12 @@ const filterByName = (
 .searchBar {
   width: 450px;
   display: flex;
-  justify-items: center;
   padding-bottom: 20px;
 
 }
 
 .row_justify-end {
-  display: flex;
-  text-align: right;
+  margin-left: auto;
   width: 150px;
   height: 20px;
 }

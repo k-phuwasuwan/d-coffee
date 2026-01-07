@@ -22,6 +22,7 @@ export const useUserStore = defineStore('User', () => {
       password: '1234',
       role: 'employee',
     },
+    
   ]);
 
   let lastUserId = 3;

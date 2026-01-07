@@ -86,7 +86,9 @@ interface SalaryRow {
   baseSalary: number
   ot: number
   paid: boolean
+  paydate: string
 }
+
 
 const salaryRows = ref<SalaryRow[]>(
   userStore.users.map(u => {
@@ -99,7 +101,8 @@ const salaryRows = ref<SalaryRow[]>(
       role: u.role,
       baseSalary: base,
       ot: otValue,
-      paid: false
+      paid: false,
+      paydate: getToday(),
     }
   })
 )
@@ -108,7 +111,7 @@ function netSalary(row: SalaryRow) {
   return row.baseSalary + row.ot
 }
 
-const columns: QTableColumn<SalaryRow>[] = [
+const columns: QTableColumn[] = [
   {
     name: 'email',
     label: 'Email',
@@ -141,6 +144,12 @@ const columns: QTableColumn<SalaryRow>[] = [
     field: row => netSalary(row),
     align: 'right',
     format: val => `฿ ${val.toLocaleString()}`
+  },
+  {
+    name: 'payDate',
+    label: 'วันที่จ่าย',
+    field: getToday(),
+    align: 'center'
   },
   {
     name: 'status',
@@ -193,4 +202,9 @@ function confirmPay() {
   selectedRow.value.paid = true
   confirmDialog.value = false
 }
+
+function getToday() {
+  return new Date().toISOString().slice(0, 10)
+}
+
 </script>

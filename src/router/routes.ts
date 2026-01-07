@@ -38,6 +38,12 @@ const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true },
   },
   {
+    path: '/pos_page_emp',
+    component: () => import('layouts/FullScreen.vue'),
+    children: [{ path: '', component: () => import('pages/PosPage.vue') }],
+    meta: { requiresAuth: true },
+  },
+  {
     path: '/product_page',
     component: () => import('layouts/MainLayout.vue'),
     children: [{ path: '', component: () => import('pages/ProductPage.vue') }],
