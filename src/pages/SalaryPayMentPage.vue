@@ -102,7 +102,7 @@ const salaryRows = ref<SalaryRow[]>(
       baseSalary: base,
       ot: otValue,
       paid: false,
-      paydate: getToday(),
+      paydate: ''
     }
   })
 )
@@ -148,8 +148,9 @@ const columns: QTableColumn[] = [
   {
     name: 'payDate',
     label: 'วันที่จ่าย',
-    field: getToday(),
-    align: 'center'
+    field: 'paydate',
+    align: 'center',
+    format: val => val ? val : ''
   },
   {
     name: 'status',
@@ -200,6 +201,7 @@ function openPayDialog(row: SalaryRow) {
 function confirmPay() {
   if (!selectedRow.value) return
   selectedRow.value.paid = true
+  selectedRow.value.paydate = getToday()
   confirmDialog.value = false
 }
 
