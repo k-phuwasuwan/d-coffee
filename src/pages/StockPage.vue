@@ -33,11 +33,6 @@
               val => val !== null && val !== '' || 'โปรดใส่วันหมดอายุ'
             ]" />
 
-
-            <div>
-
-              <q-btn label="Reset" type="reset" color="primary" flat class="q-ml-sm" />
-            </div>
           </q-form>
         </q-card-section>
 

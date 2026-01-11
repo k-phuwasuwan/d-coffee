@@ -2,6 +2,7 @@ import { defineStore, acceptHMRUpdate } from 'pinia';
 import { ref,computed } from 'vue';
 import { type Stock } from 'src/Models';
 import { type StockDisplayItem } from 'src/Models';
+import { type StockHistory} from 'src/Models';
 
 
 export const useStockStore = defineStore('Stock', () => {
@@ -468,6 +469,11 @@ export const useStockStore = defineStore('Stock', () => {
   ]);
   let lastId = 50;
 
+  const history = ref<StockHistory[]>([]);
+  const addHistory = (record: StockHistory) => {
+    history.value.unshift(record);
+  };
+
   const formattedStocks = computed<StockDisplayItem[]>(() => {
     return Stocks.value.map((s) => ({
       id: s.id,
@@ -520,6 +526,8 @@ export const useStockStore = defineStore('Stock', () => {
     getStockById,
     hasEnoughIngredients,
     missingIngredients,
+    history,
+    addHistory
   };
 });
 

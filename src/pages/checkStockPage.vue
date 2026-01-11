@@ -56,9 +56,62 @@
       </div>
     </div>
     <div>
-      ประวัติการเช็ค
+      <div class="col-12 q-mt-xl">
+        <q-table title="ประวัติการตรวจ Stock" :rows="stockStore.history" :columns="historyColumns" row-key="id" flat
+          bordered>
+          <template v-slot:body-cell-items="props">
+            <q-td :props="props">
+              <div v-for="(item, index) in props.value" :key="index">
+                <q-badge outline color="grey-8" class="q-ma-xs">
+                  {{ item.name }} ({{ item.amount }})
+                </q-badge>
+              </div>
+            </q-td>
+          </template>
+        </q-table>
+      </div>
     </div>
   </q-page>
+  <q-dialog v-model="showReport">
+    <q-card style="min-width: 400px; border-radius: 15px;">
+      <q-card-section class="bg-primary text-white row items-center">
+        <div class="text-h6">ใบสรุปการเบิกใช้งาน</div>
+        <q-space />
+        <q-btn icon="close" flat round dense v-close-popup />
+      </q-card-section>
+
+      <q-card-section class="q-pa-md">
+        <div class="text-center q-mb-md">
+          <div class="text-h5 text-bold">STOCK REPORT</div>
+          <div class="text-caption text-grey-7">วันที่บันทึก: {{ reportDate }}</div>
+        </div>
+
+        <q-separator dashed class="q-my-md" />
+
+        <div class="row text-bold q-pb-sm">
+          <div class="col-8">รายการ</div>
+          <div class="col-4 text-right">จำนวนที่ใช้</div>
+        </div>
+
+        <div v-for="item in reportItems" :key="item.id" class="row q-py-xs">
+          <div class="col-8">{{ item.name }}</div>
+          <div class="col-4 text-right text-primary text-bold">{{ item.useAmount }}</div>
+        </div>
+
+        <q-separator dashed class="q-my-md" />
+
+        <div class="row items-center justify-between text-h6">
+          <div>รวมทั้งสิ้น</div>
+          <div>{{reportItems.reduce((sum, item) => sum + item.useAmount, 0)}} รายการ</div>
+        </div>
+      </q-card-section>
+
+      <q-card-actions align="center" class="q-pb-md">
+        <q-btn outline color="primary" icon="print" label="พิมพ์ใบรีพอร์ต" @click="printReport" />
+        <q-btn unelevated color="primary" label="ตกลง" v-close-popup />
+      </q-card-actions>
+    </q-card>
+  </q-dialog>
 </template>
 
 <script setup lang="ts">
@@ -67,19 +120,29 @@ import { useQuasar } from 'quasar';
 import { useStockStore } from 'src/stores/stockStore';
 import type { QTableProps } from 'quasar';
 import type { StockDisplayItem, StockUsageItem } from 'src/Models';
+import { useAuthStore } from 'src/stores/authStore';
+import type { StockHistory } from 'src/Models';
 
 const pagination = ref<QTableProps['pagination']>({
   page: 1,
   rowsPerPage: 0
 })
+const printReport = () => {
+  window.print();
+};
 const stockStore = useStockStore();
 const $q = useQuasar();
 const filter = ref('')
-
 const usageItems = ref<StockUsageItem[]>([]);
 const selectedItem = ref<StockDisplayItem | null>(null);
 const checkStocks = stockStore.formattedStocks;
-
+const authStore = useAuthStore();
+const showReport = ref(false);
+const reportItems = ref<StockUsageItem[]>([]);
+const now = new Date();
+const reportDateStr = now.toLocaleString('th-TH');
+const reportDate = ref('');
+const currentUser = authStore.user?.email || 'Unknown User';
 
 const filterByName = (
   rows: readonly StockDisplayItem[],
@@ -115,6 +178,35 @@ const onRowClick = (_evt: unknown, row: StockDisplayItem) => {
   }
 };
 
+const historyColumns: QTableProps['columns'] = [
+  {
+    name: 'date',
+    label: 'วันที่/เวลา',
+    field: 'date',
+    align: 'left',
+    sortable: true
+  },
+  {
+    name: 'checker',
+    label: 'ผู้ตรวจสอบ',
+    field: 'checker',
+    align: 'left'
+  },
+  {
+    name: 'items',
+    label: 'รายการที่เบิก (จำนวน)',
+    field: 'items',
+    align: 'left'
+  },
+  {
+    name: 'totalAmount',
+    label: 'รวม (ชิ้น)',
+    field: 'totalAmount',
+    align: 'center',
+    sortable: true
+  }
+];
+
 const increase = (item: StockUsageItem) => {
   if (item.useAmount < item.maxAmount) item.useAmount++;
 };
@@ -135,6 +227,17 @@ const clearAll = () => {
 const confirmUsage = () => {
   if (usageItems.value.length === 0) return;
 
+
+  const newHistory: StockHistory = {
+    id: `REC-${now.getTime()}`,
+    date: reportDateStr,
+    checker: currentUser,
+    items: usageItems.value.map(i => ({ name: i.name, amount: i.useAmount })),
+    totalAmount: usageItems.value.reduce((sum, i) => sum + i.useAmount, 0)
+  };
+
+  stockStore.addHistory(newHistory);
+
   usageItems.value.forEach((item) => {
     const original = stockStore.Stocks.find(s => s.id === item.id);
     if (original) {
@@ -145,7 +248,10 @@ const confirmUsage = () => {
       });
     }
   });
-
+  reportItems.value = [...usageItems.value];
+  reportDate.value = reportDateStr;
+  clearAll();
+  showReport.value = true;
   $q.notify({
     type: 'positive',
     message: `บันทึกการใช้งาน ${usageItems.value.length} รายการเรียบร้อยแล้ว`,
@@ -157,16 +263,41 @@ const confirmUsage = () => {
 };
 
 const columns: QTableProps['columns'] = [
-  { name: 'id', label: 'Id', field: 'id', align: 'left' },
-  { name: 'name', label: 'ชื่อวัตถุดิบ', field: 'name', align: 'left' },
-  { name: 'amount', label: 'คงเหลือ', field: 'amount', align: 'center' },
-  { name: 'exp', label: 'วันหมดอายุ', field: 'exp', align: 'left' },
+  {
+    name: 'id',
+    label: 'Id',
+    field: 'id',
+    align: 'left'
+  },
+  {
+    name: 'name',
+    label: 'ชื่อวัตถุดิบ',
+    field: 'name',
+    align: 'left'
+  },
+  {
+    name: 'amount',
+    label: 'คงเหลือ',
+    field: 'amount',
+    align: 'center'
+  },
+  {
+    name: 'exp',
+    label: 'วันหมดอายุ',
+    field: 'exp',
+    align: 'left'
+  },
 ];
 </script>
 
 <style scoped>
 .border-bottom {
   border-bottom: 1px solid #eeeeee;
+}
+
+.searchBar {
+  width: 300px;
+  margin-bottom: 5px;
 }
 
 .cart-row:hover {

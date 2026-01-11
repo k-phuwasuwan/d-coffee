@@ -44,3 +44,11 @@ export interface StockUsageItem {
   useAmount: number;
   maxAmount: number; 
 }
+
+export interface StockHistory {
+  id: string;
+  date: string;
+  checker: string;
+  items: { name: string; amount: number }[];
+  totalAmount: number;
+}
