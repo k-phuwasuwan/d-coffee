@@ -136,6 +136,13 @@ const linksList: EssentialLinkProps[] = [
     link: '/promotion_page',
     roles: ['supervisor', 'manager']
   },
+  {
+    title: 'ReceiptPage',
+    caption: 'ReceiptPage',
+    icon: 'sell',
+    link: '/receipt_page',
+    roles: ['supervisor', 'manager']
+  },
 ];
 
 const leftDrawerOpen = ref(false);
