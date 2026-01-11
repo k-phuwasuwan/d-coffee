@@ -1,5 +1,7 @@
 <template>
   <q-page padding>
+    <div class="text-h5 q-mb-md">Receipt</div>
+
     <q-table flat bordered dense hide-pagination :rows-per-page-options="[0]" :rows="rows" :columns="columns"
       row-key="id">
       <template v-slot:body="props">
