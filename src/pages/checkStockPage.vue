@@ -68,11 +68,16 @@
               </div>
             </q-td>
           </template>
+          <template v-slot:body-cell-operation="props">
+            <q-td :props="props">
+              <q-btn flat icon="print" @click="openReport(props.row)"></q-btn>
+            </q-td>
+          </template>
         </q-table>
       </div>
     </div>
   </q-page>
-  <q-dialog v-model="showReport">
+  <q-dialog class="report" v-model="showReport">
     <q-card style="min-width: 400px; border-radius: 15px;">
       <q-card-section class="bg-primary text-white row items-center">
         <div class="text-h6">ใบสรุปการเบิกใช้งาน</div>
@@ -83,17 +88,18 @@
       <q-card-section class="q-pa-md">
         <div class="text-center q-mb-md">
           <div class="text-h5 text-bold">STOCK REPORT</div>
-          <div class="text-caption text-grey-7">วันที่บันทึก: {{ reportDate }}</div>
+          <div class="text-caption text-grey-7">วันที่บันทึก : {{ reportDate }}</div>
+          <div class="text-caption text-grey-7">ผู้ตรวจสอบ : {{ currentUser }}</div>
         </div>
 
         <q-separator dashed class="q-my-md" />
 
         <div class="row text-bold q-pb-sm">
           <div class="col-8">รายการ</div>
-          <div class="col-4 text-right">จำนวนที่ใช้</div>
+          <div class="col-4 text-right">จำนวนที่ใช้(หน่วย)</div>
         </div>
 
-        <div v-for="item in reportItems" :key="item.id" class="row q-py-xs">
+        <div v-for="(item, index) in reportItems" :key="index" class="row q-py-xs">
           <div class="col-8">{{ item.name }}</div>
           <div class="col-4 text-right text-primary text-bold">{{ item.useAmount }}</div>
         </div>
@@ -102,7 +108,7 @@
 
         <div class="row items-center justify-between text-h6">
           <div>รวมทั้งสิ้น</div>
-          <div>{{reportItems.reduce((sum, item) => sum + item.useAmount, 0)}} รายการ</div>
+          <div>{{ totalUsedAmount }} รายการ</div>
         </div>
       </q-card-section>
 
@@ -115,13 +121,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { useQuasar } from 'quasar';
 import { useStockStore } from 'src/stores/stockStore';
 import type { QTableProps } from 'quasar';
 import type { StockDisplayItem, StockUsageItem } from 'src/Models';
 import { useAuthStore } from 'src/stores/authStore';
 import type { StockHistory } from 'src/Models';
+import type { ReportDisplayItem } from 'src/Models';
 
 const pagination = ref<QTableProps['pagination']>({
   page: 1,
@@ -130,6 +137,7 @@ const pagination = ref<QTableProps['pagination']>({
 const printReport = () => {
   window.print();
 };
+
 const stockStore = useStockStore();
 const $q = useQuasar();
 const filter = ref('')
@@ -138,11 +146,22 @@ const selectedItem = ref<StockDisplayItem | null>(null);
 const checkStocks = stockStore.formattedStocks;
 const authStore = useAuthStore();
 const showReport = ref(false);
-const reportItems = ref<StockUsageItem[]>([]);
+const reportItems = ref<ReportDisplayItem[]>([]);
 const now = new Date();
 const reportDateStr = now.toLocaleString('th-TH');
 const reportDate = ref('');
 const currentUser = authStore.user?.email || 'Unknown User';
+
+
+const openReport = (record: StockHistory) => {
+  reportItems.value = record.items.map(item => ({
+    name: item.name,
+    useAmount: item.amount
+  }));
+
+  reportDate.value = record.date;
+  showReport.value = true;
+};
 
 const filterByName = (
   rows: readonly StockDisplayItem[],
@@ -205,6 +224,13 @@ const historyColumns: QTableProps['columns'] = [
     align: 'center',
     sortable: true
   }
+  ,
+  {
+    name: 'operation',
+    label: 'Print',
+    field: 'operation',
+    align: 'center'
+  },
 ];
 
 const increase = (item: StockUsageItem) => {
@@ -248,7 +274,10 @@ const confirmUsage = () => {
       });
     }
   });
-  reportItems.value = [...usageItems.value];
+  reportItems.value = usageItems.value.map(item => ({
+    name: item.name,
+    useAmount: item.useAmount
+  }));
   reportDate.value = reportDateStr;
   clearAll();
   showReport.value = true;
@@ -288,6 +317,14 @@ const columns: QTableProps['columns'] = [
     align: 'left'
   },
 ];
+
+const totalUsedAmount = computed(() =>
+  reportItems.value.reduce(
+    (sum, item) => sum + item.useAmount,
+    0
+  )
+);
+
 </script>
 
 <style scoped>

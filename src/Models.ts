@@ -52,3 +52,8 @@ export interface StockHistory {
   items: { name: string; amount: number }[];
   totalAmount: number;
 }
+
+export interface ReportDisplayItem {
+  name: string;
+  useAmount: number;
+}
