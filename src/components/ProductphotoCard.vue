@@ -2,8 +2,8 @@
   <q-card flat class="pd product-card">
     <div class="color image-wrap">
       <q-img :src="product.image" ratio="1" class="product-img" style="max-height: 300px" />
-      <q-badge v-if="product.status" class="status-badge" :color="product.status === 'new' ? 'green' : 'red'">
-        {{ product.status === 'new' ? 'NEW' : 'OUT OF STOCK' }}
+      <q-badge v-if="product.status" class="status-badge" :color="product.status === 'in' ? 'green' : 'red'">
+        {{ product.status === 'in' ? 'IN STOCK' : 'OUT OF STOCK' }}
       </q-badge>
 
 
