@@ -2,7 +2,8 @@
   <q-card flat class="pd product-card">
     <div class="color image-wrap">
       <q-img :src="product.image" ratio="1" class="product-img" style="max-height: 300px" />
-      <q-badge v-if="product.status" class="status-badge" :color="product.status === 'in' ? 'green' : 'red'">
+
+      <q-badge class="status-badge" :color="product.status === 'in' ? 'green' : 'red'">
         {{ product.status === 'in' ? 'IN STOCK' : 'OUT OF STOCK' }}
       </q-badge>
 
@@ -88,6 +89,18 @@ const emit = defineEmits(['view']);
   font-size: 11px;
   font-weight: 600;
   border-radius: 6px;
+  z-index: 2;
+}
+
+.status-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 4px 10px;
+  font-size: 12px;
+  border-radius: 12px;
+  color: white;
+  font-weight: bold;
   z-index: 2;
 }
 </style>
