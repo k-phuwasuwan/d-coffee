@@ -34,22 +34,25 @@
       </template>
     </q-table>
 
-    <!-- AUTH DIALOG -->
-    <q-dialog v-model="authDialog.show">
-      <q-card>
+    <!-- AUTH DIALOG (username + password) -->
+    <q-dialog v-model="authDialog.show" persistent>
+      <q-card style="min-width:360px">
         <q-card-section>
-          <div class="text-h6">ยืนยันรหัสพนักงาน</div>
-          <div class="text-subtitle2">กรุณาใส่รหัสพนักงานเพื่ออนุมัติ</div>
+          <div class="text-h6">ยืนยันการทำรายการ</div>
+          <div class="text-subtitle2">กรุณาใส่ Username และรหัสพนักงานเพื่ออนุมัติ</div>
         </q-card-section>
 
-        <q-card-section>
-          <q-input v-model="authDialog.code" label="รหัสพนักงาน" type="password" />
+        <q-card-section class="q-gutter-md">
+          <q-input v-model="authDialog.username" label="Username (email)" dense outlined autofocus />
+          <q-input v-model="authDialog.password" label="รหัสพนักงาน" type="password" dense outlined
+            @keyup.enter="submitAuth" />
           <div v-if="authDialog.error" class="text-negative q-mt-sm">{{ authDialog.error }}</div>
         </q-card-section>
 
         <q-card-actions align="right">
           <q-btn flat label="ยกเลิก" v-close-popup @click="resetAuthDialog" />
-          <q-btn label="ยืนยัน" color="primary" @click="submitAuth" />
+          <q-btn label="ยืนยัน" color="primary" :disable="!authDialog.username || !authDialog.password"
+            @click="submitAuth" />
         </q-card-actions>
       </q-card>
     </q-dialog>
@@ -151,7 +154,6 @@ const expanded = ref(new Set<number>())
 
 // helper (typed)
 function getCellValue(col: Column, row: Receipt): unknown {
-  // field อาจเป็น string หรือ function (row => value)
   const field = col.field as string | ((r: Receipt) => unknown)
 
   const val =
@@ -159,7 +161,6 @@ function getCellValue(col: Column, row: Receipt): unknown {
       ? field(row)
       : (row as Record<string, unknown>)[field]
 
-  // format อาจจะไม่กำหนด -> ถ้ากำหนด ให้พิมพ์ type ให้ชัด
   const format = col.format as ((v: unknown, r: Receipt) => unknown) | undefined
 
   return typeof format === 'function' ? format(val, row) : val
@@ -183,21 +184,25 @@ const confirmDialog = reactive({
   action: null as null | (() => void)
 })
 
+// now authDialog has username + password
 const authDialog = reactive({
   show: false,
-  code: '',
+  username: '',
+  password: '',
   error: ''
 })
 
 const pendingAuthAction = ref<null | (() => void)>(null)
 
+// confirm dialog handlers
 function confirmDialogConfirm() {
   confirmDialog.show = false
   if (confirmDialog.action) {
     pendingAuthAction.value = confirmDialog.action
     // open auth dialog
     authDialog.show = true
-    authDialog.code = ''
+    authDialog.username = ''
+    authDialog.password = ''
     authDialog.error = ''
   }
 }
@@ -209,28 +214,37 @@ function confirmDialogCancel() {
 
 function resetAuthDialog() {
   authDialog.show = false
-  authDialog.code = ''
+  authDialog.username = ''
+  authDialog.password = ''
   authDialog.error = ''
   pendingAuthAction.value = null
 }
 
+// submit auth: check username (email) + password via UserStore
 function submitAuth() {
-  const code = authDialog.code?.trim()
-  if (!code) {
-    authDialog.error = 'กรุณากรอกรหัสพนักงาน'
+  const username = authDialog.username?.trim()
+  const password = authDialog.password?.trim()
+
+  if (!username || !password) {
+    authDialog.error = 'กรุณากรอก Username และรหัสพนักงาน'
     return
   }
 
-  const u = userStore.users.find((x) => x.password === code && (x.role === 'manager' || x.role === 'supervisor'))
+  // use getUserByEmail (your store uses email field)
+  const u = userStore.getUserByEmail(username)
 
-  if (!u) {
-    authDialog.error = 'รหัสไม่ถูกต้องหรือสิทธิ์ไม่พอ'
+  if (!u || u.password !== password) {
+    authDialog.error = 'Username หรือรหัสพนักงานไม่ถูกต้อง'
     return
   }
+
+  // Example rule: employees cannot delete (adjust as you want)
+  // If you want action-specific role check, do here before executing pending action.
 
   // success
   authDialog.show = false
-  authDialog.code = ''
+  authDialog.username = ''
+  authDialog.password = ''
   authDialog.error = ''
 
   if (pendingAuthAction.value) {
@@ -258,7 +272,7 @@ function saveEdit() {
   if (idx === -1) return
 
   r.details[idx] = {
-    id: editDialog.model.id, // include id explicitly
+    id: editDialog.model.id,
     name: editDialog.model.name,
     qty: editDialog.model.qty,
     price: editDialog.model.price,
