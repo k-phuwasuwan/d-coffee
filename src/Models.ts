@@ -30,3 +30,17 @@ export interface Member{
   point:number
   status:'Active' | 'In-Active'
 }
+
+export interface StockDisplayItem {
+  id: number;
+  name: string;
+  amount: string;
+  exp: string;
+}
+
+export interface StockUsageItem {
+  id: number;
+  name: string;
+  useAmount: number;
+  maxAmount: number; 
+}

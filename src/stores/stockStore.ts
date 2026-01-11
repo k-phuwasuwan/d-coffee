@@ -1,6 +1,8 @@
 import { defineStore, acceptHMRUpdate } from 'pinia';
-import { ref } from 'vue';
+import { ref,computed } from 'vue';
 import { type Stock } from 'src/Models';
+import { type StockDisplayItem } from 'src/Models';
+
 
 export const useStockStore = defineStore('Stock', () => {
   const Stocks = ref<Stock[]>([
@@ -437,7 +439,7 @@ export const useStockStore = defineStore('Stock', () => {
       checkdate: '05-04-2025',
     },
     {
-      id: 49,
+      id: 48,
       name: 'ไอศกรีมวานิลลา',
       total: 11,
       qty: 10,
@@ -465,6 +467,15 @@ export const useStockStore = defineStore('Stock', () => {
     },
   ]);
   let lastId = 50;
+
+  const formattedStocks = computed<StockDisplayItem[]>(() => {
+    return Stocks.value.map((s) => ({
+      id: s.id,
+      name: s.name,
+      amount: `${s.qty}/${s.total}`, 
+      exp: s.exp,
+    }));
+  });
 
   function addStock(s: Stock) {
     Stocks.value.push({ ...s, id: lastId++ });
@@ -502,6 +513,7 @@ export const useStockStore = defineStore('Stock', () => {
 
   return {
     Stocks,
+    formattedStocks,
     addStock,
     delStock,
     updateStock,

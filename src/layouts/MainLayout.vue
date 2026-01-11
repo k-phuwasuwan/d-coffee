@@ -109,6 +109,13 @@ const linksList: EssentialLinkProps[] = [
     roles: ['manager']
   },
   {
+    title: 'Check Stock',
+    caption: 'เช็ควัตถุดิบ',
+    icon: 'check_box',
+    link: '/checkStock_page',
+    roles: ['supervisor', 'manager']
+  },
+  {
     title: 'StockPage',
     caption: 'StockPage',
     icon: 'warehouse',

@@ -14,7 +14,7 @@
         </q-card-section>
 
         <q-card-section class="q-pt-none">
-          <q-form ref="form" @submit="onSubmit" @reset="onReset" class="q-gutter-md">
+          <q-form ref="form" @reset="onReset" class="q-gutter-md">
             <q-input filled v-model="name" label="ชื่อวัตถุดิบ :" lazy-rules
               :rules="[val => val && val.length > 0 || 'โปรดใส่ชื่อวัตถุดิบ']" />
 
@@ -35,7 +35,7 @@
 
 
             <div>
-              <q-btn label="Submit" type="submit" color="primary" />
+
               <q-btn label="Reset" type="reset" color="primary" flat class="q-ml-sm" />
             </div>
           </q-form>
@@ -208,16 +208,6 @@ function save() {
 
 }
 
-function onSubmit() {
-  if (id.value === 0) {
-    stockStore.addStock({ id: id.value, name: name.value, total: total.value, qty: qty.value, used: used.value, exp: exp.value, checkdate: getToday() })
-
-  } else {
-    stockStore.updateStock({ id: id.value, name: name.value, total: total.value, qty: qty.value, used: used.value, exp: exp.value, checkdate: getToday() })
-
-  }
-  onReset()
-}
 
 function getToday() {
   return new Date().toISOString().slice(0, 10)
