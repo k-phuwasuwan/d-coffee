@@ -35,7 +35,7 @@
             </div>
 
             <div class="text-caption text-grey">
-              ราคา (ตามขนาด) {{ formatCurrency(finalPrice) }}
+              ราคาเริ่มต้น {{ formatCurrency(basePrice) }}
             </div>
           </q-card-section>
 
@@ -80,6 +80,16 @@ const stockStore = useStockStore();
 const search = ref('');
 const categories = ['All', 'Coffee', 'Beverage', 'Bakery'];
 const selectedCategory = ref('All');
+const basePrice = computed(() => {
+  const p = store.selectedProduct;
+  if (!p) return 0;
+
+  if (p.prices) {
+    return Math.min(...Object.values(p.prices));
+  }
+
+  return p.price ?? 0;
+});
 const sizeOptions = computed(() => {
   if (!store.selectedProduct?.prices) return [];
   const keys: Array<'S' | 'M' | 'L'> = ['S', 'M', 'L'];
