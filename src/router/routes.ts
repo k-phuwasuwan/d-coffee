@@ -19,6 +19,12 @@ const routes: RouteRecordRaw[] = [
     children: [{ path: '', component: () => import('pages/AttendancePage.vue') }],
     meta: { requiresAuth: true, roles: ['supervisor', 'manager'] },
   },
+  {
+    path: '/attendance_manager_page',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [{ path: '', component: () => import('pages/AttendanceManagerPage.vue') }],
+    meta: { requiresAuth: true, roles: ['supervisor', 'manager'] },
+  },
   // {
   //   path: '/login_page',
   //   component: () => import('layouts/FullScreen.vue'),
