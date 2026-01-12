@@ -37,9 +37,11 @@ export interface Stock {
 export interface Member {
   id: number;
   name: string;
+  gender: string;
   phone: string;
   point: number;
-  status: 'Active' | 'In-Active';
+  register: string;
+  status: string;
 }
 
 export interface StockDisplayItem {
