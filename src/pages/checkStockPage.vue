@@ -7,8 +7,19 @@
           <template #append><q-icon name="search" /></template>
         </q-input>
         <q-table :columns="columns" :rows="checkStocks" row-key="id" @row-click="onRowClick" class="cursor-pointer"
-          :filter="filter" table-header-class="bg-primary" :filter-method="filterByName" v-model:pagination="pagination"
-          :rows-per-page-options="[0]" style="height: 500px;" />
+          :filter="filter" table-header-class="bg-primary text-white" :filter-method="filterByName"
+          :row-class="rowClass" v-model:pagination="pagination" :rows-per-page-options="[0]" style="height: 500px;">
+          <template v-slot:body-cell-amount="props">
+            <q-td :props="props">
+              <q-badge v-if="props.row.qty === 0" color="negative" outline>
+                Out of Stock
+              </q-badge>
+              <span v-else>
+                {{ props.row.qty }}/{{ props.row.total }}
+              </span>
+            </q-td>
+          </template>
+        </q-table>
       </div>
 
       <div class="col-12 col-md-6">
@@ -58,7 +69,7 @@
     <div>
       <div class="col-12 q-mt-xl">
         <q-table title="ประวัติการตรวจ Stock" :rows="stockStore.history" :columns="historyColumns" row-key="id" flat
-          bordered>
+          bordered table-header-class="bg-primary text-white">
           <template v-slot:body-cell-items="props">
             <q-td :props="props">
               <div v-for="(item, index) in props.value" :key="index">
@@ -142,7 +153,6 @@ const stockStore = useStockStore();
 const $q = useQuasar();
 const filter = ref('')
 const usageItems = ref<StockUsageItem[]>([]);
-const selectedItem = ref<StockDisplayItem | null>(null);
 const checkStocks = stockStore.formattedStocks;
 const authStore = useAuthStore();
 const showReport = ref(false);
@@ -152,6 +162,9 @@ const reportDateStr = now.toLocaleString('th-TH');
 const reportDate = ref('');
 const currentUser = authStore.user?.email || 'Unknown User';
 
+const rowClass = (row: StockDisplayItem) => {
+  return row.qty === 0 ? 'out-of-stock' : '';
+};
 
 const openReport = (record: StockHistory) => {
   reportItems.value = record.items.map(item => ({
@@ -175,9 +188,16 @@ const filterByName = (
 }
 
 const onRowClick = (_evt: unknown, row: StockDisplayItem) => {
-  selectedItem.value = row;
   const originalStock = stockStore.Stocks.find(s => s.id === row.id);
   if (!originalStock) return;
+  if (originalStock.qty === 0) {
+    $q.notify({
+      message: 'วัตถุดิบนี้หมดสต็อกแล้ว',
+      color: 'negative',
+      position: 'top'
+    });
+    return;
+  }
 
   const existing = usageItems.value.find(item => item.id === row.id);
 
@@ -185,7 +205,11 @@ const onRowClick = (_evt: unknown, row: StockDisplayItem) => {
     if (existing.useAmount < originalStock.qty) {
       existing.useAmount++;
     } else {
-      $q.notify({ message: 'สินค้าในสต็อกไม่เพียงพอ', color: 'warning', position: 'top' });
+      $q.notify({
+        message: 'สินค้าในสต็อกไม่เพียงพอ',
+        color: 'warning',
+        position: 'top'
+      });
     }
   } else {
     usageItems.value.push({
@@ -218,11 +242,10 @@ const historyColumns: QTableProps['columns'] = [
     align: 'left'
   },
   {
-    name: 'totalAmount',
-    label: 'รวม (ชิ้น)',
-    field: 'totalAmount',
-    align: 'center',
-    sortable: true
+    name: 'amount',
+    label: 'คงเหลือ',
+    field: row => row.qty,
+    align: 'center'
   }
   ,
   {
@@ -302,7 +325,7 @@ const columns: QTableProps['columns'] = [
     name: 'name',
     label: 'ชื่อวัตถุดิบ',
     field: 'name',
-    align: 'left'
+    align: 'center'
   },
   {
     name: 'amount',
@@ -314,7 +337,7 @@ const columns: QTableProps['columns'] = [
     name: 'exp',
     label: 'วันหมดอายุ',
     field: 'exp',
-    align: 'left'
+    align: 'center'
   },
 ];
 
@@ -339,5 +362,10 @@ const totalUsedAmount = computed(() =>
 
 .cart-row:hover {
   background: #f9f9f9;
+}
+
+.out-of-stock {
+  opacity: 0.5;
+  pointer-events: none;
 }
 </style>

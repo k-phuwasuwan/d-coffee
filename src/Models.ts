@@ -41,7 +41,8 @@ export interface Member {
 export interface StockDisplayItem {
   id: number;
   name: string;
-  amount: string;
+  qty: number; 
+  total: number; 
   exp: string;
 }
 

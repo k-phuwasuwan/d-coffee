@@ -491,8 +491,9 @@
       return Stocks.value.map((s) => ({
         id: s.id,
         name: s.name,
-        amount: `${s.qty}/${s.total}`,
-        exp: s.exp,
+        qty: s.qty,
+        total: s.total,
+        exp: s.exp
       }));
     });
 
