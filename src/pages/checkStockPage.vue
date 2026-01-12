@@ -90,8 +90,6 @@
                     <q-btn flat round dense icon="delete" color="negative" @click="confirmDelete(props.row)"
                       style="text-align: right;" />
                   </div>
-
-
                 </div>
 
                 <q-separator />

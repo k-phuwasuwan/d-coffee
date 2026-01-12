@@ -480,7 +480,7 @@
         checkdate: '05-04-2025',
       },
     ]);
-    let lastId = 50;
+    let lastId = 51;
 
     const history = ref<StockHistory[]>([]);
     const addHistory = (record: StockHistory) => {

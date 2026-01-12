@@ -2,7 +2,8 @@
   <q-page padding>
     <div class="top-section">
       <!-- แก้ v-model ให้ดึงจาก stockStore -->
-      <q-input class="searchBar" rounded outlined v-model="stockStore.filter" dense debounce="300" placeholder="ค้นหาชื่อวัตถุดิบ">
+      <q-input class="searchBar" rounded outlined v-model="stockStore.filter" dense debounce="300"
+        placeholder="ค้นหาชื่อวัตถุดิบ">
         <template #append><q-icon name="search" /></template>
       </q-input>
       <div class="row_justify-end"><q-btn icon="add" @click="dialog = true">เพิ่มวัตถุดิบ</q-btn></div>
@@ -46,8 +47,9 @@
 
 
     <!-- แก้ :rows ให้ดึงจาก stockStore -->
-    <q-table dense :columns="columns" :rows="stockStore.Stocks" :filter="stockStore.filter" table-header-class="bg-primary"
-      :filter-method="stockStore.filterByName" v-model:pagination="stockStore.pagination" :rows-per-page-options="[0]" style="height: 500px;">
+    <q-table dense :columns="columns" :rows="stockStore.Stocks" :filter="stockStore.filter"
+      table-header-class="bg-primary" :filter-method="stockStore.filterByName"
+      v-model:pagination="stockStore.pagination" :rows-per-page-options="[0]" style="height: 500px;">
       <template v-slot:body-cell-operation="props">
         <q-td :props="props">
           <q-btn flat icon="edit" @click="edit(props.row)"></q-btn>
@@ -172,7 +174,7 @@ function edit(row: Stock) {
   dialog.value = true
   id.value = row.id
   name.value = row.name;
-  total.value = 0;
+  total.value = row.total;
   qty.value = row.qty;
   used.value = row.used;
   exp.value = row.exp;
