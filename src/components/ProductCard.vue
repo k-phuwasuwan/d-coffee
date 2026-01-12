@@ -11,28 +11,8 @@
     <q-card-section class="q-pa-sm">
       <div class="product-meta">
         <div class="product-name">{{ product.name }}</div>
-
         <div class="product-sub row items-center justify-between q-mt-xs">
           <div class="text-caption">ID: {{ product.id }}</div>
-
-          <div class="price-block text-right">
-            <template v-if="product.prices">
-              <div class="price-labels">
-                <span class="price-label">S</span>
-                <span class="price-label">M</span>
-                <span class="price-label">L</span>
-              </div>
-              <div class="price-values">
-                <span class="price-value">{{ formatCurrency(product.prices.S) }} /</span>
-                <span class="price-value">{{ formatCurrency(product.prices.M) }} /</span>
-                <span class="price-value">{{ formatCurrency(product.prices.L) }}</span>
-              </div>
-            </template>
-
-            <template v-else>
-              <div class="single-price">{{ formatCurrency(product.price) }}</div>
-            </template>
-          </div>
         </div>
       </div>
     </q-card-section>
@@ -50,20 +30,14 @@ const props = defineProps<{
 
 const emit = defineEmits<{ (e: 'select', product: Product): void }>();
 
-const imgSrc = computed(() => props.product.image ?? '');
+const imgSrc = computed(() => {
+  return props.product.image ?? '';
+});
 
 const amountInCart = computed(() => props.amount ?? 0);
 
 function onSelect() {
   emit('select', props.product);
-}
-
-function formatCurrency(n: number) {
-  return n.toLocaleString('th-TH', {
-    style: 'currency',
-    currency: 'THB',
-    maximumFractionDigits: 0,
-  });
 }
 </script>
 
@@ -77,11 +51,6 @@ function formatCurrency(n: number) {
   box-shadow: 0 6px 18px rgba(50, 40, 30, 0.06);
   transition: transform .16s, box-shadow .16s;
   cursor: pointer;
-}
-
-.product-card:focus {
-  outline: none;
-  box-shadow: 0 0 0 4px rgba(255, 183, 77, 0.18);
 }
 
 .product-card:hover {
@@ -135,43 +104,7 @@ function formatCurrency(n: number) {
   text-overflow: ellipsis;
 }
 
-.price-block {
-  min-width: 110px;
-}
-
-.price-labels {
-  display: flex;
-  gap: 6px;
-  justify-content: flex-end;
-  font-size: 0.75rem;
-  color: rgba(0, 0, 0, 0.6);
-}
-
-.price-values {
-  display: flex;
-  gap: 6px;
-  justify-content: flex-end;
-  margin-top: 2px;
-}
-
-.price-value {
-  font-weight: 700;
-  font-size: 0.95rem;
-}
-
-.single-price {
-  font-weight: 700;
-  font-size: 1rem;
-}
-
-@media (max-width: 480px) {
-  .product-card {
-    width: 100%;
-  }
-
-  .price-labels,
-  .price-values {
-    justify-content: flex-start;
-  }
+.product-sub .text-caption {
+  color: #312a22;
 }
 </style>

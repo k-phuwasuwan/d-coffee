@@ -2,7 +2,8 @@ export interface Product {
   id: number;
   name: string;
   price: number;
-  size?: string;
+  size?: string | undefined;
+  sizes?: string[] | undefined;
   image: string;
   prices?: {
     S: number;
@@ -10,6 +11,8 @@ export interface Product {
     L: number;
   };
   category?: 'Coffee' | 'Beverage' | 'Bakery' | 'Other';
+  status?: 'in' | 'out';
+  ingredients?: string[];
 }
 
 export interface User {
@@ -41,8 +44,8 @@ export interface Member {
 export interface StockDisplayItem {
   id: number;
   name: string;
-  qty: number; 
-  total: number; 
+  qty: number;
+  total: number;
   exp: string;
 }
 
