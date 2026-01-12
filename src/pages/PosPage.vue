@@ -1,7 +1,7 @@
-<template>
-  <q-page class="pos-page q-pa-md" style="background-color: wheat">
+<template> <q-page class="pos-page q-pa-md" style="background-color: wheat">
     <div class="pos-container">
       <div class="row no-wrap pos-body">
+
         <div class="col left-col">
           <div class="pos-header row items-center q-mb-md">
             <div>
@@ -27,7 +27,7 @@
             </div>
           </div>
 
-          <q-card flat class="product-area">
+          <q-card flat class="product-area" style="height: 100%">
             <q-card-section class="q-pa-sm product-list">
               <q-scroll-area style="height: 100%">
                 <div class="product-grid">
@@ -35,9 +35,12 @@
                     <ProductCard :product="p" :amount="getAmount(p.id)" @select="select" />
                   </div>
                 </div>
+                <br>
+                <br>
               </q-scroll-area>
             </q-card-section>
           </q-card>
+
         </div>
 
         <div class="col right-col">
@@ -52,20 +55,21 @@
             <q-separator />
 
             <q-card-section class="cart-list q-pa-none">
-              <q-scroll-area style="height: 300px">
+              <q-scroll-area style="height: 400px">
                 <div class="cart-table">
                   <div v-for="item in productItems" :key="item.id" class="cart-row row items-center q-pa-sm">
                     <div class="col">
-                      <div class="text-h6">{{ item.product.name }}</div>
+                      <div class="text-h6">
+                        {{ item.product.name }}
+                        <span v-if="item.product.size">— {{ item.product.size }}</span>
+                      </div>
                       <div class="text-h7">ราคา: {{ formatCurrency(item.product.price) }}</div>
                     </div>
-
                     <div class="row items-center no-wrap q-gutter-sm">
                       <q-btn dense flat round icon="remove" @click="decrease(item)" />
                       <div class="amount">{{ item.amount }}</div>
                       <q-btn dense flat round icon="add" @click="increase(item)" />
-                      <div class="text-h6 q-ml-md">
-                        {{ formatCurrency(item.product.price * item.amount) }}
+                      <div class="text-h6 q-ml-md"> {{ formatCurrency(item.product.price * item.amount) }}
                       </div>
                       <q-btn dense flat round icon="delete" @click="removeItem(item)" title="ลบ" />
                     </div>
@@ -85,63 +89,69 @@
                 </div>
                 <div class="text-h4">{{ formatCurrency(sumPrice) }}</div>
               </div>
-
               <div class="row q-mt-md" style="gap: 10px">
                 <q-btn class="right-col-btn" label="เงินสด" color="primary" @click="checkout" />
                 <q-btn class="right-col-btn" label="สแกนจ่าย" color="primary" @click="checkout" />
                 <q-btn class="right-col-btn" label="สะสมคะแนน" color="primary" @click="findmember" />
                 <q-btn class="right-col-btn" label="พักบิล" color="primary" @click="checkout" />
-                <q-btn class="right-col-btn" label="เรียกบิล" color="primary" @click="checkout" />
-                <q-btn class="right-col-btn" label="สมัครสมาชิก" color="primary" @click="checkout" />
+                <q-btn class="right-col-btn" label="เรียกบิล" color="primary" @click="checkout" /> <q-btn
+                  class="right-col-btn" label="สมัครสมาชิก" color="primary"
+                  @click="router.push({ path: '/member_page' })" />
               </div>
+
             </q-card-section>
           </q-card>
         </div>
+
       </div>
 
       <q-dialog v-model="showFindMemberDialog" persistent>
-        <q-card>
+        <q-card style="min-width: 500px">
           <q-card-section class="row items-center">
-            <div>
-              <div class="text-h4 flex flex-center">กรุณาระบุเบอร์สมาชิก</div>
-              <div class="text-h5" style="
-                  padding: 20px 0 0 0;
-                  width: 100%;
-                  height: 50px;
-                  background-color: white;
-                  text-align: center;
-                ">
-                {{ phoneNumber }}
-              </div>
+            <div style="margin:0 auto;">
+              <div class="text-h4 flex">กรุณาระบุเบอร์สมาชิก</div>
+              <div class="text-h5"
+                style=" padding: 20px 0 0 0; width: 100%; height: 50px; background-color: white; text-align: center; ">
+                {{ phoneNumber }} </div>
             </div>
-
           </q-card-section>
 
           <q-separator />
 
-          <q-card-section class="row items-center q-pa-md justify-between">
+          <q-card-section class="row items-center q-pa-md justify-between" style="min-height: 300px">
             <div style="margin:0 auto;">
-              <table border="1" style="">
+              <table border="1" style="min-height: 250px; min-width: 250px;">
                 <tr>
-                  <td><q-btn color="white" text-color="black" label="1" @click="insertPhoneNumber('1')" /></td>
-                  <td><q-btn color="white" text-color="black" label="2" @click="insertPhoneNumber('2')" /></td>
-                  <td><q-btn color="white" text-color="black" label="3" @click="insertPhoneNumber('3')" /></td>
+                  <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
+                      label="1" @click="insertPhoneNumber('1')" /></td>
+                  <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
+                      label="2" @click="insertPhoneNumber('2')" /></td>
+                  <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
+                      label="3" @click="insertPhoneNumber('3')" /></td>
                 </tr>
                 <tr>
-                  <td><q-btn color="white" text-color="black" label="4" @click="insertPhoneNumber('4')" /></td>
-                  <td><q-btn color="white" text-color="black" label="5" @click="insertPhoneNumber('5')" /></td>
-                  <td><q-btn color="white" text-color="black" label="6" @click="insertPhoneNumber('6')" /></td>
+                  <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
+                      label="4" @click="insertPhoneNumber('4')" /></td>
+                  <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
+                      label="5" @click="insertPhoneNumber('5')" /></td>
+                  <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
+                      label="6" @click="insertPhoneNumber('6')" /></td>
                 </tr>
                 <tr>
-                  <td><q-btn color="white" text-color="black" label="7" @click="insertPhoneNumber('7')" /></td>
-                  <td><q-btn color="white" text-color="black" label="8" @click="insertPhoneNumber('8')" /></td>
-                  <td><q-btn color="white" text-color="black" label="9" @click="insertPhoneNumber('9')" /></td>
+                  <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
+                      label="7" @click="insertPhoneNumber('7')" /></td>
+                  <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
+                      label="8" @click="insertPhoneNumber('8')" /></td>
+                  <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
+                      label="9" @click="insertPhoneNumber('9')" /></td>
                 </tr>
                 <tr>
-                  <td colspan="2"><q-btn style="width: 100%;" color="white" text-color="black" label="0"
-                      @click="insertPhoneNumber('0')" />
+                  <td colspan="2">
+                    <q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
+                      label="0" @click="insertPhoneNumber('0')" />
                   </td>
-                  <td><q-btn color="white" text-color="black" label="<" @click="insertPhoneNumber('-')" /></td>
+                  <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
+                      label="<" @click="insertPhoneNumber('-')" /></td>
                 </tr>
               </table>
             </div>
@@ -150,7 +160,7 @@
           <q-separator />
 
           <q-card-actions align="right" class="q-pa-sm">
-            <q-btn flat label="ยกเลิก" @click="showFindMemberDialog = false" />
+            <q-btn flat label="ยกเลิก" @click="showFindMemberDialog = false; phoneNumber = ''" />
             <q-btn label="ตกลง" color="primary" @click="getmember" />
           </q-card-actions>
         </q-card>
@@ -161,8 +171,7 @@
           <q-card-section class="row items-center q-pa-md">
             <div class="col">
               <div class="text-h6">ต้องการชำระเงินไหม?</div>
-              <div class="text-subtitle2 q-mt-sm">
-                ชำระเงินรวม {{ formatCurrency(sumPrice) }} ({{ totalItems }} ชิ้น)
+              <div class="text-subtitle2 q-mt-sm"> ชำระเงินรวม {{ formatCurrency(sumPrice) }} ({{ totalItems }} ชิ้น)
               </div>
             </div>
           </q-card-section>
@@ -185,11 +194,54 @@
 
           <q-separator />
 
-          <q-card-actions align="right" class="q-pa-sm">
-            <q-btn flat label="ปิด" v-close-popup @click="showEmptyCartDialog = false" />
+          <q-card-actions align="right" class="q-pa-sm"> <q-btn flat label="ปิด" v-close-popup
+              @click="showEmptyCartDialog = false" />
           </q-card-actions>
         </q-card>
       </q-dialog>
+
+      <q-dialog v-model="showSizeDialog" persistent>
+        <q-card style="min-width: 1000px; min-height: 400px;">
+          <q-card-section>
+            <div class="text-h4">เลือกขนาดสำหรับ: {{ selectedProduct?.name }}</div>
+            <div class="text-subtitle1 q-mt-sm">เลือกรายการและราคาที่ต้องการ</div>
+          </q-card-section>
+
+          <q-separator />
+
+          <q-card-section>
+            <div class="row q-gutter-sm flex-center" style="gap:12px;">
+              <q-btn v-if="selectedProduct?.prices" style="width: 31.66%; height: 300px;"
+                @click="chooseSizeAndAdd('S')">
+                <div class="text-h3">Small <br>
+                  {{ formatCurrency(selectedProduct!.prices!.S) }}
+                </div>
+              </q-btn>
+
+              <q-btn v-if="selectedProduct?.prices" style="width: 31.66%; height: 300px;"
+                @click="chooseSizeAndAdd('M')">
+                <div class="text-h3">Medium <br>
+                  {{ formatCurrency(selectedProduct!.prices!.M) }}
+                </div>
+              </q-btn>
+
+              <q-btn v-if="selectedProduct?.prices" style="width: 31.66%; height: 300px;"
+                @click="chooseSizeAndAdd('L')">
+                <div class="text-h3">Large <br>
+                  {{ formatCurrency(selectedProduct!.prices!.L) }}
+                </div>
+              </q-btn>
+            </div>
+          </q-card-section>
+
+          <q-separator />
+
+          <q-card-actions align="right" class="q-pa-sm">
+            <q-btn flat label="ยกเลิก" @click="() => { showSizeDialog = false; selectedProduct = null; }" />
+          </q-card-actions>
+        </q-card>
+      </q-dialog>
+
     </div>
   </q-page>
 </template>
@@ -200,6 +252,8 @@ import ProductCard from 'src/components/ProductCard.vue';
 import type { Product } from 'src/Models';
 import { useQuasar } from 'quasar';
 import { useMemberStore } from 'src/stores/member-store';
+import { useRouter } from 'vue-router';
+
 
 interface ProductItem {
   id: number;
@@ -209,6 +263,8 @@ interface ProductItem {
 
 let lastProductItemId = 1;
 
+
+const router = useRouter()
 const $q = useQuasar();
 const search = ref('');
 const filterCategory = ref<'All' | 'Coffee' | 'Beverage' | 'Bakery'>('All');
@@ -218,74 +274,103 @@ const showFindMemberDialog = ref(false);
 const memberName = ref('');
 const phoneNumber = ref('');
 const memberStore = useMemberStore();
+
 function setCategory(cat: 'All' | 'Coffee' | 'Beverage' | 'Bakery') {
   filterCategory.value = cat;
 }
 
 const products = ref<Product[]>([
-  { id: 1, name: 'Latte', price: 40, size: 'SML', image: 'coffee1.png' },
-  { id: 2, name: 'Americano', price: 40, size: 'SML', image: 'coffee2.png' },
-  { id: 3, name: 'Espresso', price: 40, size: 'SML', image: 'coffee3.png' },
-  { id: 4, name: 'Macchiato', price: 45, size: 'SML', image: 'coffee4.png' },
-  { id: 5, name: 'Cappuccino', price: 45, size: 'SML', image: 'coffee5.png' },
-  { id: 6, name: 'Mocha', price: 45, size: 'SML', image: 'coffee6.png' },
-  { id: 7, name: 'Flat White', price: 45, size: 'SML', image: 'coffee7.png' },
-  { id: 8, name: 'Caramel Macchiato', price: 50, size: 'SML', image: 'coffee8.png' },
-  { id: 9, name: 'Vanilla Latte', price: 50, size: 'SML', image: 'coffee9.png' },
-  { id: 10, name: 'Hazelnut Latte', price: 50, size: 'SML', image: 'coffee10.png' },
-  { id: 11, name: 'Iced Latte', price: 55, size: 'SML', image: 'coffee11.png' },
-  { id: 12, name: 'Iced Americano', price: 50, size: 'SML', image: 'coffee12.png' },
-  { id: 13, name: 'Iced Mocha', price: 55, size: 'SML', image: 'coffee13.png' },
-  { id: 14, name: 'Iced Cappuccino', price: 55, size: 'SML', image: 'coffee14.png' },
-  { id: 15, name: 'Caramel Frappe', price: 60, size: 'SML', image: 'coffee15.png' },
-  { id: 16, name: 'Mocha Frappe', price: 60, size: 'SML', image: 'coffee16.png' },
-  { id: 17, name: 'Espresso Frappe', price: 60, size: 'SML', image: 'coffee17.png' },
-  { id: 18, name: 'Affogato', price: 65, size: 'SML', image: 'coffee18.png' },
-  { id: 19, name: 'Thai Milk Tea', price: 40, size: 'SML', image: 'beverage1.png' },
-  { id: 20, name: 'Green Tea Latte', price: 45, size: 'SML', image: 'beverage2.png' },
-  { id: 21, name: 'Cocoa', price: 50, size: 'SML', image: 'beverage3.png' },
-  { id: 22, name: 'Iced Cocoa', price: 40, size: 'SML', image: 'beverage4.png' },
-  { id: 23, name: 'Matcha Latte', price: 45, size: 'SML', image: 'beverage5.png' },
-  { id: 24, name: 'Honey Lemon Tea', price: 40, size: 'SML', image: 'beverage6.png' },
-  { id: 25, name: 'Peach Tea', price: 45, size: 'SML', image: 'beverage7.png' },
-  { id: 26, name: 'Earl Grey Tea', price: 45, size: 'SML', image: 'beverage8.png' },
-  { id: 27, name: 'Boba Milk Tea', price: 45, size: 'SML', image: 'beverage9.png' },
-  { id: 28, name: 'Lemon Tea', price: 50, size: 'SML', image: 'beverage10.png' },
-  { id: 29, name: 'Strawberry Smoothie', price: 60, size: 'SML', image: 'beverage11.png' },
-  { id: 30, name: 'Blueberry Smoothie', price: 60, size: 'SML', image: 'beverage12.png' },
-  { id: 31, name: 'Mango Smoothie', price: 60, size: 'SML', image: 'beverage13.png' },
-  { id: 32, name: 'Banana Milk', price: 45, size: 'SML', image: 'beverage14.png' },
-  { id: 33, name: 'Fresh Milk', price: 35, size: 'SML', image: 'beverage15.png' },
-  { id: 34, name: 'Cheesecake', price: 75, size: 'SML', image: 'bakery1.png' },
-  { id: 35, name: 'Blueberry Cheesecake', price: 80, size: 'SML', image: 'bakery2.png' },
-  { id: 36, name: 'Chocolate Cake', price: 70, size: 'SML', image: 'bakery3.png' },
-  { id: 37, name: 'Red Velvet Cake', price: 75, size: 'SML', image: 'bakery4.png' },
-  { id: 38, name: 'Carrot Cake', price: 70, size: 'SML', image: 'bakery5.png' },
-  { id: 39, name: 'Tiramisu', price: 80, size: 'SML', image: 'bakery6.png' },
-  { id: 40, name: 'Brownie', price: 55, size: 'SML', image: 'bakery7.png' },
-  { id: 41, name: 'Croissant', price: 45, size: 'SML', image: 'bakery8.png' },
-  { id: 42, name: 'Butter Cake', price: 50, size: 'SML', image: 'bakery9.png' },
-  { id: 43, name: 'Banana Cake', price: 45, size: 'SML', image: 'bakery10.png' },
-  { id: 44, name: 'Lemon Tart', price: 65, size: 'SML', image: 'bakery11.png' },
-  { id: 45, name: 'Apple Pie', price: 70, size: 'SML', image: 'bakery12.png' },
-  { id: 46, name: 'Chocolate Muffin', price: 45, size: 'SML', image: 'bakery13.png' },
-  { id: 47, name: 'Vanilla Cupcake', price: 40, size: 'SML', image: 'bakery14.png' },
-  { id: 48, name: 'Cookies', price: 35, size: 'SML', image: 'bakery15.png' },
-  { id: 49, name: 'Almond Cookies', price: 40, size: 'SML', image: 'bakery16.png' },
-  { id: 50, name: 'Macaron', price: 30, size: 'SML', image: 'bakery17.png' },
-  { id: 51, name: 'Cinnamon Roll', price: 55, size: 'SML', image: 'bakery18.png' },
-  { id: 52, name: 'Donut', price: 30, size: 'SML', image: 'bakery19.png' },
+
+  { id: 1, name: 'Latte', image: 'coffee1.png', category: 'Coffee', price: 40, prices: { S: 40, M: 50, L: 60 } },
+  { id: 2, name: 'Americano', image: 'coffee2.png', category: 'Coffee', price: 40, prices: { S: 40, M: 50, L: 60 } },
+  { id: 3, name: 'Espresso', image: 'coffee3.png', category: 'Coffee', price: 40, prices: { S: 40, M: 50, L: 60 } },
+  { id: 4, name: 'Macchiato', image: 'coffee4.png', category: 'Coffee', price: 45, prices: { S: 45, M: 55, L: 65 } },
+  { id: 5, name: 'Cappuccino', image: 'coffee5.png', category: 'Coffee', price: 45, prices: { S: 45, M: 55, L: 65 } },
+  { id: 6, name: 'Mocha', image: 'coffee6.png', category: 'Coffee', price: 45, prices: { S: 45, M: 55, L: 65 } },
+  { id: 7, name: 'Flat White', image: 'coffee7.png', category: 'Coffee', price: 45, prices: { S: 45, M: 55, L: 65 } },
+  { id: 8, name: 'Caramel Macchiato', image: 'coffee8.png', category: 'Coffee', price: 50, prices: { S: 50, M: 60, L: 70 } },
+  { id: 9, name: 'Vanilla Latte', image: 'coffee9.png', category: 'Coffee', price: 50, prices: { S: 50, M: 60, L: 70 } },
+  { id: 10, name: 'Hazelnut Latte', image: 'coffee10.png', category: 'Coffee', price: 50, prices: { S: 50, M: 60, L: 70 } },
+  { id: 11, name: 'Iced Latte', image: 'coffee11.png', category: 'Coffee', price: 55, prices: { S: 55, M: 65, L: 75 } },
+  { id: 12, name: 'Iced Americano', image: 'coffee12.png', category: 'Coffee', price: 50, prices: { S: 50, M: 60, L: 70 } },
+  { id: 13, name: 'Iced Mocha', image: 'coffee13.png', category: 'Coffee', price: 55, prices: { S: 55, M: 65, L: 75 } },
+  { id: 14, name: 'Iced Cappuccino', image: 'coffee14.png', category: 'Coffee', price: 55, prices: { S: 55, M: 65, L: 75 } },
+  { id: 15, name: 'Caramel Frappe', image: 'coffee15.png', category: 'Coffee', price: 60, prices: { S: 60, M: 70, L: 80 } },
+  { id: 16, name: 'Mocha Frappe', image: 'coffee16.png', category: 'Coffee', price: 60, prices: { S: 60, M: 70, L: 80 } },
+  { id: 17, name: 'Espresso Frappe', image: 'coffee17.png', category: 'Coffee', price: 60, prices: { S: 60, M: 70, L: 80 } },
+  { id: 18, name: 'Affogato', image: 'coffee18.png', category: 'Coffee', price: 65, prices: { S: 65, M: 75, L: 85 } },
+
+  { id: 19, name: 'Thai Milk Tea', image: 'beverage1.png', category: 'Beverage', price: 40, prices: { S: 40, M: 50, L: 60 } },
+  { id: 20, name: 'Green Tea Latte', image: 'beverage2.png', category: 'Beverage', price: 45, prices: { S: 45, M: 55, L: 65 } },
+  { id: 21, name: 'Cocoa', image: 'beverage3.png', category: 'Beverage', price: 50, prices: { S: 50, M: 60, L: 70 } },
+  { id: 22, name: 'Iced Cocoa', image: 'beverage4.png', category: 'Beverage', price: 40, prices: { S: 40, M: 50, L: 60 } },
+  { id: 23, name: 'Matcha Latte', image: 'beverage5.png', category: 'Beverage', price: 45, prices: { S: 45, M: 55, L: 65 } },
+  { id: 24, name: 'Honey Lemon Tea', image: 'beverage6.png', category: 'Beverage', price: 40, prices: { S: 40, M: 50, L: 60 } },
+  { id: 25, name: 'Peach Tea', image: 'beverage7.png', category: 'Beverage', price: 45, prices: { S: 45, M: 55, L: 65 } },
+  { id: 26, name: 'Earl Grey Tea', image: 'beverage8.png', category: 'Beverage', price: 45, prices: { S: 45, M: 55, L: 65 } },
+  { id: 27, name: 'Boba Milk Tea', image: 'beverage9.png', category: 'Beverage', price: 45, prices: { S: 45, M: 55, L: 65 } },
+  { id: 28, name: 'Lemon Tea', image: 'beverage10.png', category: 'Beverage', price: 50, prices: { S: 50, M: 60, L: 70 } },
+  { id: 29, name: 'Strawberry Smoothie', image: 'beverage11.png', category: 'Beverage', price: 60, prices: { S: 60, M: 70, L: 80 } },
+  { id: 30, name: 'Blueberry Smoothie', image: 'beverage12.png', category: 'Beverage', price: 60, prices: { S: 60, M: 70, L: 80 } },
+  { id: 31, name: 'Mango Smoothie', image: 'beverage13.png', category: 'Beverage', price: 60, prices: { S: 60, M: 70, L: 80 } },
+  { id: 32, name: 'Banana Milk', image: 'beverage14.png', category: 'Beverage', price: 45, prices: { S: 45, M: 55, L: 65 } },
+  { id: 33, name: 'Fresh Milk', image: 'beverage15.png', category: 'Beverage', price: 35, prices: { S: 35, M: 45, L: 55 } },
+
+  { id: 34, name: 'Cheesecake', image: 'bakery1.png', category: 'Bakery', price: 75 },
+  { id: 35, name: 'Blueberry Cheesecake', image: 'bakery2.png', category: 'Bakery', price: 80 },
+  { id: 36, name: 'Chocolate Cake', image: 'bakery3.png', category: 'Bakery', price: 70 },
+  { id: 37, name: 'Red Velvet Cake', image: 'bakery4.png', category: 'Bakery', price: 75 },
+  { id: 38, name: 'Carrot Cake', image: 'bakery5.png', category: 'Bakery', price: 70 },
+  { id: 39, name: 'Tiramisu', image: 'bakery6.png', category: 'Bakery', price: 80 },
+  { id: 40, name: 'Brownie', image: 'bakery7.png', category: 'Bakery', price: 55 },
+  { id: 41, name: 'Croissant', image: 'bakery8.png', category: 'Bakery', price: 45 },
+  { id: 42, name: 'Butter Cake', image: 'bakery9.png', category: 'Bakery', price: 50 },
+  { id: 43, name: 'Banana Cake', image: 'bakery10.png', category: 'Bakery', price: 45 },
+  { id: 44, name: 'Lemon Tart', image: 'bakery11.png', category: 'Bakery', price: 65 },
+  { id: 45, name: 'Apple Pie', image: 'bakery12.png', category: 'Bakery', price: 70 },
+  { id: 46, name: 'Chocolate Muffin', image: 'bakery13.png', category: 'Bakery', price: 45 },
+  { id: 47, name: 'Vanilla Cupcake', image: 'bakery14.png', category: 'Bakery', price: 40 },
+  { id: 48, name: 'Cookies', image: 'bakery15.png', category: 'Bakery', price: 35 },
+  { id: 49, name: 'Almond Cookies', image: 'bakery16.png', category: 'Bakery', price: 40 },
+  { id: 50, name: 'Macaron', image: 'bakery17.png', category: 'Bakery', price: 30 },
+  { id: 51, name: 'Cinnamon Roll', image: 'bakery18.png', category: 'Bakery', price: 55 },
+  { id: 52, name: 'Donut', image: 'bakery19.png', category: 'Bakery', price: 30 },
 ]);
+
 
 const productItems = ref<ProductItem[]>([]);
 
-function select(product: Product) {
-  const found = productItems.value.find((it) => it.product.id === product.id);
+const selectedProduct = ref<Product | null>(null);
+const showSizeDialog = ref(false);
+
+function onProductCardSelect(product: Product) {
+  if (product.prices) {
+    selectedProduct.value = product;
+    showSizeDialog.value = true;
+    return;
+  }
+  addToCart(product, undefined, product.price);
+}
+
+function addToCart(product: Product, chosenSize?: string, finalPrice?: number) {
+  const found = productItems.value.find(
+    (it) => it.product.id === product.id && (it.product.size ?? '') === (chosenSize ?? '')
+  );
+
   if (found) {
     found.amount++;
   } else {
-    productItems.value.push({ id: lastProductItemId++, product: product, amount: 1 });
+    const variant: Product = {
+      ...product,
+      price: finalPrice ?? product.price,
+      size: chosenSize ?? '',
+    };
+    productItems.value.push({ id: lastProductItemId++, product: variant, amount: 1 });
   }
+}
+
+function select(product: Product) {
+  onProductCardSelect(product);
 }
 
 function increase(item: ProductItem) {
@@ -349,6 +434,7 @@ function getmember() {
 
   memberName.value = member.name;
   showFindMemberDialog.value = false;
+  phoneNumber.value = ''
 }
 
 function insertPhoneNumber(key: string) {
@@ -383,9 +469,9 @@ const filteredProducts = computed(() => {
   return products.value.filter((p) => {
     const inCategory =
       filterCategory.value === 'All' ||
-      (filterCategory.value === 'Coffee' && p.id <= 18) ||
-      (filterCategory.value === 'Beverage' && p.id >= 19 && p.id <= 33) ||
-      (filterCategory.value === 'Bakery' && p.id >= 34);
+      (filterCategory.value === 'Coffee' && p.category === 'Coffee') ||
+      (filterCategory.value === 'Beverage' && p.category === 'Beverage') ||
+      (filterCategory.value === 'Bakery' && p.category === 'Bakery');
 
     const matchesSearch = !q || p.name.toLowerCase().includes(q) || String(p.id) === q;
     return inCategory && matchesSearch;
@@ -393,8 +479,16 @@ const filteredProducts = computed(() => {
 });
 
 function getAmount(productId: number) {
-  const it = productItems.value.find((x) => x.product.id === productId);
-  return it ? it.amount : 0;
+  return productItems.value.reduce((acc, it) => (it.product.id === productId ? acc + it.amount : acc), 0);
+}
+
+function chooseSizeAndAdd(sizeKey: 'S' | 'M' | 'L') {
+  if (!selectedProduct.value) return;
+  const price = selectedProduct.value.prices ? selectedProduct.value.prices[sizeKey] : selectedProduct.value.price;
+  const label = sizeKey === 'S' ? 'Small' : sizeKey === 'M' ? 'Medium' : 'Large';
+  addToCart(selectedProduct.value, label, price);
+  showSizeDialog.value = false;
+  selectedProduct.value = null;
 }
 </script>
 
@@ -457,9 +551,7 @@ function getAmount(productId: number) {
 .empty-clickable {
   cursor: pointer;
   border-radius: 8px;
-  transition:
-    background 0.12s ease,
-    transform 0.12s ease;
+  transition: background 0.12s ease, transform 0.12s ease;
 }
 
 .empty-clickable:hover {

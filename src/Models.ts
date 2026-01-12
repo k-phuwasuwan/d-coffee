@@ -2,8 +2,14 @@ export interface Product {
   id: number;
   name: string;
   price: number;
-  size: string;
+  size?: string;
   image: string;
+  prices?: {
+    S: number;
+    M: number;
+    L: number;
+  };
+  category?: 'Coffee' | 'Beverage' | 'Bakery' | 'Other';
 }
 
 export interface User {
@@ -15,22 +21,21 @@ export interface User {
   role: string;
 }
 
-export interface Stock{
-  id:number;
-  name:string;
-  total:number;
-  qty:number;
-  used:number;
-  exp:string
-  checkdate:string
-
+export interface Stock {
+  id: number;
+  name: string;
+  total: number;
+  qty: number;
+  used: number;
+  exp: string;
+  checkdate: string;
 }
-export interface Member{
-  id:number
-  name:string
-  phone:string
-  point:number
-  status:'Active' | 'In-Active'
+export interface Member {
+  id: number;
+  name: string;
+  phone: string;
+  point: number;
+  status: 'Active' | 'In-Active';
 }
 
 export interface StockDisplayItem {
