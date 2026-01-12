@@ -32,8 +32,8 @@
             <q-select filled v-model="role" :options="roleOptions" label="ตำแหน่ง : " emit-value map-options lazy-rules
               :rules="[(val) => !!val || 'โปรดเลือกตำแหน่งพนักงาน']" />
 
-            <q-select filled v-model="status" :options="statusOptions" label="สถานะ : " emit-value map-options lazy-rules
-              :rules="[(val) => !!val || 'โปรดเลือกสถานะพนักงาน']" />
+            <q-select filled v-model="status" :options="statusOptions" label="สถานะ : " emit-value map-options
+              lazy-rules :rules="[(val) => !!val || 'โปรดเลือกสถานะพนักงาน']" />
 
             <q-card-actions align="right" class="text-primary">
               <q-btn style="color:firebrick;" flat label="Cancel" type="reset" @click="reset" />

@@ -1,25 +1,46 @@
 <template>
   <q-page padding>
-    <div class="row justify-end"><q-btn icon="add" flat @click="dialog = true"></q-btn></div>
+    <div class="top-section">
+      <q-input class="searchBar" rounded outlined v-model="filter" dense debounce="300"
+        placeholder="ค้นหาด้วยเบอร์โทรศัพท์">
+        <template #append>
+          <q-icon name="search" color="grey-6" />
+        </template>
+      </q-input>
+
+      <div class="row_justify-end">
+        <q-btn icon="add" color="primary" @click="dialog = true">
+          เพิ่มสมาชิก
+        </q-btn>
+      </div>
+    </div>
+
     <q-dialog v-model="dialog" persistent>
-      <q-card style="min-width: 500px">
+      <q-card style="min-width: 350px">
         <q-card-section>
-          <div class="text-h6">{{ id === 0 ? 'Add Member' : 'Edit Member' }}</div>
+          <div class="text-h6">{{ id === 0 ? 'เพิ่มสมาชิก' : 'แก้ไขสมาชิก' }}</div>
         </q-card-section>
 
         <q-card-section class="q-pt-none">
           <q-form ref="form" @submit="onSubmit" @reset="onReset" class="q-gutter-md">
 
-            <q-input filled v-model="name" label="Member name *" lazy-rules
-              :rules="[val => val && val.length > 0 || 'Please enter member name']" />
+            <q-input filled v-model="name" label="ชื่อสมาชิก *" lazy-rules
+              :rules="[val => val && val.length > 0 || 'กรุณากรอกชื่อสมาชิก']" />
 
-            <q-input filled v-model="phone" label="Member phone *" lazy-rules :rules="[
-              val => val !== null && val !== '' || 'Please enter member phone',
-            ]" />
-            <q-input filled type="number" v-model.number="point" label="Member point *" lazy-rules
-              :rules="[val => val !== null || 'Please enter member point', val => val >= 0 || 'Member point must be 0 or more']" />
-            <q-select filled v-model="status" :options="statusOption" label="Member status *" emit-value map-options
-              lazy-rules :rules="[(val) => !!val || 'Please select member status']" />
+            <q-input filled v-model="phone" label="เบอร์โทรศัพท์ *" lazy-rules :rules="[
+              val => val !== null && val !== '' || 'กรุณากรอกเบอร์โทรศัพท์',]" />
+
+            <q-select filled v-model="gender" :options="genderOption" label="เพศ *" emit-value map-options lazy-rules
+              :rules="[(val) => !!val || 'กรุณาระบุสถานะเพศ']" />
+
+            <q-input filled type="number" v-model.number="point" label="แต้มสะสม *" lazy-rules
+              :rules="[val => val !== null || 'กรุณากรอกแต้มสะสม', val => val >= 0 || 'Member point must be 0 or more']" />
+
+            <q-select v-if="id !== 0" filled v-model="status" :options="statusOption" label="สถานะสมาชิก *" emit-value
+              map-options lazy-rules :rules="[(val) => !!val || 'กรุณาระบุสถานะสมาชิก']" />
+
+            <q-input filled type="date" v-model="register" label="วันที่สมัครสมาชิก :" lazy-rules :rules="[
+              val => val !== null && val !== '' || 'โปรดระบุวันที่สมัครสมาชิก']" />
 
             <div>
               <q-btn label="Submit" type="submit" color="primary" />
@@ -29,54 +50,82 @@
         </q-card-section>
       </q-card>
     </q-dialog>
-    <q-table :columns="columns" :rows="memberStore.members">
-      <template v-slot:body-cell-operation="{ row }">
-        <q-td>
-          <q-btn flat icon="edit" @click="edit(row)"></q-btn>
-          <q-btn flat icon="delete" @click="remove(row)"></q-btn>
+    <q-table :columns="columns" :rows="memberStore.members" :filter="filter" ::filterMethod="filterMembers" flat
+      bordered class="my-sticky-header-table shadow-5" style="border-radius: 12px;"
+      table-header-class="bg-primary text-white">
+      <!-- <q-table :columns="columns" :rows="memberStore.members" :filter="filter" ::filterMethod="filterMembers"> -->
+
+      <template v-slot:body-cell-status="{ row }">
+        <q-td align="center">
+          <q-chip :color="row.status === 'เป็นสมาชิก' ? 'green' : 'grey'" text-color="white" dense>
+            {{ row.status }}
+          </q-chip>
         </q-td>
       </template>
+
+      <template v-slot:body-cell-operation="{ row }">
+        <q-td align="center">
+          <q-btn flat icon="edit" @click="edit(row)" />
+          <q-btn flat icon="delete" @click="remove(row)" />
+        </q-td>
+      </template>
+
     </q-table>
   </q-page>
 </template>
 
 <script setup lang="ts">
-import { type Member } from 'src/Models';
 import { ref } from 'vue';
 import { type QForm, type QTableColumn } from 'quasar';
-import { useMemberStore } from 'src/stores/member-store';
+import { useMemberStore } from '../stores/member-store';
+import type { Member } from '../Models';
 
 const dialog = ref(false)
+const filter = ref('')
 const form = ref<QForm | null>(null)
+const genderOption = [
+  { label: 'ชาย', value: 'ชาย' },
+  { label: 'หญิง', value: 'หญิง' },
+];
 const statusOption = [
-  { label: 'Active', value: 'Active' },
-  { label: 'In-Active', value: 'In-Active' },
+  { label: 'เป็นสมาชิก', value: 'เป็นสมาชิก' },
+  { label: 'สิ้นสุดสมาชิก', value: 'สิ้นสุดสมาชิก' },
 ];
 const columns: QTableColumn[] = [
   {
     name: 'id',
-    label: 'ID',
+    label: 'รหัสสมาชิก',
     field: 'id',
     align: 'center',
     sortable: true,
   }, {
     name: 'name',
-    label: 'Name',
+    label: 'ชื่อ',
     field: 'name',
     align: 'center',
   }, {
     name: 'phone',
-    label: 'Phone Number',
+    label: 'เบอร์โทรศัพท์',
     field: 'phone',
     align: 'center',
   }, {
+    name: 'gender',
+    label: 'เพศ',
+    field: 'gender',
+    align: 'center',
+  }, {
     name: 'point',
-    label: 'Points',
+    label: 'แต้มสะสม',
     field: 'point',
     align: 'center',
   }, {
+    name: 'register',
+    label: 'วันที่สมัครสมาชิก',
+    field: 'register',
+    align: 'center',
+  }, {
     name: 'status',
-    label: 'Member Status',
+    label: 'สถานะการเป็นสมาชิก',
     field: 'status',
     align: 'center',
   }, {
@@ -91,15 +140,17 @@ const columns: QTableColumn[] = [
 const memberStore = useMemberStore()
 const id = ref(0)
 const name = ref('')
+const gender = ref('')
 const phone = ref('')
 const point = ref(0)
-const status = ref<'Active' | 'In-Active'>('Active')
+const register = ref()
+const status = ref('เป็นสมาชิก')
 
 function onSubmit() {
   if (id.value === 0) {
-    memberStore.addMember({ id: id.value, name: name.value, phone: phone.value, point: point.value, status: status.value })
+    memberStore.addMember({ id: id.value, name: name.value, gender: gender.value, phone: phone.value, point: point.value, register: register.value, status: status.value })
   } else {
-    memberStore.updateMember({ id: id.value, name: name.value, phone: phone.value, point: point.value, status: status.value })
+    memberStore.updateMember({ id: id.value, name: name.value, gender: gender.value, phone: phone.value, point: point.value, register: register.value, status: status.value })
   }
   dialog.value = false
   onReset()
@@ -131,21 +182,58 @@ function onSubmit() {
 function onReset() {
   id.value = 0
   name.value = ''
+  gender.value = ''
   phone.value = ''
   point.value = 0
-  status.value = 'Active'
+  register.value = ''
+  status.value = 'เป็นสมาชิก'
   dialog.value = false
 }
 
 function edit(row: Member) {
   id.value = row.id
   name.value = row.name
+  gender.value = row.gender
   phone.value = row.phone
   point.value = row.point
+  register.value = row.register
   status.value = row.status
   dialog.value = true
 }
 function remove(row: Member) {
   memberStore.deleteMember(row)
 }
+
+function filterMembers(rows: Member[], terms: string) {
+  if (!terms) return rows
+
+  return rows.filter(m =>
+    m.phone.includes(terms)
+  )
+}
 </script>
+
+<style scoped>
+.top-section {
+  display: flex;
+  max-width: auto;
+  justify-content: center;
+}
+
+.searchBar {
+  width: 450px;
+  display: flex;
+  padding-bottom: 20px;
+}
+
+.row_justify-end {
+  margin-left: auto;
+  width: 150px;
+  height: 20px;
+}
+
+.searchBar {
+  width: 450px;
+  border-radius: 999px;
+}
+</style>
