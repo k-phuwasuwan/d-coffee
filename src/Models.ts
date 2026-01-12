@@ -69,3 +69,11 @@ export interface ReportDisplayItem {
   name: string;
   useAmount: number;
 }
+
+export interface Attendance {
+  userId: number;
+  date: string;
+  startTime: string;
+  endTime: string;
+  shiftName: string;
+}
