@@ -1,7 +1,8 @@
 <template>
   <q-page padding>
     <div class="top-section">
-      <q-input class="searchBar" rounded outlined v-model="filter" dense debounce="300" placeholder="ค้นหาชื่อวัตถุดิบ">
+      <!-- แก้ v-model ให้ดึงจาก stockStore -->
+      <q-input class="searchBar" rounded outlined v-model="stockStore.filter" dense debounce="300" placeholder="ค้นหาชื่อวัตถุดิบ">
         <template #append><q-icon name="search" /></template>
       </q-input>
       <div class="row_justify-end"><q-btn icon="add" @click="dialog = true">เพิ่มวัตถุดิบ</q-btn></div>
@@ -44,9 +45,9 @@
     </q-dialog>
 
 
-
-    <q-table dense :columns="columns" :rows="stockStore.Stocks" :filter="filter" table-header-class="bg-primary"
-      :filter-method="filterByName" v-model:pagination="pagination" :rows-per-page-options="[0]" style="height: 500px;">
+    <!-- แก้ :rows ให้ดึงจาก stockStore -->
+    <q-table dense :columns="columns" :rows="stockStore.Stocks" :filter="stockStore.filter" table-header-class="bg-primary"
+      :filter-method="stockStore.filterByName" v-model:pagination="stockStore.pagination" :rows-per-page-options="[0]" style="height: 500px;">
       <template v-slot:body-cell-operation="props">
         <q-td :props="props">
           <q-btn flat icon="edit" @click="edit(props.row)"></q-btn>
@@ -64,15 +65,15 @@ import { ref } from 'vue'
 import type { Stock } from 'src/Models'
 import { type QTableColumn, type QForm } from 'quasar';
 import { useStockStore } from 'src/stores/stockStore';
-import type { QTableProps } from 'quasar'
+// import type { QTableProps } from 'quasar'
 
+// ย้ายไป stockStore
+// const pagination = ref<QTableProps['pagination']>({
+//   page: 1,
+//   rowsPerPage: 0
+// })
 
-const pagination = ref<QTableProps['pagination']>({
-  page: 1,
-  rowsPerPage: 0
-})
-
-const filter = ref('')
+// const filter = ref('')
 const id = ref()
 const name = ref('')
 const total = ref()
@@ -208,16 +209,16 @@ function getToday() {
   return new Date().toISOString().slice(0, 10)
 }
 
-const filterByName = (
-  rows: readonly Stock[],
-  terms: string
-): readonly Stock[] => {
-  if (!terms) return rows
+// const filterByName = (
+//   rows: readonly Stock[],
+//   terms: string
+// ): readonly Stock[] => {
+//   if (!terms) return rows
 
-  return rows.filter(r =>
-    r.name.toLowerCase().includes(terms.toLowerCase())
-  )
-}
+//   return rows.filter(r =>
+//     r.name.toLowerCase().includes(terms.toLowerCase())
+//   )
+// }
 
 </script>
 

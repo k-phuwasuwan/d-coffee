@@ -3,32 +3,46 @@ import type { User } from 'src/Models';
 import { ref } from 'vue';
 
 export const useUserStore = defineStore('User', () => {
+
+  const filter = ref('');
+  const filterByName = (rows: readonly User[], terms: string): readonly User[] => {
+    if (!terms) return rows;
+
+    return rows.filter((r) => r.name.toLowerCase().includes(terms.toLowerCase()));
+  };
   const users = ref<User[]>([
     {
       id: 1,
+      name: 'kan',
       email: 'manager1@gmail.com',
       password: '1234',
+      telephone: '1234567890',
       role: 'manager',
     },
     {
       id: 2,
+      name: 'ice',
       email: 'supervisor1@gmail.com',
       password: '1234',
+      telephone: '1234567890',
       role: 'supervisor',
     },
     {
       id: 3,
+      name: 'ice',
       email: 'employee1@gmail.com',
       password: '1234',
+      telephone: '1234567890',
       role: 'employee',
     },
     {
       id: 4,
+      name: 'ice',
       email: 'a',
       password: '1234',
+      telephone: '1234567890',
       role: 'manager',
     },
-    
   ]);
 
   let lastUserId = 4;
@@ -53,7 +67,7 @@ export const useUserStore = defineStore('User', () => {
   function getUserByEmail(email: string): User | undefined {
     return users.value.find((item) => item.email == email);
   }
-  return { users, addUser, deleteUser, updateUser, getUserByEmail };
+  return { filter, filterByName, users, addUser, deleteUser, updateUser, getUserByEmail };
 });
 
 if (import.meta.hot) {

@@ -8,8 +8,10 @@ export interface Product {
 
 export interface User {
   id: number;
+  name: string;
   email: string;
   password: string;
+  telephone: string;
   role: string;
 }
 
@@ -42,7 +44,7 @@ export interface StockUsageItem {
   id: number;
   name: string;
   useAmount: number;
-  maxAmount: number; 
+  maxAmount: number;
 }
 
 export interface StockHistory {

@@ -1,32 +1,50 @@
 <template>
   <q-page padding>
-    <div class="row justify-end"><q-btn icon="add" flat @click="dialog = true"></q-btn></div>
+    <div class="top-section">
+      <q-input class="searchBar" rounded outlined v-model="stockStore.filter" dense debounce="300"
+        placeholder="ค้นหาชื่อพนักงาน">
+        <template #append><q-icon name="search" /></template>
+      </q-input>
+      <div class="row_justify-end"><q-btn icon="add" @click="dialog = true">เพิ่มพนักงาน</q-btn></div>
+    </div>
 
     <q-dialog v-model="dialog" persistent>
       <q-card style="min-width: 350px">
         <q-card-section>
-          <div class="text-h6">{{ id == 0 ? 'Add New User' : 'Edit User' }}</div>
+          <div class="text-h6">{{ id == 0 ? 'เพิ่มพนักงาน' : 'แก้ไขพนักงาน' }}</div>
         </q-card-section>
 
         <q-card-section class="q-pt-none">
           <q-form ref="form" @submit="onSubmit" @reset="onReset" class="q-gutter-md">
-            <q-input filled v-model="email" label="Your email *" hint="Name and surname" lazy-rules
-              :rules="[(val) => (val && val.length > 0) || 'Please type something']" />
 
-            <q-input filled type="password" v-model="password" label="Your Password *" lazy-rules
-              :rules="[(val) => (val !== null && val !== '') || 'Please type your password']" />
+            <q-input filled v-model="name" label="ชื่อพนักงาน : " lazy-rules
+              :rules="[(val) => (val && val.length > 0) || 'โปรดใส่ชื่อพนักงาน']" />
 
-            <q-select filled v-model="role" :options="roleOptions" label="Role *" emit-value map-options lazy-rules
-              :rules="[(val) => !!val || 'Please select role']" />
+            <q-input filled v-model="email" label="อีเมล : " lazy-rules
+              :rules="[(val) => (val && val.length > 0) || 'โปรดใส่อีเมล']" />
+
+            <q-input filled type="password" v-model="password" label="รหัสผ่าน : " lazy-rules
+              :rules="[(val) => (val !== null && val !== '') || 'โปรดใส่รหัสผ่าน']" />
+
+            <q-input filled v-model="telephone" label="เบอร์โทรศัพท์ : " lazy-rules
+              :rules="[(val) => (val && val.length > 0) || 'โปรดใส่เบอร์โทรศัพท์']" />
+
+            <q-select filled v-model="role" :options="roleOptions" label="ตำแหน่ง : " emit-value map-options lazy-rules
+              :rules="[(val) => !!val || 'โปรดเลือกตำแหน่งพนักงาน']" />
+
             <q-card-actions align="right" class="text-primary">
-              <q-btn flat label="Cancel" type="reset" color="black" @click="reset" />
-              <q-btn label="Add" type="submit" color="green" @click="save" />
+              <q-btn style="color:firebrick;" flat label="Cancel" type="reset" @click="reset" />
+              <q-btn flat label="Summit" @click="save" />
             </q-card-actions>
+
           </q-form>
         </q-card-section>
       </q-card>
     </q-dialog>
-    <q-table :columns="columns" :rows="userStore.users">
+
+    <q-table dense :columns="columns" :rows="userStore.users" :filter="stockStore.filter"
+      table-header-class="bg-primary" :filter-method="stockStore.filterByName"
+      v-model:pagination="stockStore.pagination" :rows-per-page-options="[0]" style="height: 500px;">
       <template v-slot:body-cell-operation="props">
         <q-td :props="props">
           <q-btn flat icon="edit" @click="edit(props.row)"></q-btn>
@@ -34,6 +52,7 @@
         </q-td>
       </template>
     </q-table>
+
   </q-page>
 </template>
 
@@ -42,6 +61,8 @@ import { type User } from 'src/Models';
 import { ref } from 'vue';
 import { type QForm, type QTableColumn } from 'quasar';
 import { useUserStore } from 'src/stores/user-store';
+import { useStockStore } from 'src/stores/stockStore';
+const stockStore = useStockStore();
 const dialog = ref(false);
 const form = ref<QForm | null>(null);
 const columns: QTableColumn[] = [
@@ -53,6 +74,12 @@ const columns: QTableColumn[] = [
     sortable: true,
   },
   {
+    name: 'name',
+    label: 'name',
+    field: 'name',
+    align: 'center',
+  },
+  {
     name: 'email',
     label: 'email',
     field: 'email',
@@ -62,6 +89,12 @@ const columns: QTableColumn[] = [
     name: 'password',
     label: 'password',
     field: 'password',
+    align: 'center',
+  },
+  {
+    name: 'telephone',
+    label: 'telephone',
+    field: 'telephone',
     align: 'center',
   },
   {
@@ -79,14 +112,18 @@ const columns: QTableColumn[] = [
 ];
 const userStore = useUserStore();
 const id = ref(0);
+const name = ref('');
 const email = ref('');
 const password = ref('');
+const telephone = ref('');
 const role = ref('');
 
 function edit(row: User) {
   id.value = row.id;
+  name.value = row.name;
   email.value = row.email;
   password.value = row.password;
+  telephone.value = row.telephone;
   role.value = row.role;
   dialog.value = true;
 }
@@ -105,15 +142,19 @@ function onSubmit() {
   if (id.value === 0) {
     userStore.addUser({
       id: id.value,
+      name: name.value,
       email: email.value,
       password: password.value,
+      telephone: telephone.value,
       role: role.value,
     });
   } else {
     userStore.updateUser({
       id: id.value,
+      name: name.value,
       email: email.value,
       password: password.value,
+      telephone: telephone.value,
       role: role.value,
     });
   }
@@ -129,15 +170,19 @@ function save() {
         if (id.value === 0) {
           userStore.addUser({
             id: id.value,
+            name: name.value,
             email: email.value,
             password: password.value,
+            telephone: telephone.value,
             role: role.value,
           });
         } else {
           userStore.updateUser({
             id: id.value,
+            name: name.value,
             email: email.value,
             password: password.value,
+            telephone: telephone.value,
             role: role.value,
           });
         }
@@ -153,17 +198,42 @@ function save() {
 function reset() {
   form.value?.resetValidation();
   id.value = 0;
+  name.value = '';
   email.value = '';
   password.value = '';
+  telephone.value = '';
   role.value = '';
   dialog.value = false;
 }
 
 function onReset() {
   id.value = 0;
+  name.value = '';
   email.value = '';
   password.value = '';
+  telephone.value = '';
   role.value = '';
   dialog.value = false;
 }
 </script>
+
+<style scoped>
+.top-section {
+  display: flex;
+  max-width: auto;
+  justify-content: center;
+}
+
+.searchBar {
+  width: 450px;
+  display: flex;
+  padding-bottom: 20px;
+
+}
+
+.row_justify-end {
+  margin-left: auto;
+  width: 150px;
+  height: 20px;
+}
+</style>
