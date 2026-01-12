@@ -4,6 +4,7 @@
       <template v-slot:body-cell-operation="{ row }">
         <q-td>
           <q-btn flat icon="book" @click="edit(row)"></q-btn>
+          <!-- <q-btn flat icon="delete" @click="delete (row)"></q-btn> -->
         </q-td>
       </template>
     </q-table>
@@ -57,7 +58,11 @@
 
       <q-card-actions align="right" class="q-pa-md">
         <q-btn flat label="ยกเลิก" color="grey-7" v-close-popup />
-        <q-btn unelevated label="บันทึกตารางงาน" color="primary" :disable="workDates.length === 0"
+
+        <q-space /> <q-btn outline label="ลบตารางงาน" color="negative" icon="delete" :disable="workDates.length === 0"
+          @click="deleteMonthlyAttendance" />
+
+        <q-btn unelevated label="บันทึกตารางงาน" color="primary" icon="save" :disable="workDates.length === 0"
           @click="saveMonthlyAttendance" />
       </q-card-actions>
     </q-card>
@@ -135,5 +140,30 @@ function saveMonthlyAttendance() {
   });
 
   dialog.value = false;
+}
+
+function deleteMonthlyAttendance() {
+  if (workDates.value.length === 0) return;
+
+  $q.dialog({
+    title: 'ยืนยันการลบ',
+    message: `คุณต้องการลบตารางงานของ ${name.value} จำนวน ${workDates.value.length} วันที่เลือกไว้ใช่หรือไม่?`,
+    cancel: true,
+    persistent: true
+  }).onOk(() => {
+    workDates.value.forEach(targetDate => {
+      attendanceStore.removeAttendance(id.value, targetDate);
+    });
+
+    $q.notify({
+      message: `ลบข้อมูล ${workDates.value.length} รายการเรียบร้อยแล้ว`,
+      color: 'negative',
+      icon: 'delete',
+      position: 'top'
+    });
+
+    workDates.value = [];
+    dialog.value = false;
+  });
 }
 </script>

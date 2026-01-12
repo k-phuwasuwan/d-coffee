@@ -14,7 +14,8 @@
           </template>
         </q-input>
 
-        <q-input filled v-model="password" type="password" label="รหัสผ่าน" color="brown-5" label-color="brown-5">
+        <q-input filled v-model="password" type="password" label="รหัสผ่าน" color="brown-5" label-color="brown-5"
+          @keyup.enter="onLogin">
           <template v-slot:prepend>
             <q-icon name="lock" color="brown-5" />
           </template>
