@@ -88,6 +88,13 @@ const linksList: EssentialLinkProps[] = [
     roles: ['supervisor', 'manager']
   },
   {
+    title: 'AttendanceManagerPage',
+    caption: 'AttendanceManagerPage',
+    icon: 'article',
+    link: '/attendance_manager_page',
+    roles: ['supervisor', 'manager']
+  },
+  {
     title: 'MemberPage',
     caption: 'MemberPage',
     icon: 'person',
