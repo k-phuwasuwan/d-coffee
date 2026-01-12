@@ -22,6 +22,7 @@ export interface User {
   password: string;
   telephone: string;
   role: string;
+  status: string;
 }
 
 export interface Stock {

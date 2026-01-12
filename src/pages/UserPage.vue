@@ -32,6 +32,9 @@
             <q-select filled v-model="role" :options="roleOptions" label="ตำแหน่ง : " emit-value map-options lazy-rules
               :rules="[(val) => !!val || 'โปรดเลือกตำแหน่งพนักงาน']" />
 
+            <q-select filled v-model="status" :options="statusOptions" label="สถานะ : " emit-value map-options lazy-rules
+              :rules="[(val) => !!val || 'โปรดเลือกสถานะพนักงาน']" />
+
             <q-card-actions align="right" class="text-primary">
               <q-btn style="color:firebrick;" flat label="Cancel" type="reset" @click="reset" />
               <q-btn flat label="Summit" @click="save" />
@@ -104,6 +107,12 @@ const columns: QTableColumn[] = [
     align: 'center',
   },
   {
+    name: 'status',
+    label: 'สถานะ',
+    field: 'status',
+    align: 'center',
+  },
+  {
     name: 'operation',
     label: '',
     field: 'operation',
@@ -117,6 +126,7 @@ const email = ref('');
 const password = ref('');
 const telephone = ref('');
 const role = ref('');
+const status = ref('');
 
 function edit(row: User) {
   id.value = row.id;
@@ -125,6 +135,7 @@ function edit(row: User) {
   password.value = row.password;
   telephone.value = row.telephone;
   role.value = row.role;
+  status.value = row.status
   dialog.value = true;
 }
 
@@ -138,6 +149,12 @@ const roleOptions = [
   { label: 'Employee', value: 'employee' },
 ];
 
+const statusOptions = [
+  { label: 'Working', value: 'Working' },
+  { label: 'Lay off', value: 'Lay off' },
+  { label: 'Terminated', value: 'terminated' },
+];
+
 function onSubmit() {
   if (id.value === 0) {
     userStore.addUser({
@@ -147,6 +164,7 @@ function onSubmit() {
       password: password.value,
       telephone: telephone.value,
       role: role.value,
+      status: status.value,
     });
   } else {
     userStore.updateUser({
@@ -156,6 +174,7 @@ function onSubmit() {
       password: password.value,
       telephone: telephone.value,
       role: role.value,
+      status: status.value,
     });
   }
   dialog.value = false;
@@ -175,6 +194,7 @@ function save() {
             password: password.value,
             telephone: telephone.value,
             role: role.value,
+            status: status.value,
           });
         } else {
           userStore.updateUser({
@@ -184,6 +204,7 @@ function save() {
             password: password.value,
             telephone: telephone.value,
             role: role.value,
+            status: status.value,
           });
         }
         dialog.value = false;
@@ -203,6 +224,7 @@ function reset() {
   password.value = '';
   telephone.value = '';
   role.value = '';
+  status.value = '';
   dialog.value = false;
 }
 
@@ -213,6 +235,7 @@ function onReset() {
   password.value = '';
   telephone.value = '';
   role.value = '';
+  status.value = '';
   dialog.value = false;
 }
 </script>

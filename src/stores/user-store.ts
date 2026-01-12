@@ -18,6 +18,7 @@ export const useUserStore = defineStore('User', () => {
       password: '1234',
       telephone: '1234567890',
       role: 'manager',
+      status: 'working',
     },
     {
       id: 2,
@@ -26,6 +27,7 @@ export const useUserStore = defineStore('User', () => {
       password: '1234',
       telephone: '1234567890',
       role: 'supervisor',
+      status: 'working',
     },
     {
       id: 3,
@@ -34,6 +36,7 @@ export const useUserStore = defineStore('User', () => {
       password: '1234',
       telephone: '1234567890',
       role: 'employee',
+      status: 'lay off',
     },
     {
       id: 4,
@@ -42,6 +45,7 @@ export const useUserStore = defineStore('User', () => {
       password: '1234',
       telephone: '1234567890',
       role: 'manager',
+      status: 'terminated',
     },
   ]);
 
