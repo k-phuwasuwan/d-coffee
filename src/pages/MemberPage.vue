@@ -50,8 +50,8 @@
         </q-card-section>
       </q-card>
     </q-dialog>
-    <q-table :columns="columns" :rows="memberStore.members" :filter="filter" ::filterMethod="filterMembers" flat
-      bordered class="my-sticky-header-table shadow-5" style="border-radius: 12px;"
+    <q-table :columns="columns" :rows="memberStore.members" :filter="filter" ::filterMethod="filterMembers"
+      v-model:pagination="pagination" flat bordered class="my-sticky-header-table shadow-5" style="border-radius: 12px;"
       table-header-class="bg-primary text-white">
       <!-- <q-table :columns="columns" :rows="memberStore.members" :filter="filter" ::filterMethod="filterMembers"> -->
 
@@ -211,9 +211,19 @@ function filterMembers(rows: Member[], terms: string) {
     m.phone.includes(terms)
   )
 }
+const pagination = ref({
+  sortBy: 'id',
+  descending: false,
+  page: 1,
+  rowsPerPage: 0 // กำหนดเป็น 0 เพื่อให้แสดง Records ทั้งหมดในหน้าเดียว
+})
 </script>
 
 <style scoped>
+:deep(.q-table__card) {
+  overflow: hidden;
+}
+
 .top-section {
   display: flex;
   max-width: auto;
