@@ -32,9 +32,10 @@
               <q-scroll-area style="height: 100%">
                 <div class="product-grid">
                   <div v-for="p in filteredProducts" :key="p.id" class="product-cell">
-                    <ProductCard :product="p" :amount="store.getAmount(p.id)" @select="store.selectProduct" />
+                    <ProductCard :product="p" :amount="getAmount(p.id)" @select="selectProduct" />
                   </div>
                 </div>
+                <br><br>
               </q-scroll-area>
             </q-card-section>
           </q-card>
@@ -45,7 +46,7 @@
             <q-card-section class="row items-center justify-between q-px-md q-pt-md sticky-header">
               <div class="text-h5">Cart</div>
               <div class="row items-center">
-                <q-btn size="sm" dense flat round icon="delete_sweep" @click="store.clearCart" title="Clear cart" />
+                <q-btn size="sm" dense flat round icon="delete_sweep" @click="clearCart" title="Clear cart" />
               </div>
             </q-card-section>
 
@@ -54,7 +55,7 @@
             <q-card-section class="cart-list q-pa-none">
               <q-scroll-area style="height: 400px">
                 <div class="cart-table">
-                  <div v-for="item in store.productItems" :key="item.id" class="cart-row row items-center q-pa-sm">
+                  <div v-for="item in productItems" :key="item.id" class="cart-row row items-center q-pa-sm">
                     <div class="col">
                       <div class="text-h6">{{ item.product.name }} <span v-if="item.product.size">— {{ item.product.size
                           }}</span></div>
@@ -62,13 +63,13 @@
                     </div>
 
                     <div class="row items-center no-wrap q-gutter-sm">
-                      <q-btn dense flat round icon="remove" @click="store.decrease(item.id)" />
+                      <q-btn dense flat round icon="remove" @click="decrease(item.id)" />
                       <div class="amount">{{ item.amount }}</div>
-                      <q-btn dense flat round icon="add" @click="store.increase(item.id)" />
+                      <q-btn dense flat round icon="add" @click="increase(item.id)" />
                       <div class="text-h6 q-ml-md">
                         {{ formatCurrency(item.product.price * item.amount) }}
                       </div>
-                      <q-btn dense flat round icon="delete" @click="store.removeItem(item.id)" title="ลบ" />
+                      <q-btn dense flat round icon="delete" @click="removeItem(item.id)" title="ลบ" />
                     </div>
                   </div>
                 </div>
@@ -81,19 +82,19 @@
               <div class="row items-center justify-between">
                 <div class="column">
                   <div class="text-h5">สมาชิก: {{ memberName }}</div>
-                  <div class="text-h5">จำนวนสินค้า: {{ store.totalItems }}</div>
+                  <div class="text-h5">จำนวนสินค้า: {{ totalItems }}</div>
                   <div class="text-h6">รวมเป็นเงิน</div>
                 </div>
-                <div class="text-h4">{{ formatCurrency(store.sumPrice) }}</div>
+                <div class="text-h4">{{ formatCurrency(sumPrice) }}</div>
               </div>
 
               <div class="row q-mt-md" style="gap: 10px">
-                <q-btn class="right-col-btn" label="เงินสด" color="primary" @click="checkout" />
-                <q-btn class="right-col-btn" label="สแกนจ่าย" color="primary" @click="checkout" />
+                <q-btn class="right-col-btn" label="เงินสด" color="primary" @click="checkout('cash')" />
+                <q-btn class="right-col-btn" label="สแกนจ่าย" color="primary" @click="checkout('qr')" />
                 <q-btn class="right-col-btn" label="สะสมคะแนน" color="primary" @click="findmember" />
-                <q-btn class="right-col-btn" label="พักบิล" color="primary" @click="checkout" />
-                <q-btn class="right-col-btn" label="เรียกบิล" color="primary" @click="checkout" /> <q-btn
-                  class="right-col-btn" label="สมัครสมาชิก" color="primary"
+                <q-btn class="right-col-btn" label="พักบิล" color="primary" @click="storedBill(productItems)" />
+                <q-btn class="right-col-btn" :label="txtBill" color="primary" @click="recallBill" />
+                <q-btn class="right-col-btn" label="สมัครสมาชิก" color="primary"
                   @click="router.push({ path: '/member_page' })" />
               </div>
             </q-card-section>
@@ -102,10 +103,10 @@
       </div>
 
       <q-dialog v-model="showFindMemberDialog" persistent>
-        <q-card>
+        <q-card style="min-width: 1000px; padding: 5px;">
           <q-card-section class="row items-center">
             <div>
-              <div class="text-h4 flex flex-center">กรุณาระบุเบอร์สมาชิก</div>
+              <div class="text-h3 flex flex-center" style="min-width: 975px">กรุณาระบุเบอร์สมาชิก</div>
               <div class="text-h5" style="
                   padding: 20px 0 0 0;
                   width: 100%;
@@ -126,34 +127,34 @@
               <table border="1" style="min-height: 250px; min-width: 250px;">
                 <tr>
                   <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
-                      label="1" @click="insertPhoneNumber('1')" /></td>
+                      tabindex="-1" label="1" @click="insertPhoneNumber('1')" /></td>
                   <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
-                      label="2" @click="insertPhoneNumber('2')" /></td>
+                      tabindex="-1" label="2" @click="insertPhoneNumber('2')" /></td>
                   <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
-                      label="3" @click="insertPhoneNumber('3')" /></td>
+                      tabindex="-1" label="3" @click="insertPhoneNumber('3')" /></td>
                 </tr>
                 <tr>
                   <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
-                      label="4" @click="insertPhoneNumber('4')" /></td>
+                      tabindex="-1" label="4" @click="insertPhoneNumber('4')" /></td>
                   <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
-                      label="5" @click="insertPhoneNumber('5')" /></td>
+                      tabindex="-1" label="5" @click="insertPhoneNumber('5')" /></td>
                   <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
-                      label="6" @click="insertPhoneNumber('6')" /></td>
+                      tabindex="-1" label="6" @click="insertPhoneNumber('6')" /></td>
                 </tr>
                 <tr>
                   <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
-                      label="7" @click="insertPhoneNumber('7')" /></td>
+                      tabindex="-1" label="7" @click="insertPhoneNumber('7')" /></td>
                   <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
-                      label="8" @click="insertPhoneNumber('8')" /></td>
+                      tabindex="-1" label="8" @click="insertPhoneNumber('8')" /></td>
                   <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
-                      label="9" @click="insertPhoneNumber('9')" /></td>
+                      tabindex="-1" label="9" @click="insertPhoneNumber('9')" /></td>
                 </tr>
                 <tr>
                   <td colspan="2"><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white"
-                      text-color="black" label="0" @click="insertPhoneNumber('0')" />
+                      text-color="black" tabindex="-1" label="0" @click="insertPhoneNumber('0')" />
                   </td>
                   <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
-                      label="<" @click="insertPhoneNumber('-')" /></td>
+                      tabindex="-1" label="<" @click="insertPhoneNumber('-')" /></td>
                 </tr>
               </table>
             </div>
@@ -161,20 +162,23 @@
 
           <q-separator />
 
-          <q-card-actions align="right" class="q-pa-sm">
-            <q-btn flat label="ยกเลิก" @click="showFindMemberDialog = false; phoneNumber = ''" />
-            <q-btn label="ตกลง" color="primary" @click="getmember" />
+          <q-card-actions>
+            <q-btn style="margin-top: 10px; width: 100%; font-size: 40px;" label="ตกลง" color="primary"
+              @click="getmember" />
+            <br>
+            <q-btn style="margin-top: 10px; width: 100%; font-size: 40px;" label="ยกเลิก" color="red-10"
+              @click="showFindMemberDialog = false; phoneNumber = ''" />
           </q-card-actions>
         </q-card>
       </q-dialog>
 
-      <q-dialog v-model="showCheckoutDialog" persistent>
-        <q-card style="min-width: 500px">
+      <q-dialog v-model="showCheckoutDialogCash" persistent>
+        <q-card style="min-width: 600px; padding: 5px;">
           <q-card-section class="row items-center q-pa-md">
             <div class="col">
-              <div class="text-h6">ต้องการชำระเงินไหม?</div>
-              <div class="text-subtitle2 q-mt-sm">
-                ชำระเงินรวม {{ formatCurrency(store.sumPrice) }} ({{ store.totalItems }} ชิ้น)
+              <div class="text-h4">ต้องการชำระเงินด้วยเงินสดไหม?</div>
+              <div class="text-h5 q-mt-sm">
+                ชำระเงินรวม {{ formatCurrency(sumPrice) }} ({{ totalItems }} ชิ้น)
               </div>
             </div>
           </q-card-section>
@@ -182,54 +186,81 @@
           <q-separator />
 
           <q-card-actions align="right" class="q-pa-sm">
-            <q-btn flat label="ยกเลิก" v-close-popup @click="showCheckoutDialog = false" />
-            <q-btn label="ตกลง" color="primary" @click="confirmCheckout" />
+            <q-btn style="margin-top: 10px; width: 100%; font-size: 40px;" label="ตกลง" color="primary" v-close-popup
+              @click="confirmCheckout('cash')" />
+            <br>
+            <q-btn style="margin-top: 10px; width: 100%; font-size: 40px;" label="ยกเลิก" color="red-10"
+              @click="showCheckoutDialogCash = false" />
           </q-card-actions>
         </q-card>
       </q-dialog>
 
-      <q-dialog v-model="showEmptyCartDialog">
-        <q-card style="min-width: 320px">
-          <q-card-section class="q-pa-md">
-            <div class="text-h6">ไม่สามารถทำรายการได้</div>
-            <div class="text-subtitle2 q-mt-sm">ไม่มีสินค้าให้ชำระ</div>
+      <q-dialog v-model="showCheckoutDialogQR" persistent>
+        <q-card style="min-width: 600px; padding: 5px;">
+          <q-card-section class="row items-center q-pa-md">
+            <div class="col">
+              <div class="text-h4">ต้องการชำระเงินด้วยการสแกนจ่ายไหม?</div>
+              <div class="text-h5 q-mt-sm">
+                ชำระเงินรวม {{ formatCurrency(sumPrice) }} ({{ totalItems }} ชิ้น)
+              </div>
+            </div>
           </q-card-section>
 
           <q-separator />
 
           <q-card-actions align="right" class="q-pa-sm">
-            <q-btn flat label="ปิด" v-close-popup @click="showEmptyCartDialog = false" />
+            <q-btn style="margin-top: 10px; width: 100%; font-size: 40px;" label="ตกลง" color="primary" v-close-popup
+              @click="confirmCheckout('qr')" />
+            <br>
+            <q-btn style="margin-top: 10px; width: 100%; font-size: 40px;" label="ยกเลิก" color="red-10"
+              @click="showCheckoutDialogQR = false" />
           </q-card-actions>
         </q-card>
       </q-dialog>
 
-      <q-dialog v-model="store.showSizeDialog" persistent>
+      <q-dialog v-model="showEmptyCartDialog">
+        <q-card style="min-width: 600px; min-height: 200px">
+          <q-card-section class="q-pa-md">
+            <div class="text-h4">ไม่สามารถทำรายการได้</div>
+            <div class="text-h5 q-mt-sm">ไม่มีสินค้าให้ชำระ</div>
+          </q-card-section>
+
+          <q-separator />
+
+          <q-card-actions align="right" class="q-pa-sm">
+            <q-btn style="margin-top: 10px; width: 100%; font-size: 30px;" label="ปิด" color="red-10" v-close-popup
+              @click="showEmptyCartDialog = false" />
+          </q-card-actions>
+        </q-card>
+      </q-dialog>
+
+      <q-dialog v-model="showSizeDialog" persistent>
         <q-card style="min-width: 1000px; min-height: 400px;">
           <q-card-section>
-            <div class="text-h4">เลือกขนาดสำหรับ: {{ store.selectedProduct?.name }}</div>
-            <div class="text-subtitle1 q-mt-sm">เลือกรายการและราคาที่ต้องการ</div>
+            <div class="text-h4">เลือกขนาดสำหรับ: {{ selectedProduct?.name }}</div>
+            <div class="text-h5 q-mt-sm">เลือกรายการและราคาที่ต้องการ</div>
           </q-card-section>
 
           <q-separator />
 
           <q-card-section>
             <div class="row q-gutter-sm flex-center" style="gap:12px;">
-              <q-btn v-if="store.selectedProduct?.prices" style="width: 31.66%; height: 300px;"
-                @click="store.chooseSizeAndAdd('S')">
+              <q-btn v-if="selectedProduct?.prices" style="width: 31.66%; height: 300px;"
+                @click="chooseSizeAndAdd('S')">
                 <div class="text-h3">Small <br>
-                  {{ formatCurrency(store.selectedProduct!.prices!.S) }}</div>
+                  {{ formatCurrency(selectedProduct!.prices!.S) }}</div>
               </q-btn>
 
-              <q-btn v-if="store.selectedProduct?.prices" style="width: 31.66%; height: 300px;"
-                @click="store.chooseSizeAndAdd('M')">
+              <q-btn v-if="selectedProduct?.prices" style="width: 31.66%; height: 300px;"
+                @click="chooseSizeAndAdd('M')">
                 <div class="text-h3">Medium<br>
-                  {{ formatCurrency(store.selectedProduct!.prices!.M) }}</div>
+                  {{ formatCurrency(selectedProduct!.prices!.M) }}</div>
               </q-btn>
 
-              <q-btn v-if="store.selectedProduct?.prices" style="width: 31.66%; height: 300px;"
-                @click="store.chooseSizeAndAdd('L')">
+              <q-btn v-if="selectedProduct?.prices" style="width: 31.66%; height: 300px;"
+                @click="chooseSizeAndAdd('L')">
                 <div class="text-h3">Large<br>
-                  {{ formatCurrency(store.selectedProduct!.prices!.L) }}</div>
+                  {{ formatCurrency(selectedProduct!.prices!.L) }}</div>
               </q-btn>
             </div>
           </q-card-section>
@@ -237,8 +268,12 @@
           <q-separator />
 
           <q-card-actions align="right" class="q-pa-sm">
-            <q-btn flat label="ยกเลิก"
-              @click="() => { store.showSizeDialog = false; store.selectedProduct = null; store.selectedSize = null; }" />
+
+
+
+
+            <q-btn style="margin-top: 10px; width: 100%; font-size: 40px;" label="ยกเลิก" color="red-10"
+              @click="() => { showSizeDialog = false; selectedProduct = null; selectedSize = null; }" />
           </q-card-actions>
         </q-card>
       </q-dialog>
@@ -247,30 +282,56 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import { useQuasar } from 'quasar';
 import ProductCard from 'src/components/ProductCard.vue';
 import { useProductStore } from 'src/stores/product-store';
 import { useMemberStore } from 'src/stores/member-store';
+import { useCheckoutStore } from 'src/stores/checkout-store';
 import { useRouter } from 'vue-router';
+import type { Member, Product } from 'src/Models';
 
+interface ProductItem {
+  id: number;
+  product: Product;
+  amount: number;
+}
+
+let lastProductItemId = 1;
 const store = useProductStore();
 const memberStore = useMemberStore();
+const checkoutStore = useCheckoutStore();
 const $q = useQuasar();
 const search = ref('');
 const filterCategory = ref<'All' | 'Coffee' | 'Beverage' | 'Bakery'>('All');
-const showCheckoutDialog = ref(false);
+const selectedSize = ref<'S' | 'M' | 'L' | null>(null);
+const showCheckoutDialogCash = ref(false);
+const showCheckoutDialogQR = ref(false);
 const showEmptyCartDialog = ref(false);
 const showFindMemberDialog = ref(false);
+const showSizeDialog = ref(false);
+const curMember = ref<Member>();
 const memberName = ref('');
 const phoneNumber = ref('');
+const productItems = ref<ProductItem[]>([]);
+const bill = ref<ProductItem[]>([]);
+const selectedProduct = ref<Product | null>(null);
 const router = useRouter();
+const txtBill = ref('เรียกบิล');
 
 function setCategory(cat: 'All' | 'Coffee' | 'Beverage' | 'Bakery') {
   filterCategory.value = cat;
 }
 
 const products = computed(() => store.products);
+const totalItems = computed(() => {
+  return productItems.value.reduce((acc, it) => acc + it.amount, 0);
+});
+
+const sumPrice = computed(() => {
+  return productItems.value.reduce((acc, it) => acc + it.product.price * it.amount, 0);
+});
+
 const filteredProducts = computed(() => {
   const q = search.value.trim().toLowerCase();
   return products.value.filter((p) => {
@@ -284,31 +345,112 @@ const filteredProducts = computed(() => {
   });
 });
 
-function checkout() {
-  if (store.productItems.length === 0) {
+function getAmount(productId: number) {
+  return productItems.value.reduce(
+    (acc, it) => (it.product.id === productId ? acc + it.amount : acc),
+    0,
+  );
+}
+
+function addToCart(product: Product, chosenSize?: string, finalPrice?: number) {
+  const found = productItems.value.find(
+    (it) => it.product.id === product.id && (it.product.size ?? '') === (chosenSize ?? ''),
+  );
+
+  if (found) {
+    found.amount++;
+  } else {
+    const variant: Product = {
+      ...product,
+      price: finalPrice ?? product.price,
+      size: chosenSize ?? undefined,
+    };
+    productItems.value.push({ id: lastProductItemId++, product: variant, amount: 1 });
+  }
+}
+
+function chooseSizeAndAdd(sizeKey: 'S' | 'M' | 'L') {
+  if (!selectedProduct.value) return;
+  const price = selectedProduct.value.prices
+    ? selectedProduct.value.prices[sizeKey]
+    : selectedProduct.value.price;
+  const label = sizeKey === 'S' ? 'Small' : sizeKey === 'M' ? 'Medium' : 'Large';
+  addToCart(selectedProduct.value, label, price);
+  showSizeDialog.value = false;
+  selectedProduct.value = null;
+  store.selectedSize = null;
+}
+
+function selectProduct(product: Product) {
+  if (product.prices) {
+    selectedProduct.value = product;
+    store.selectedSize = 'S';
+    showSizeDialog.value = true;
+    return;
+  }
+  addToCart(product, undefined, product.price);
+}
+
+function increase(itemId: number) {
+  const it = productItems.value.find((x) => x.id === itemId);
+  if (it) it.amount++;
+}
+
+function decrease(itemId: number) {
+  const it = productItems.value.find((x) => x.id === itemId);
+  if (!it) return;
+  if (it.amount > 1) it.amount--;
+  else removeItem(itemId);
+}
+
+function removeItem(itemId: number) {
+  productItems.value = productItems.value.filter((it) => it.id !== itemId);
+}
+
+function clearCart() {
+  productItems.value = [];
+}
+
+function checkout(method: string) {
+  if (productItems.value.length === 0) {
     showEmptyCartDialog.value = true;
     return;
   }
-  showCheckoutDialog.value = true;
+
+  if (method == 'qr') {
+    showCheckoutDialogQR.value = true;
+  } else {
+    showCheckoutDialogCash.value = true;
+  }
 }
 
-function confirmCheckout() {
-  $q.notify({
-    color: 'green-4',
-    textColor: 'white',
-    icon: 'cloud_done',
-    message: 'Success!',
+async function confirmCheckout(method: 'cash' | 'qr') {
+  checkoutStore.setCheckoutData({
+    productItems: productItems.value,
+    curMember: curMember.value ?? null,
+    totalItems: totalItems.value,
+    sumPrice: sumPrice.value,
+    method,
   });
-  store.clearCart();
-  memberName.value = '';
-  showCheckoutDialog.value = false;
+
+  if (method === 'qr') {
+    await router.push({ path: '/qr_page' });
+  } else {
+    await router.push({ path: '/cash_page' });
+  }
 }
 
 function findmember() {
-  if (store.productItems.length === 0) {
+  if (showFindMemberDialog.value === true) {
+    showFindMemberDialog.value = false
+    return;
+  }
+
+  if (productItems.value.length === 0) {
     showEmptyCartDialog.value = true;
     return;
   }
+
   showFindMemberDialog.value = true;
 }
 
@@ -322,9 +464,9 @@ function getmember() {
     return;
   }
 
-  const member = memberStore.getMemberByPhone(phoneNumber.value);
+  curMember.value = memberStore.getMemberByPhone(phoneNumber.value);
 
-  if (!member) {
+  if (!curMember.value) {
     $q.notify({
       message: 'ไม่พบสมาชิกในระบบ',
       color: 'red-5',
@@ -333,9 +475,9 @@ function getmember() {
     return;
   }
 
-  memberName.value = member.name;
+  memberName.value = curMember.value?.name;
+  phoneNumber.value = '';
   showFindMemberDialog.value = false;
-
 }
 
 function insertPhoneNumber(key: string) {
@@ -347,6 +489,55 @@ function insertPhoneNumber(key: string) {
     phoneNumber.value += key;
   }
 }
+
+function storedBill(b: ProductItem[]) {
+  if (bill.value.length === 1) {
+    $q.notify({
+      message: 'ไม่สามารถพักบิลได้เนื่องจากมีบิลค้างอยู่แล้ว',
+      color: 'red-5',
+      position: 'top',
+    });
+    return;
+  }
+
+  if (b.length === 0) {
+    $q.notify({
+      message: 'ไม่สามารถพักบิลได้เนื่องจากไม่มีสินค้าในรายการ',
+      color: 'red-5',
+      position: 'top',
+    });
+    return;
+  }
+
+  productItems.value = ([]);
+  bill.value = b;
+  txtBill.value = 'เรียกบิล (1)';
+}
+
+function recallBill() {
+  if (bill.value.length === 0) {
+    $q.notify({
+      message: 'ไม่สามารถเรียกบิลได้เนื่องจากไม่มีบิลให้เรียก',
+      color: 'red-5',
+      position: 'top',
+    });
+    return;
+  }
+
+  if (productItems.value.length === 1) {
+    $q.notify({
+      message: 'ไม่สามารถเรียกบิลได้เนื่องจากมีสินค้าค้างอยู่ในรายการ',
+      color: 'red-5',
+      position: 'top',
+    });
+    return;
+  }
+
+  productItems.value = bill.value;
+  bill.value = ([]);
+  txtBill.value = 'เรียกบิล';
+}
+
 function formatCurrency(n: number) {
   return n.toLocaleString('th-TH', {
     style: 'currency',
@@ -354,6 +545,45 @@ function formatCurrency(n: number) {
     maximumFractionDigits: 2,
   });
 }
+
+function handleKeydown(e: KeyboardEvent) {
+  if (!showFindMemberDialog.value) return;
+
+  if (e.key >= '0' && e.key <= '9') {
+    insertPhoneNumber(e.key);
+    return;
+  }
+
+  if (e.key === 'Backspace') {
+    insertPhoneNumber('-');
+    return;
+  }
+
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    e.stopPropagation();
+
+    getmember();
+    showFindMemberDialog.value = false;
+    return;
+  }
+}
+
+watch(showFindMemberDialog, (open) => {
+  if (open) {
+    window.addEventListener('keydown', handleKeydown);
+  } else {
+    window.removeEventListener('keydown', handleKeydown);
+  }
+});
+
+onMounted(() => {
+  window.addEventListener('keydown', handleKeydown);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', handleKeydown);
+});
 </script>
 
 <style scoped>
@@ -395,14 +625,14 @@ function formatCurrency(n: number) {
 }
 
 .product-list {
-  flex: 1;
-  min-height: 0;
+  flex-grow: 1;
+  overflow-y: auto;
   padding: 0.5rem;
 }
 
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(1px, 100%));
   gap: 12px;
   align-items: start;
   padding: 8px;

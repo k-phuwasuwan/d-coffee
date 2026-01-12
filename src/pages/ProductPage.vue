@@ -1,4 +1,3 @@
-<!-- src/pages/ProductPage.vue -->
 <template>
   <q-page class="q-pa-md bg-soft-gray">
     <div>

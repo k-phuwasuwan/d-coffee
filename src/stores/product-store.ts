@@ -462,80 +462,9 @@ export const useProductStore = defineStore('product', () => {
   ]);
 
   const productItems = ref<ProductItem[]>([]);
-  let lastProductItemId = 1;
   const selectedProduct = ref<Product | null>(null);
   const selectedSize = ref<'S' | 'M' | 'L' | null>(null);
   const showSizeDialog = ref(false);
-
-  function getAmount(productId: number) {
-    return productItems.value.reduce(
-      (acc, it) => (it.product.id === productId ? acc + it.amount : acc),
-      0,
-    );
-  }
-
-  function addToCart(product: Product, chosenSize?: string, finalPrice?: number) {
-    const found = productItems.value.find(
-      (it) => it.product.id === product.id && (it.product.size ?? '') === (chosenSize ?? ''),
-    );
-
-    if (found) {
-      found.amount++;
-    } else {
-      const variant: Product = {
-        ...product,
-        price: finalPrice ?? product.price,
-        size: chosenSize ?? undefined,
-      };
-      productItems.value.push({ id: lastProductItemId++, product: variant, amount: 1 });
-    }
-  }
-
-  function chooseSizeAndAdd(sizeKey: 'S' | 'M' | 'L') {
-    if (!selectedProduct.value) return;
-    const price = selectedProduct.value.prices
-      ? selectedProduct.value.prices[sizeKey]
-      : selectedProduct.value.price;
-    const label = sizeKey === 'S' ? 'Small' : sizeKey === 'M' ? 'Medium' : 'Large';
-    addToCart(selectedProduct.value, label, price);
-    showSizeDialog.value = false;
-    selectedProduct.value = null;
-    selectedSize.value = null;
-  }
-
-  function selectProduct(product: Product) {
-    if (product.prices) {
-      selectedProduct.value = product;
-      selectedSize.value = 'S';
-      showSizeDialog.value = true;
-      return;
-    }
-    addToCart(product, undefined, product.price);
-  }
-
-  function increase(itemId: number) {
-    const it = productItems.value.find((x) => x.id === itemId);
-    if (it) it.amount++;
-  }
-
-  function decrease(itemId: number) {
-    const it = productItems.value.find((x) => x.id === itemId);
-    if (!it) return;
-    if (it.amount > 1) it.amount--;
-    else removeItem(itemId);
-  }
-
-  function removeItem(itemId: number) {
-    productItems.value = productItems.value.filter((it) => it.id !== itemId);
-  }
-
-  function clearCart() {
-    productItems.value = [];
-  }
-
-  const sumPrice = computed(() => {
-    return productItems.value.reduce((acc, it) => acc + it.product.price * it.amount, 0);
-  });
 
   const totalItems = computed(() => {
     return productItems.value.reduce((acc, it) => acc + it.amount, 0);
@@ -569,15 +498,6 @@ export const useProductStore = defineStore('product', () => {
     selectedProduct,
     selectedSize,
     showSizeDialog,
-    getAmount,
-    addToCart,
-    chooseSizeAndAdd,
-    selectProduct,
-    increase,
-    decrease,
-    removeItem,
-    clearCart,
-    sumPrice,
     totalItems,
     getProductById,
     openProductDialog,
