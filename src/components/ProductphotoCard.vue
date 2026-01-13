@@ -1,48 +1,83 @@
 <template>
-  <q-card flat class="pd product-card">
-    <div class="color image-wrap">
-      <q-img :src="product.image" ratio="1" class="product-img" style="max-height: 300px" />
+  <q-card class="pd product-card">
+    <div class="product-card-inner">
 
-      <q-badge class="status-badge" :color="product.status === 'in' ? 'green' : 'red'">
-        {{ product.status === 'in' ? 'IN STOCK' : 'OUT OF STOCK' }}
-      </q-badge>
+      <div class="image-wrap color">
+        <q-img :src="product.image" ratio="1" class="product-img" style="max-height: 300px" />
 
+        <q-badge class="status-badge" :color="product.status === 'in' ? 'green' : 'red'">
+          {{ product.status === 'in' ? 'IN STOCK' : 'OUT OF STOCK' }}
+        </q-badge>
 
-      <q-icon name="visibility" class="eye-icon" size="20px" @click.stop="emit('view', product)" />
+        <q-icon name="visibility" class="eye-icon" size="20px" @click.stop="emit('view', product)" />
+      </div>
+
+      <q-card-section class="text-center">
+        <div class="text-weight-bold">{{ product.name }}</div>
+        <div class="text-grey-8">฿ {{ product.price }}</div>
+      </q-card-section>
+
     </div>
-
-    <q-card-section class="text-center">
-      <div>{{ product.name }}</div>
-      <div>฿ {{ product.price }}</div>
-    </q-card-section>
   </q-card>
 </template>
 
 <script setup lang="ts">
-interface PProduct {
-  status: string;
-  name: string;
-  price: number;
-  image: string;
+import type { Product } from 'src/Models'
+
+type ProductWithStatus = Product & {
+  status: 'in' | 'out'
 }
 
 defineProps<{
-  product: PProduct;
-}>();
-const emit = defineEmits(['view']);
+  product: ProductWithStatus
+}>()
+
+const emit = defineEmits<{
+  (e: 'view', product: Product): void
+}>()
 </script>
 
 <style scoped>
 .pd {
   padding: 10px;
   max-width: 370px;
+  font-weight: 600;
+}
+
+.product-card {
+  width: 285px;
+  height: 100%;
+  border-radius: 16px;
+  background: transparent;
+  overflow: visible;
+
+  box-shadow: 0 6px 18px rgba(50, 40, 30, 0.06);
+  transition: transform .18s ease, box-shadow .18s ease;
   cursor: pointer;
-  transition: 0.25s ease;
-  font-weight: 1000;
 }
 
 .product-card:hover {
   transform: translateY(-8px);
+  box-shadow:
+    0 12px 30px rgba(50, 40, 30, 0.12),
+    0 20px 40px rgba(50, 40, 30, 0.18);
+}
+
+.product-card-inner {
+  height: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  background: whitesmoke;
+  position: relative;
+}
+
+.product-card-inner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  pointer-events: none;
 }
 
 .image-wrap {
@@ -55,7 +90,7 @@ const emit = defineEmits(['view']);
 }
 
 .product-img {
-  transition: 0.25s;
+  transition: .25s ease;
 }
 
 .product-card:hover .product-img {
@@ -73,23 +108,12 @@ const emit = defineEmits(['view']);
 
   opacity: 0;
   transform: scale(0.8);
-  transition: 0.25s;
+  transition: .25s ease;
 }
 
 .product-card:hover .eye-icon {
   opacity: 1;
   transform: scale(1);
-}
-
-.status-badge {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  padding: 4px 8px;
-  font-size: 11px;
-  font-weight: 600;
-  border-radius: 6px;
-  z-index: 2;
 }
 
 .status-badge {
