@@ -43,13 +43,23 @@
               val => val !== null && val !== '' || 'โปรดระบุวันที่สมัครสมาชิก']" />
 
             <div>
-              <q-btn label="Submit" type="submit" color="primary" />
-              <q-btn label="Cancel" type="reset" color="primary" flat class="q-ml-sm" />
+              <q-btn label="ยืนยัน" type="submit" color="primary" />
+              <q-btn label="ยกเลิก" type="reset" color="primary" flat class="q-ml-sm" />
             </div>
           </q-form>
         </q-card-section>
       </q-card>
     </q-dialog>
+
+    <q-dialog v-model="confirm" persistent>
+      <q-card>
+        <q-card-section class="row items-center">
+          <q-avatar icon="signal_wifi_off" color="primary" text-color="white" />
+          <span class="q-ml-sm">You are currently not connected to any network.</span>
+        </q-card-section>
+      </q-card>
+    </q-dialog>
+
     <q-table :columns="columns" :rows="memberStore.members" :filter="filter" ::filterMethod="filterMembers"
       v-model:pagination="pagination" flat bordered class="my-sticky-header-table shadow-5" style="border-radius: 12px;"
       table-header-class="bg-primary text-white">
@@ -66,7 +76,7 @@
       <template v-slot:body-cell-operation="{ row }">
         <q-td align="center">
           <q-btn flat icon="edit" @click="edit(row)" />
-          <q-btn flat icon="delete" @click="remove(row)" />
+          <q-btn flat icon="delete" @click="confirmDelete(row)" />
         </q-td>
       </template>
 
@@ -76,11 +86,14 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { type QForm, type QTableColumn } from 'quasar';
+import { useQuasar, type QForm, type QTableColumn } from 'quasar';
 import { useMemberStore } from '../stores/member-store';
 import type { Member } from '../Models';
 
 const dialog = ref(false)
+const $q = useQuasar()
+// const rowToDelete = ref<Member | null>(null) //Delete Member
+const confirm = ref(false)
 const filter = ref('')
 const form = ref<QForm | null>(null)
 const genderOption = [
@@ -200,8 +213,27 @@ function edit(row: Member) {
   status.value = row.status
   dialog.value = true
 }
-function remove(row: Member) {
-  memberStore.deleteMember(row)
+
+// function openConfirm(row: Member) {
+//   rowToDelete.value = row
+//   confirm.value = true
+// }
+
+// function remove(row: Member) {
+//   memberStore.deleteMember(row)
+// }
+
+function confirmDelete(row: Member) {
+  $q.dialog({
+    title: 'ยืนยันการลบ',
+    message: `ต้องการลบสมาชิก "${row.phone}" ใช่หรือไม่?`,
+    cancel: true,
+    persistent: true
+  }).onOk(() => {
+    memberStore.deleteMember(row)
+  }).onCancel(() => {
+    // console.log('>>>> Cancel')
+  })
 }
 
 function filterMembers(rows: Member[], terms: string) {

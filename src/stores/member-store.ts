@@ -103,7 +103,7 @@ export const useMemberStore = defineStore('member', () => {
       status: 'สิ้นสุดสมาชิก',
     },
   ]);
-  let lastUserId = 8;
+  let lastUserId = 10;
 
   function addMember(m: Member) {
     members.value.push({ ...m, id: lastUserId++ });
