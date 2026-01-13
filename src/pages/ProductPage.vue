@@ -23,46 +23,51 @@
       </q-scroll-area>
 
       <q-dialog v-model="store.showSizeDialog">
-        <q-card style="width: 300px; border-radius: 16px">
-          <q-img v-if="store.selectedProduct" :src="store.selectedProduct.image" ratio="1" />
+        <q-card style="width: 650px; border-radius: 16px">
+          <div class="row">
+            <div class="col-6"><q-img v-if="store.selectedProduct" :src="store.selectedProduct.image" ratio="1" />
 
-          <q-card-section class="text-center">
-            <div class="text-h6">{{ store.selectedProduct?.name }}</div>
+              <q-card-section class="text-center">
+                <div class="text-h6">{{ store.selectedProduct?.name }}</div>
 
-            <div class="text-h5 text-weight-bold q-mt-xs">
-              {{ formatCurrency(finalPrice) }}
+                <div class="text-h5 text-weight-bold q-mt-xs">
+                  {{ formatCurrency(finalPrice) }}
+                </div>
+
+                <div class="text-caption text-grey">
+                  ราคาเริ่มต้น {{ formatCurrency(basePrice) }}
+                </div>
+              </q-card-section>
             </div>
+            <div class="col-6"><q-card-section v-if="store.selectedProduct?.ingredients?.length">
+                <div class="text-subtitle2 q-mb-sm">ส่วนผสม</div>
 
-            <div class="text-caption text-grey">
-              ราคาเริ่มต้น {{ formatCurrency(basePrice) }}
+                <q-chip v-for="(ing, i) in store.selectedProduct.ingredients" :key="i" dense color="brown-2"
+                  text-color="brown-9" icon="list_alt" class="q-mr-xs q-mb-xs">
+                  {{ ing }}
+                </q-chip>
+              </q-card-section>
+
+              <q-card-section v-if="store.selectedProduct?.prices">
+                <div class="text-subtitle2 q-mb-xs">ขนาดแก้ว</div>
+
+                <q-btn-toggle v-model="store.selectedSize" toggle-color="primary" spread :options="sizeOptions" />
+              </q-card-section>
+
+              <div v-if="store.selectedProduct" class="q-pa-sm">
+                <q-chip v-for="m in stockStore.missingIngredients(store.selectedProduct?.ingredients ?? [])" :key="m"
+                  color="red-2" text-color="red-9" icon="error" dense class="q-mr-xs q-mb-xs">
+                  {{ m }}
+                </q-chip>
+              </div>
             </div>
-          </q-card-section>
-
-          <q-card-section v-if="store.selectedProduct?.ingredients?.length">
-            <div class="text-subtitle2 q-mb-sm">ส่วนผสม</div>
-
-            <q-chip v-for="(ing, i) in store.selectedProduct.ingredients" :key="i" dense color="brown-2"
-              text-color="brown-9" icon="list_alt" class="q-mr-xs q-mb-xs">
-              {{ ing }}
-            </q-chip>
-          </q-card-section>
-
-          <q-card-section v-if="store.selectedProduct?.prices">
-            <div class="text-subtitle2 q-mb-xs">ขนาดแก้ว</div>
-
-            <q-btn-toggle v-model="store.selectedSize" toggle-color="primary" spread :options="sizeOptions" />
-          </q-card-section>
-
-          <div v-if="store.selectedProduct" class="q-pa-sm">
-            <q-chip v-for="m in stockStore.missingIngredients(store.selectedProduct?.ingredients ?? [])" :key="m"
-              color="red-2" text-color="red-9" icon="error" dense class="q-mr-xs q-mb-xs">
-              {{ m }}
-            </q-chip>
           </div>
+          <div> <q-card-actions align="center">
+              <q-btn flat label="close" v-close-popup @click="closeDialog" />
+            </q-card-actions></div>
 
-          <q-card-actions align="center">
-            <q-btn flat label="ปิด" v-close-popup @click="closeDialog" />
-          </q-card-actions>
+
+
         </q-card>
       </q-dialog>
     </div>
@@ -74,6 +79,11 @@ import { computed, ref } from 'vue';
 import ProductphotoCard from 'src/components/ProductphotoCard.vue';
 import { useProductStore } from 'src/stores/product-store';
 import { useStockStore } from 'src/stores/stockStore';
+import type { Product } from 'src/Models';
+
+type ProductWithStatus = Product & {
+  status: 'in' | 'out';
+};
 const store = useProductStore();
 const stockStore = useStockStore();
 const search = ref('');
@@ -100,23 +110,32 @@ const sizeOptions = computed(() => {
     };
   });
 });
-const filteredProduct = computed(() => {
-  let list = store.products.map(p => ({
+const filteredProduct = computed<ProductWithStatus[]>(() => {
+  let list = store.products.map<ProductWithStatus>(p => ({
     ...p,
-    status: stockStore.hasEnoughIngredients(p.ingredients) ? 'in' : 'out'
+    status: stockStore.hasEnoughIngredients(p.ingredients)
+      ? 'in'
+      : 'out'
   }));
+
   if (selectedCategory.value !== 'All') {
     list = list.filter(p => p.category === selectedCategory.value);
   }
+
   if (search.value) {
-    list = list.filter(p => p.name.toLowerCase().includes(search.value.toLowerCase()));
+    list = list.filter(p =>
+      p.name.toLowerCase().includes(search.value.toLowerCase())
+    );
   }
+
   list.sort((a, b) => {
     if (a.status === b.status) return 0;
     return a.status === 'in' ? -1 : 1;
   });
+
   return list;
 });
+
 const finalPrice = computed(() => {
   if (!store.selectedProduct) return 0;
   if (store.selectedProduct.prices && store.selectedSize) {
