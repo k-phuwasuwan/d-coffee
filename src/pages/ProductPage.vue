@@ -23,7 +23,7 @@
       </q-scroll-area>
 
       <q-dialog v-model="store.showSizeDialog">
-        <q-card style="width: 360px; border-radius: 16px">
+        <q-card style="width: 300px; border-radius: 16px">
           <q-img v-if="store.selectedProduct" :src="store.selectedProduct.image" ratio="1" />
 
           <q-card-section class="text-center">
