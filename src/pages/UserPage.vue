@@ -38,9 +38,9 @@
           <q-btn-toggle v-model="filterRole" rounded unelevated toggle-color="primary" color="grey-3"
             text-color="grey-8" :options="[
             { label: 'ทั้งหมด', value: null },
-            { label: 'Manager', value: 'manager' },
-            { label: 'Supervisor', value: 'supervisor' },
-            { label: 'Employee', value: 'employee' }
+            { label: 'Manager', value: 'Manager' },
+            { label: 'Supervisor', value: 'Supervisor' },
+            { label: 'Employee', value: 'Employee' }
           ]" size="sm" />
         </div>
         <!-- end box role -->
@@ -51,9 +51,9 @@
           <q-btn-toggle v-model="filterStatus" rounded unelevated toggle-color="primary" color="grey-3"
             text-color="grey-8" :options="[
               { label: 'ทั้งหมด', value: null },
-              { label: 'Working', value: 'working' },
-              { label: 'Lay off', value: 'lay off' },
-              { label: 'Terminated', value: 'terminated' }
+              { label: 'Working', value: 'Working' },
+              { label: 'Lay off', value: 'Lay off' },
+              { label: 'Terminated', value: 'Terminated' }
             ]" size="sm" />
         </div>
         <!-- end box status -->
@@ -472,9 +472,9 @@ const status = ref('');
 
 // start role option
 const roleOptions = [
-  { label: 'Manager', value: 'manager' },
-  { label: 'Supervisor', value: 'supervisor' },
-  { label: 'Employee', value: 'employee' },
+  { label: 'Manager', value: 'Manager' },
+  { label: 'Supervisor', value: 'Supervisor' },
+  { label: 'Employee', value: 'Employee' },
 ];
 // end role option
 
@@ -482,7 +482,7 @@ const roleOptions = [
 const statusOptions = [
   { label: 'Working', value: 'Working' },
   { label: 'Lay off', value: 'Lay off' },
-  { label: 'Terminated', value: 'terminated' },
+  { label: 'Terminated', value: 'Terminated' },
 ];
 // end status option
 

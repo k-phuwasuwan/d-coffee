@@ -17,9 +17,9 @@ export const useUserStore = defineStore('User', () => {
       email: 'manager1@gmail.com',
       password: '1234',
       telephone: '1234567890',
-      role: 'manager',
+      role: 'Manager',
       salary: 90000,
-      status: 'working',
+      status: 'Working',
     },
     {
       id: 2,
@@ -28,9 +28,9 @@ export const useUserStore = defineStore('User', () => {
       email: 'supervisor1@gmail.com',
       password: '1234',
       telephone: '1234567890',
-      role: 'supervisor',
+      role: 'Supervisor',
       salary: 40000,
-      status: 'working',
+      status: 'Working',
     },
     {
       id: 3,
@@ -39,9 +39,9 @@ export const useUserStore = defineStore('User', () => {
       email: 'employee1@gmail.com',
       password: '1234',
       telephone: '1234567890',
-      role: 'employee',
+      role: 'Employee',
       salary: 20000,
-      status: 'lay off',
+      status: 'Lay off',
     },
     {
       id: 4,
@@ -50,9 +50,9 @@ export const useUserStore = defineStore('User', () => {
       email: 'a',
       password: '1234',
       telephone: '1234567890',
-      role: 'manager',
+      role: 'Manager',
       salary: 70000,
-      status: 'terminated',
+      status: 'Terminated',
     },
   ]);
 
