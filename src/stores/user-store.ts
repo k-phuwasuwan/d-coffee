@@ -3,7 +3,6 @@ import type { User } from 'src/Models';
 import { ref } from 'vue';
 
 export const useUserStore = defineStore('User', () => {
-
   const filter = ref('');
   const filterByName = (rows: readonly User[], terms: string): readonly User[] => {
     if (!terms) return rows;
@@ -31,7 +30,7 @@ export const useUserStore = defineStore('User', () => {
     },
     {
       id: 3,
-      name: 'ice',
+      name: 'mark',
       email: 'employee1@gmail.com',
       password: '1234',
       telephone: '1234567890',
@@ -40,7 +39,7 @@ export const useUserStore = defineStore('User', () => {
     },
     {
       id: 4,
-      name: 'ice',
+      name: 'pun',
       email: 'a',
       password: '1234',
       telephone: '1234567890',
