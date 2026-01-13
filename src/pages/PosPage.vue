@@ -5,16 +5,16 @@
         <div class="col left-col">
           <div class="pos-header row items-center q-mb-md">
             <div>
-              <q-btn style="font-size: 20px; padding: 15px; margin-left: 16px"
+              <q-btn class="key" style="font-size: 20px; padding: 15px; margin-left: 16px"
                 :color="filterCategory === 'All' ? 'primary' : 'grey-10'" label="All" @click="setCategory('All')"
                 unelevated />
-              <q-btn style="font-size: 20px; padding: 15px; margin-left: 16px"
+              <q-btn class="key" style="font-size: 20px; padding: 15px; margin-left: 16px"
                 :color="filterCategory === 'Coffee' ? 'primary' : 'grey-10'" label="Coffee"
                 @click="setCategory('Coffee')" unelevated />
-              <q-btn style="font-size: 20px; padding: 15px; margin-left: 16px"
+              <q-btn class="key" style="font-size: 20px; padding: 15px; margin-left: 16px"
                 :color="filterCategory === 'Beverage' ? 'primary' : 'grey-10'" label="Beverage"
                 @click="setCategory('Beverage')" unelevated />
-              <q-btn style="font-size: 20px; padding: 15px; margin-left: 16px"
+              <q-btn class="key" style="font-size: 20px; padding: 15px; margin-left: 16px"
                 :color="filterCategory === 'Bakery' ? 'primary' : 'grey-10'" label="Bakery"
                 @click="setCategory('Bakery')" unelevated />
             </div>
@@ -58,7 +58,7 @@
                   <div v-for="item in productItems" :key="item.id" class="cart-row row items-center q-pa-sm">
                     <div class="col">
                       <div class="text-h6">{{ item.product.name }} <span v-if="item.product.size">— {{ item.product.size
-                          }}</span></div>
+                      }}</span></div>
                       <div class="text-h7">ราคา: {{ formatCurrency(item.product.price) }}</div>
                     </div>
 
@@ -81,7 +81,13 @@
             <q-card-section class="q-pt-md q-px-md">
               <div class="row items-center justify-between">
                 <div class="column">
-                  <div class="text-h5">สมาชิก: {{ memberName }}</div>
+                  <div style="width: 100%;" class="text-h5 row">สมาชิก: {{ memberName }}
+                    <div class="row">
+                      <q-btn size="sm" dense flat round icon="delete" @click="clearMember" float: right;
+                        :disable="memberName == ''" />
+                    </div>
+                  </div>
+
                   <div class="text-h5">จำนวนสินค้า: {{ totalItems }}</div>
                   <div class="text-h6">รวมเป็นเงิน</div>
                 </div>
@@ -89,12 +95,12 @@
               </div>
 
               <div class="row q-mt-md" style="gap: 10px">
-                <q-btn class="right-col-btn" label="เงินสด" color="primary" @click="checkout('cash')" />
-                <q-btn class="right-col-btn" label="สแกนจ่าย" color="primary" @click="checkout('qr')" />
-                <q-btn class="right-col-btn" label="สะสมคะแนน" color="primary" @click="findmember" />
-                <q-btn class="right-col-btn" label="พักบิล" color="primary" @click="storedBill(productItems)" />
-                <q-btn class="right-col-btn" :label="txtBill" color="primary" @click="recallBill" />
-                <q-btn class="right-col-btn" label="สมัครสมาชิก" color="primary"
+                <q-btn class="right-col-btn key" label="เงินสด" color="primary" @click="checkout('cash')" />
+                <q-btn class="right-col-btn key" label="สแกนจ่าย" color="primary" @click="checkout('qr')" />
+                <q-btn class="right-col-btn key" label="สะสมคะแนน" color="primary" @click="findmember" />
+                <q-btn class="right-col-btn key" label="พักบิล" color="primary" @click="storedBill(productItems)" />
+                <q-btn class="right-col-btn key" :label="txtBill" color="primary" @click="recallBill" />
+                <q-btn class="right-col-btn key" label="สมัครสมาชิก" color="primary"
                   @click="router.push({ path: '/member_page' })" />
               </div>
             </q-card-section>
@@ -107,15 +113,8 @@
           <q-card-section class="row items-center">
             <div>
               <div class="text-h3 flex flex-center" style="min-width: 975px">กรุณาระบุเบอร์สมาชิก</div>
-              <div class="text-h5" style="
-                  padding: 20px 0 0 0;
-                  width: 100%;
-                  height: 50px;
-                  background-color: white;
-                  text-align: center;
-                ">
-                {{ phoneNumber }}
-              </div>
+              <div class="text-h5" style="padding: 20px 0 0 0; width: 100%; height: 50px;
+              background-color: white; text-align: center;"> {{ phoneNumber }} </div>
             </div>
 
           </q-card-section>
@@ -126,35 +125,37 @@
             <div style="margin:0 auto;">
               <table border="1" style="min-height: 250px; min-width: 250px;">
                 <tr>
-                  <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
-                      tabindex="-1" label="1" @click="insertPhoneNumber('1')" /></td>
-                  <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
-                      tabindex="-1" label="2" @click="insertPhoneNumber('2')" /></td>
-                  <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
-                      tabindex="-1" label="3" @click="insertPhoneNumber('3')" /></td>
+                  <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="1"
+                      @click="insertKeyPad('1')" /></td>
+                  <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="2"
+                      @click="insertKeyPad('2')" /></td>
+                  <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="3"
+                      @click="insertKeyPad('3')" /></td>
                 </tr>
                 <tr>
-                  <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
-                      tabindex="-1" label="4" @click="insertPhoneNumber('4')" /></td>
-                  <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
-                      tabindex="-1" label="5" @click="insertPhoneNumber('5')" /></td>
-                  <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
-                      tabindex="-1" label="6" @click="insertPhoneNumber('6')" /></td>
+                  <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="4"
+                      @click="insertKeyPad('4')" /></td>
+                  <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="5"
+                      @click="insertKeyPad('5')" /></td>
+                  <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="6"
+                      @click="insertKeyPad('6')" /></td>
                 </tr>
                 <tr>
-                  <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
-                      tabindex="-1" label="7" @click="insertPhoneNumber('7')" /></td>
-                  <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
-                      tabindex="-1" label="8" @click="insertPhoneNumber('8')" /></td>
-                  <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
-                      tabindex="-1" label="9" @click="insertPhoneNumber('9')" /></td>
+                  <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="7"
+                      @click="insertKeyPad('7')" /></td>
+                  <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="8"
+                      @click="insertKeyPad('8')" /></td>
+                  <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="9"
+                      @click="insertKeyPad('9')" /></td>
                 </tr>
                 <tr>
-                  <td colspan="2"><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white"
-                      text-color="black" tabindex="-1" label="0" @click="insertPhoneNumber('0')" />
+                  <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="X"
+                      @click="insertKeyPad('x')" /></td>
+                  <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="0"
+                      @click="insertKeyPad('0')" />
                   </td>
-                  <td><q-btn style="width: 100%; height: 90px; font-size: 35px;" color="white" text-color="black"
-                      tabindex="-1" label="<" @click="insertPhoneNumber('-')" /></td>
+                  <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="<"
+                      @click="insertKeyPad('-')" /></td>
                 </tr>
               </table>
             </div>
@@ -163,10 +164,10 @@
           <q-separator />
 
           <q-card-actions>
-            <q-btn style="margin-top: 10px; width: 100%; font-size: 40px;" label="ตกลง" color="primary"
+            <q-btn class="key" style="margin-top: 10px; width: 100%; font-size: 40px;" label="ตกลง" color="primary"
               @click="getmember" />
             <br>
-            <q-btn style="margin-top: 10px; width: 100%; font-size: 40px;" label="ยกเลิก" color="red-10"
+            <q-btn class="key" style="margin-top: 10px; width: 100%; font-size: 40px;" label="ยกเลิก" color="red-10"
               @click="showFindMemberDialog = false; phoneNumber = ''" />
           </q-card-actions>
         </q-card>
@@ -228,8 +229,8 @@
           <q-separator />
 
           <q-card-actions align="right" class="q-pa-sm">
-            <q-btn style="margin-top: 10px; width: 100%; font-size: 30px;" label="ปิด" color="red-10" v-close-popup
-              @click="showEmptyCartDialog = false" />
+            <q-btn class="key" style="margin-top: 10px; width: 100%; font-size: 30px;" label="ปิด" color="red-10"
+              v-close-popup @click="showEmptyCartDialog = false" />
           </q-card-actions>
         </q-card>
       </q-dialog>
@@ -245,20 +246,17 @@
 
           <q-card-section>
             <div class="row q-gutter-sm flex-center" style="gap:12px;">
-              <q-btn v-if="selectedProduct?.prices" style="width: 31.66%; height: 300px;"
-                @click="chooseSizeAndAdd('S')">
+              <q-btn v-if="selectedProduct?.prices" class="size-btn small key" @click="chooseSizeAndAdd('S')">
                 <div class="text-h3">Small <br>
                   {{ formatCurrency(selectedProduct!.prices!.S) }}</div>
               </q-btn>
 
-              <q-btn v-if="selectedProduct?.prices" style="width: 31.66%; height: 300px;"
-                @click="chooseSizeAndAdd('M')">
+              <q-btn v-if="selectedProduct?.prices" class="size-btn medium key" @click="chooseSizeAndAdd('M')">
                 <div class="text-h3">Medium<br>
                   {{ formatCurrency(selectedProduct!.prices!.M) }}</div>
               </q-btn>
 
-              <q-btn v-if="selectedProduct?.prices" style="width: 31.66%; height: 300px;"
-                @click="chooseSizeAndAdd('L')">
+              <q-btn v-if="selectedProduct?.prices" class="size-btn large key" @click="chooseSizeAndAdd('L')">
                 <div class="text-h3">Large<br>
                   {{ formatCurrency(selectedProduct!.prices!.L) }}</div>
               </q-btn>
@@ -268,11 +266,7 @@
           <q-separator />
 
           <q-card-actions align="right" class="q-pa-sm">
-
-
-
-
-            <q-btn style="margin-top: 10px; width: 100%; font-size: 40px;" label="ยกเลิก" color="red-10"
+            <q-btn style="margin-top: 10px; width: 100%; font-size: 40px;" label="ยกเลิก" color="red-10" class="key"
               @click="() => { showSizeDialog = false; selectedProduct = null; selectedSize = null; }" />
           </q-card-actions>
         </q-card>
@@ -480,9 +474,18 @@ function getmember() {
   showFindMemberDialog.value = false;
 }
 
-function insertPhoneNumber(key: string) {
+function clearMember() {
+  memberName.value = ''
+  curMember.value = undefined
+}
+
+function insertKeyPad(key: string) {
   if (key === '-' && phoneNumber.value.length > 0) {
     phoneNumber.value = phoneNumber.value.slice(0, -1);
+    return;
+  }
+  if (key === 'x' && phoneNumber.value.length > 0) {
+    phoneNumber.value = '';
     return;
   }
   if (phoneNumber.value.length < 10 && /^\d$/.test(key)) {
@@ -550,12 +553,12 @@ function handleKeydown(e: KeyboardEvent) {
   if (!showFindMemberDialog.value) return;
 
   if (e.key >= '0' && e.key <= '9') {
-    insertPhoneNumber(e.key);
+    insertKeyPad(e.key);
     return;
   }
 
   if (e.key === 'Backspace') {
-    insertPhoneNumber('-');
+    insertKeyPad('-');
     return;
   }
 
@@ -704,17 +707,40 @@ onBeforeUnmount(() => {
 }
 
 .size-btn {
-  height: 220px;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 6px;
   border-radius: 10px;
   padding: 12px;
-  text-transform: none;
-  white-space: nowrap;
   overflow: hidden;
+  width: 31.66%;
+  height: 300px;
+}
+
+.size-btn.small {
+  background: linear-gradient(180deg, #3cff3ffa, #0c9300);
+  color: #ffffff;
+}
+
+.size-btn.medium {
+  background: linear-gradient(180deg, #ffd900fa, #b34c02);
+  color: #ffffff;
+}
+
+.size-btn.large {
+  background: linear-gradient(180deg, #fc7e00fa, #f50800);
+  color: #ffffff;
+}
+
+.key:active {
+  transform: translateY(2px) scale(.998);
+  box-shadow: 0 4px 10px rgba(25, 20, 15, 0.06);
+}
+
+.numpad {
+  width: 100%;
+  height: 90px;
+  font-size: 35px;
 }
 
 @media (max-width: 1100px) {
