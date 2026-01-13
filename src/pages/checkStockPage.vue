@@ -185,6 +185,7 @@ import { useAuthStore } from 'src/stores/authStore';
 import type { QTableProps } from 'quasar';
 import type { StockDisplayItem, StockUsageItem, StockHistory, ReportDisplayItem } from 'src/Models';
 
+
 const stockStore = useStockStore();
 const authStore = useAuthStore();
 const $q = useQuasar();
@@ -242,6 +243,7 @@ const confirmUsage = () => {
 
   const now = new Date();
   const dateStr = now.toLocaleString('th-TH');
+  const checkdateUpdate = now.toISOString().slice(0, 10);
 
   const newHistory: StockHistory = {
     id: `REC-${now.getTime()}`,
@@ -261,7 +263,8 @@ const confirmUsage = () => {
       stockStore.updateStock({
         ...original,
         qty: original.qty - item.useAmount,
-        used: (original.used || 0) + item.useAmount
+        used: (original.used || 0) + item.useAmount,
+        checkdate: checkdateUpdate
       });
     }
   });
