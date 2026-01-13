@@ -8,14 +8,14 @@
         <!-- start text user name -->
         <div class="col-12 col-md-5">
           <div class="text-h6 text-primary q-mb-xs">รายชื่อพนักงาน</div>
+          <div class="text-caption text-grey-7">จัดการข้อมูลพนักงานในร้าน D-Coffee</div>
         </div>
         <!-- end text user name  -->
 
         <!-- start box search bar , add button -->
         <div class="col-12 col-md-5 text-right row justify-end q-gutter-sm">
           <!-- start search bar -->
-          <q-input outlined dense rounded v-model="stockStore.filter" placeholder="ค้นหาชื่อ..."
-            style="min-width: 200px;">
+          <q-input outlined dense rounded v-model="stockStore.filter" placeholder="ค้นหาชื่อ..." style="min-width: 200px;">
             <template v-slot:prepend><q-icon name="search" /></template>
           </q-input>
           <!-- end search bar -->
@@ -34,14 +34,15 @@
       <div class="row q-col-gutter-md items-center">
         <!-- start box role -->
         <div class="col-12 col-md-auto">
+          <q-icon name="filter_alt" color="brown" class="q-mr-sm" size="xs" />
           <span class="text-grey-7 q-mr-sm text-caption text-weight-bold">ตำแหน่ง : </span>
           <q-btn-toggle v-model="filterRole" rounded unelevated toggle-color="primary" color="grey-3"
             text-color="grey-8" :options="[
-            { label: 'ทั้งหมด', value: null },
-            { label: 'Manager', value: 'Manager' },
-            { label: 'Supervisor', value: 'Supervisor' },
-            { label: 'Employee', value: 'Employee' }
-          ]" size="sm" />
+              { label: 'ทั้งหมด', value: null },
+              { label: 'Manager', value: 'Manager' },
+              { label: 'Supervisor', value: 'Supervisor' },
+              { label: 'Employee', value: 'Employee' }
+            ]" size="sm" />
         </div>
         <!-- end box role -->
 
@@ -195,6 +196,7 @@
       <!-- start template dropdown -->
       <template v-slot:body="props">
         <!-- start tr table -->
+         <!-- class="hover-effect" เผื่อไว้ใช้เปลี่ยนสีตารางตอนชี้ -->
         <q-tr :props="props">
           <q-td v-for="col in props.cols" :key="col.name" :props="props">
             <!-- start operation dropdown , condition -->
@@ -241,7 +243,8 @@
                   <div class="row items-center q-mb-md">
                     <q-avatar size="70px" class="shadow-1 q-mr-md">
                       <q-img v-if="props.row.avatar" :src="props.row.avatar" style="height: 100%" fit="cover" />
-                      <q-icon v-else name="person" size="50px" color="grey-4" class="bg-grey-2" style="height: 100%; width: 100%" />
+                      <q-icon v-else name="person" size="50px" color="grey-4" class="bg-grey-2"
+                        style="height: 100%; width: 100%" />
                     </q-avatar>
                   </div>
                   <!-- end avatar -->
@@ -424,7 +427,7 @@ const columns: QTableColumn[] = [
   },
   {
     name: 'operation',
-    label: 'จัดการ',
+    label: '',
     field: 'operation',
     align: 'center',
   },
@@ -565,21 +568,12 @@ function onReset() {
 </script>
 
 <style scoped>
-.top-section {
-  display: flex;
-  max-width: auto;
-  justify-content: center;
-  margin-bottom: 20px;
+
+/* .hover-effect {
+  transition: background-color 0.3s;
 }
 
-.searchBar {
-  width: 450px;
-  display: flex;
-}
-
-.row_justify-end {
-  margin-left: auto;
-  width: 150px;
-  height: 20px;
-}
+.hover-effect:hover {
+  background-color: #f5f5f5 !important;
+/* } */
 </style>
