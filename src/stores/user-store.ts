@@ -12,7 +12,7 @@ export const useUserStore = defineStore('User', () => {
   const users = ref<User[]>([
     {
       id: 1,
-      avatar: '#',
+      avatar: '/user01.png',
       name: 'kan',
       email: 'manager1@gmail.com',
       password: '1234',

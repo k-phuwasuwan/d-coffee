@@ -1,103 +1,194 @@
 <template>
   <!-- start page -->
   <q-page padding>
-    <!-- start search bar -->
-    <div class="top-section">
-      <q-input class="searchBar" rounded outlined v-model="stockStore.filter" dense debounce="300"
-        placeholder="ค้นหาชื่อพนักงาน">
-        <template #append><q-icon name="search" /></template>
-      </q-input>
-      <div class="row_justify-end"><q-btn icon="add" @click="dialog = true">เพิ่มพนักงาน</q-btn></div>
+    <!-- start box menu -->
+    <div class="q-mb-lg bg-white q-pa-md rounded-borders shadow-1">
+      <!-- start box  text user name , search bar , add button -->
+      <div class="row items-center q-mb-md justify-between">
+        <!-- start text user name -->
+        <div class="col-12 col-md-5">
+          <div class="text-h6 text-primary q-mb-xs">รายชื่อพนักงาน</div>
+        </div>
+        <!-- end text user name  -->
+
+        <!-- start box search bar , add button -->
+        <div class="col-12 col-md-5 text-right row justify-end q-gutter-sm">
+          <!-- start search bar -->
+          <q-input outlined dense rounded v-model="stockStore.filter" placeholder="ค้นหาชื่อ..."
+            style="min-width: 200px;">
+            <template v-slot:prepend><q-icon name="search" /></template>
+          </q-input>
+          <!-- end search bar -->
+
+          <!-- start add button -->
+          <q-btn color="primary" icon="add" label="เพิ่มพนักงาน" unelevated rounded @click="dialog = true" />
+          <!-- end add button -->
+        </div>
+        <!-- end box search bar , add button -->
+      </div>
+      <!-- end box user name , search bar , add button -->
+
+      <q-separator class="q-mb-md" /> <!-- ------------------------------------------ -->
+
+      <!-- start box role filter , status filter -->
+      <div class="row q-col-gutter-md items-center">
+        <!-- start box role -->
+        <div class="col-12 col-md-auto">
+          <span class="text-grey-7 q-mr-sm text-caption text-weight-bold">ตำแหน่ง : </span>
+          <q-btn-toggle v-model="filterRole" rounded unelevated toggle-color="primary" color="grey-3"
+            text-color="grey-8" :options="[
+            { label: 'ทั้งหมด', value: null },
+            { label: 'Manager', value: 'manager' },
+            { label: 'Supervisor', value: 'supervisor' },
+            { label: 'Employee', value: 'employee' }
+          ]" size="sm" />
+        </div>
+        <!-- end box role -->
+
+        <!-- start box status -->
+        <div class="col-12 col-md-auto">
+          <span class="text-grey-7 q-mr-sm text-caption text-weight-bold">สถานะ : </span>
+          <q-btn-toggle v-model="filterStatus" rounded unelevated toggle-color="primary" color="grey-3"
+            text-color="grey-8" :options="[
+              { label: 'ทั้งหมด', value: null },
+              { label: 'Working', value: 'working' },
+              { label: 'Lay off', value: 'lay off' },
+              { label: 'Terminated', value: 'terminated' }
+            ]" size="sm" />
+        </div>
+        <!-- end box status -->
+
+        <!-- start reset filter -->
+        <div class="col-12 col-md text-right" v-if="filterRole || filterStatus">
+          <q-btn flat dense color="negative" icon="restart_alt" label="ล้างตัวกรอง" @click="resetFilters" size="sm" />
+        </div>
+        <!-- end reset filter -->
+
+      </div>
+      <!-- end box role filter , status filter -->
     </div>
-    <!-- end search bar -->
+    <!-- end box menu -->
 
-    <!-- start dialog -->
-    <q-dialog v-model="dialog" persistent>
+    <!-- start dialog add user  -->
+    <q-dialog v-model="dialog" persistent transition-show="scale" transition-hide="scale">
       <!-- start card dialog -->
-      <q-card style="min-width: 350px">
-
+      <q-card style="width: 600px; max-width: 90vw;">
         <!-- start title dialog add , edit -->
-        <q-card-section>
-          <div class="text-h6">{{ id == 0 ? 'เพิ่มพนักงาน' : 'แก้ไขพนักงาน' }}</div>
+        <q-card-section class="row items-center q-pb-none">
+          <div class="text-h6 text-weight-bold">
+            {{ id == 0 ? 'เพิ่มพนักงานใหม่' : 'แก้ไขข้อมูลพนักงาน' }}
+          </div>
+          <q-space />
+          <!-- start cancel dialog -->
+          <q-btn icon="close" flat round dense v-close-popup text-color="grey" />
+          <!-- end cancel dialog -->
         </q-card-section>
-        <!-- start title dialog add , edit -->
-
+        <!-- end title dialog add , edit -->
+        <q-separator class="q-my-md" />
         <!-- start card add , edit -->
-        <q-card-section class="q-pt-none">
+        <q-card-section class="q-pt-none q-px-lg">
           <!-- start form -->
-          <q-form ref="form" @submit="onSubmit" @reset="onReset" class="q-gutter-md">
-
+          <q-form ref="form" @submit="onSubmit" @reset="onReset">
             <!-- start choose avatar -->
             <div class="row justify-center q-mb-md">
+              <!-- start box show avatar , file avatar name -->
               <div class="column items-center">
-                <q-avatar size="100px" class="q-mb-sm shadow-2">
+                <!-- start show avatar -->
+                <q-avatar size="100px" class="q-mb-sm shadow-2 bg-grey-2">
                   <q-img v-if="avatarString" :src="avatarString" style="height: 100%; width: 100%" fit="cover" />
-                  <q-icon v-else name="person" size="80px" color="grey-4" />
+                  <q-icon v-else name="person" size="80px" color="grey-5" />
                 </q-avatar>
+                <!-- end show avatar -->
 
-                <q-file filled dense v-model="avatarFile" label="เลือกรูปโปรไฟล์ (.png)" accept=".png"
-                  style="max-width: 250px" @update:model-value="onFileSelected">
+                <!-- start file avatar name -->
+                <q-file outlined dense rounded v-model="avatarFile" label="เลือกรูปโปรไฟล์" accept=".png"
+                  style="width: 200px" @update:model-value="onFileSelected" class="q-mt-xs">
                   <template v-slot:prepend>
-                    <q-icon name="cloud_upload" />
+                    <q-icon name="cloud_upload" size="xs" />
                   </template>
                 </q-file>
+                <!-- end file avatar name -->
               </div>
+              <!-- end box show avatar , file avatar name -->
             </div>
             <!-- end choose avatar -->
 
-            <!-- start input name -->
-            <q-input filled v-model="name" label="ชื่อพนักงาน :" lazy-rules
-              :rules="[(val) => (val && val.length > 0) || 'โปรดกรอกชื่อพนักงาน']" />
-            <!-- end input name -->
+            <!-- start user form -->
+            <div class="row q-col-gutter-md q-mt-md">
 
-            <!-- start input email -->
-            <q-input filled v-model="email" label="อีเมล :" lazy-rules
-              :rules="[(val) => (val && val.length > 0) || 'โปรดกรอกอีเมล']" />
-            <!-- end input email -->
+              <!-- start user form left -->
+              <div class="col-12 col-sm-6">
+                <q-input outlined dense v-model="name" label="ชื่อพนักงาน" lazy-rules
+                  :rules="[(val) => (val && val.length > 0) || 'โปรดกรอกชื่อพนักงาน']">
+                  <template v-slot:prepend><q-icon name="badge" color="primary" /></template>
+                </q-input>
 
-            <!-- start input password -->
-            <q-input filled type="password" v-model="password" label="รหัสผ่าน :" lazy-rules
-              :rules="[(val) => (val !== null && val !== '') || 'โปรดกรอกรหัสผ่าน']" />
-            <!-- end input password -->
+                <q-input outlined dense type="password" v-model="password" label="รหัสผ่าน" lazy-rules
+                  :rules="[(val) => (val !== null && val !== '') || 'โปรดกรอกรหัสผ่าน']">
+                  <template v-slot:prepend><q-icon name="lock" color="primary" /></template>
+                </q-input>
 
-            <!-- start input telephone -->
-            <q-input filled v-model="telephone" label="เบอร์โทรศัพท์ :" lazy-rules
-              :rules="[(val) => (val && val.length > 0) || 'โปรดกรอกเบอร์โทรศัพท์']" />
-            <!-- end input telephone -->
+                <q-select outlined dense v-model="role" :options="roleOptions" label="ตำแหน่ง" emit-value map-options
+                  lazy-rules :rules="[(val) => !!val || 'โปรดเลือกตำแหน่งพนักงาน']">
+                  <template v-slot:prepend><q-icon name="work" color="primary" /></template>
+                </q-select>
+              </div>
+              <!-- end user form left -->
 
-            <!-- start role -->
-            <q-select filled v-model="role" :options="roleOptions" label="ตำแหน่ง :" emit-value map-options lazy-rules
-              :rules="[(val) => !!val || 'โปรดเลือกตำแหน่งพนักงาน']" />
-            <!-- end role -->
+              <!-- start user form right -->
+              <div class="col-12 col-sm-6">
+                <q-input outlined dense v-model="email" label="อีเมล" lazy-rules
+                  :rules="[(val) => (val && val.length > 0) || 'โปรดกรอกอีเมล']">
+                  <template v-slot:prepend><q-icon name="email" color="primary" /></template>
+                </q-input>
 
-            <!-- start salary -->
-            <q-input filled v-model="salary" label="เงินเดือน :" emit-value map-options lazy-rules
-              :rules="[(val) => !!val || 'โปรดกรอกเงินเดือนพนักงาน']" />
-            <!-- end salary -->
+                <q-input outlined dense v-model="telephone" label="เบอร์โทรศัพท์" mask="###-#######" lazy-rules
+                  :rules="[(val) => (val && val.length > 0) || 'โปรดกรอกเบอร์โทรศัพท์']">
+                  <template v-slot:prepend><q-icon name="phone" color="primary" /></template>
+                </q-input>
 
-            <!-- start status -->
-            <q-select filled v-model="status" :options="statusOptions" label="สถานะ :" emit-value map-options lazy-rules
-              :rules="[(val) => !!val || 'โปรดเลือกสถานะพนักงาน']" />
-            <!-- end status -->
+                <q-input outlined dense type="number" v-model="salary" label="เงินเดือน" lazy-rules
+                  :rules="[(val) => !!val || 'โปรดกรอกเงินเดือนพนักงาน']">
+                  <template v-slot:prepend><q-icon name="payments" color="primary" /></template>
+                </q-input>
+              </div>
+              <!-- end user form right -->
 
-            <!-- start icon -->
-            <q-card-actions align="right" class="text-primary">
-              <q-btn style="color:firebrick;" flat label="Cancel" type="reset" @click="reset" />
-              <q-btn flat label="Submit" @click="save" />
+              <!-- start status option -->
+              <div class="col-12">
+                <q-select outlined dense v-model="status" :options="statusOptions" label="สถานะการทำงาน" emit-value
+                  map-options lazy-rules :rules="[(val) => !!val || 'โปรดเลือกสถานะพนักงาน']">
+                  <template v-slot:prepend><q-icon name="toggle_on" color="primary" /></template>
+                  <template v-slot:option="scope">
+                    <q-item v-bind="scope.itemProps">
+                      <q-item-section>
+                        <q-item-label>{{ scope.opt.label }}</q-item-label>
+                      </q-item-section>
+                    </q-item>
+                  </template>
+                </q-select>
+              </div>
+              <!-- end status option -->
+            </div>
+            <!-- end user form -->
+
+            <!-- start button cancel , summit -->
+            <q-card-actions align="right" class="text-primary q-pt-md">
+              <q-btn flat label="ยกเลิก" color="grey" v-close-popup @click="reset" />
+              <q-btn unelevated label="บันทึกข้อมูล" color="primary" @click="save" />
             </q-card-actions>
-            <!-- end icon -->
-
+            <!-- end button cancel , summit -->
           </q-form>
-          <!-- start form -->
+          <!-- end form -->
         </q-card-section>
         <!-- end card add , edit -->
       </q-card>
       <!-- end card dialog -->
     </q-dialog>
-    <!-- end dialog -->
+    <!-- end dialog add user -->
 
     <!-- start table -->
-    <q-table dense :columns="columns" :rows="userStore.users" :filter="stockStore.filter"
+    <q-table dense :columns="columns" :rows="filteredUsers" :filter="stockStore.filter"
       table-header-class="bg-primary text-white" :filter-method="stockStore.filterByName"
       v-model:pagination="stockStore.pagination" :rows-per-page-options="[0]" style="height: 500px;" row-key="id">
 
@@ -209,8 +300,9 @@
 </template>
 
 <script setup lang="ts">
+
 import { type User } from 'src/Models';
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { useQuasar, type QForm, type QTableColumn } from 'quasar';
 import { useUserStore } from 'src/stores/user-store';
 import { useStockStore } from 'src/stores/stockStore';
@@ -220,6 +312,9 @@ const userStore = useUserStore();
 const $q = useQuasar();
 const avatarFile = ref<File | null>(null);
 const avatarString = ref('');
+
+const filterRole = ref<string | null>(null);
+const filterStatus = ref<string | null>(null);
 
 const dialog = ref(false);
 const form = ref<QForm | null>(null);
@@ -233,6 +328,43 @@ function toggle(id: number) {
   expanded.value = new Set([...s]);
 }
 
+// start func filter user
+const filteredUsers = computed(() => {
+
+  let result = userStore.users;
+  // start name filter
+  if (stockStore.filter) {
+    const term = stockStore.filter.toLowerCase();
+    result = result.filter(u => u.name.toLowerCase().includes(term));
+  }
+  // end name filter
+
+  // start role filter
+  if (filterRole.value) {
+    result = result.filter(u => u.role === filterRole.value);
+  }
+  // end role filter
+
+
+  // start status filter
+  if (filterStatus.value) {
+    result = result.filter(u => u.status === filterStatus.value);
+  }
+  // end status filter
+
+  return result;
+});
+// end func filter user
+
+// start reset filter
+function resetFilters() {
+  filterRole.value = null;
+  filterStatus.value = null;
+  stockStore.filter = '';
+}
+// end reset filter
+
+// start column table
 const columns: QTableColumn[] = [
   {
     name: 'expand',
@@ -297,13 +429,18 @@ const columns: QTableColumn[] = [
     align: 'center',
   },
 ];
+// end column table
 
+// start choose file
 function onFileSelected(file: File) {
+  // start condition file != string
   if (!file) {
     avatarString.value = '';
     return;
   }
+  // end condition file != string
 
+  // start avatar size
   if (file.size > 2 * 1024 * 1024) {
     $q.notify({
       type: 'negative',
@@ -312,13 +449,17 @@ function onFileSelected(file: File) {
     avatarFile.value = null;
     return;
   }
+  // end avatar size
 
+  // start read file
   const reader = new FileReader();
   reader.onload = (e) => {
     avatarString.value = e.target?.result as string || '';
   };
   reader.readAsDataURL(file);
+  // end read file
 }
+// end choose file
 
 const id = ref(0);
 const name = ref('');
@@ -329,18 +470,23 @@ const role = ref('');
 const salary = ref(0);
 const status = ref('');
 
+// start role option
 const roleOptions = [
   { label: 'Manager', value: 'manager' },
   { label: 'Supervisor', value: 'supervisor' },
   { label: 'Employee', value: 'employee' },
 ];
+// end role option
 
+// start status option
 const statusOptions = [
   { label: 'Working', value: 'Working' },
   { label: 'Lay off', value: 'Lay off' },
   { label: 'Terminated', value: 'terminated' },
 ];
+// end status option
 
+// start edit user
 function edit(row: User) {
   id.value = row.id;
   name.value = row.name;
@@ -353,15 +499,15 @@ function edit(row: User) {
   avatarString.value = row.avatar || '';
   dialog.value = true;
 }
+// end edit user
 
-// function remove(row: User) {
-//   userStore.deleteUser(row);
-// }
-
+// start button summit
 function onSubmit() {
   save();
 }
+// end button summit
 
+// start func save
 function save() {
   form.value
     ?.validate()
@@ -392,11 +538,15 @@ function save() {
       console.error('Validation error:', err);
     });
 }
+// end func save
 
+// start button cancel
 function reset() {
   onReset();
 }
+// end button cancel
 
+// start func onreset
 function onReset() {
   form.value?.resetValidation();
   id.value = 0;
@@ -411,6 +561,7 @@ function onReset() {
   avatarString.value = '';
   dialog.value = false;
 }
+// end func onreset
 </script>
 
 <style scoped>
