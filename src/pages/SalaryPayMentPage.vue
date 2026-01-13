@@ -148,6 +148,7 @@ const salaryRows = ref<SalaryRow[]>(
 )
 
 function netSalary(row: SalaryRow) {
+  if (row.paid) return 0
   return row.baseSalary + row.ot
 }
 
@@ -252,6 +253,8 @@ function confirmPay() {
   selectedRow.value.paidAmount = netSalary(selectedRow.value)
   selectedRow.value.paid = true
   selectedRow.value.paydate = getToday()
+
+  selectedRow.value.ot = 0
 
   confirmDialog.value = false
 
