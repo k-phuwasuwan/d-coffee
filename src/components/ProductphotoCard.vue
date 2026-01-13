@@ -45,7 +45,7 @@ const emit = defineEmits<{
 }
 
 .product-card {
-  width: 285px;
+  width: 100%;
   height: 100%;
   border-radius: 16px;
   background: transparent;

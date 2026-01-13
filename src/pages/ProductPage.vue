@@ -27,19 +27,20 @@
           <div class="row">
             <div class="col-6"><q-img v-if="store.selectedProduct" :src="store.selectedProduct.image" ratio="1" />
 
-              <q-card-section class="text-center">
-                <div class="text-h6">{{ store.selectedProduct?.name }}</div>
 
-                <div class="text-h5 text-weight-bold q-mt-xs">
-                  {{ formatCurrency(finalPrice) }}
-                </div>
-
-                <div class="text-caption text-grey">
-                  ราคาเริ่มต้น {{ formatCurrency(basePrice) }}
-                </div>
-              </q-card-section>
             </div>
             <div class="col-6"><q-card-section v-if="store.selectedProduct?.ingredients?.length">
+                <q-card-section class="text-center">
+                  <div class="text-h6">{{ store.selectedProduct?.name }}</div>
+
+                  <div class="text-h5 text-weight-bold q-mt-xs">
+                    {{ formatCurrency(finalPrice) }}
+                  </div>
+
+                  <div class="text-caption text-grey">
+                    ราคาเริ่มต้น {{ formatCurrency(basePrice) }}
+                  </div>
+                </q-card-section>
                 <div class="text-subtitle2 q-mb-sm">ส่วนผสม</div>
 
                 <q-chip v-for="(ing, i) in store.selectedProduct.ingredients" :key="i" dense color="brown-2"
