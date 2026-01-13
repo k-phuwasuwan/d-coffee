@@ -2,12 +2,6 @@ import { defineStore, acceptHMRUpdate } from 'pinia';
 import { ref, computed } from 'vue';
 import type { Product } from 'src/Models';
 
-interface ProductItem {
-  id: number;
-  product: Product;
-  amount: number;
-}
-
 export const useProductStore = defineStore('product', () => {
   const products = ref<Product[]>([
     {
@@ -461,14 +455,9 @@ export const useProductStore = defineStore('product', () => {
     },
   ]);
 
-  const productItems = ref<ProductItem[]>([]);
   const selectedProduct = ref<Product | null>(null);
   const selectedSize = ref<'S' | 'M' | 'L' | null>(null);
   const showSizeDialog = ref(false);
-
-  const totalItems = computed(() => {
-    return productItems.value.reduce((acc, it) => acc + it.amount, 0);
-  });
 
   function getProductById(id: number) {
     return products.value.find((p) => p.id === id);
@@ -494,11 +483,9 @@ export const useProductStore = defineStore('product', () => {
 
   return {
     products,
-    productItems,
     selectedProduct,
     selectedSize,
     showSizeDialog,
-    totalItems,
     getProductById,
     openProductDialog,
     sizeOptions,

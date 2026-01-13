@@ -58,7 +58,7 @@
                   <div v-for="item in productItems" :key="item.id" class="cart-row row items-center q-pa-sm">
                     <div class="col">
                       <div class="text-h6">{{ item.product.name }} <span v-if="item.product.size">— {{ item.product.size
-                      }}</span></div>
+                          }}</span></div>
                       <div class="text-h7">ราคา: {{ formatCurrency(item.product.price) }}</div>
                     </div>
 
@@ -109,14 +109,11 @@
       </div>
 
       <q-dialog v-model="showFindMemberDialog" persistent>
-        <q-card style="min-width: 1000px; padding: 5px;">
-          <q-card-section class="row items-center">
-            <div>
-              <div class="text-h3 flex flex-center" style="min-width: 975px">กรุณาระบุเบอร์สมาชิก</div>
-              <div class="text-h5" style="padding: 20px 0 0 0; width: 100%; height: 50px;
-              background-color: white; text-align: center;"> {{ phoneNumber }} </div>
+        <q-card style="min-width: 500px; padding: 5px;">
+          <q-card-section>
+            <div class="text-h3" style="text-align: center;">กรุณาระบุเบอร์สมาชิก</div>
+            <div class="text-h5" style="padding: 20px 0 0 0; text-align: center; height: 50px;"> {{ phoneNumber }}
             </div>
-
           </q-card-section>
 
           <q-separator />
@@ -164,10 +161,10 @@
           <q-separator />
 
           <q-card-actions>
-            <q-btn class="key" style="margin-top: 10px; width: 100%; font-size: 40px;" label="ตกลง" color="primary"
+            <q-btn class="key" style="margin-top: 10px; width: 100%; font-size: 30px;" label="ตกลง" color="primary"
               @click="getmember" />
             <br>
-            <q-btn class="key" style="margin-top: 10px; width: 100%; font-size: 40px;" label="ยกเลิก" color="red-10"
+            <q-btn class="key" style="margin-top: 10px; width: 100%; font-size: 30px;" label="ยกเลิก" color="red-10"
               @click="showFindMemberDialog = false; phoneNumber = ''" />
           </q-card-actions>
         </q-card>
@@ -236,7 +233,7 @@
       </q-dialog>
 
       <q-dialog v-model="showSizeDialog" persistent>
-        <q-card style="min-width: 1000px; min-height: 400px;">
+        <q-card style="min-width: 700px; min-height: 300px;">
           <q-card-section>
             <div class="text-h4">เลือกขนาดสำหรับ: {{ selectedProduct?.name }}</div>
             <div class="text-h5 q-mt-sm">เลือกรายการและราคาที่ต้องการ</div>
@@ -713,8 +710,8 @@ onBeforeUnmount(() => {
   border-radius: 10px;
   padding: 12px;
   overflow: hidden;
-  width: 31.66%;
-  height: 300px;
+  width: 30%;
+  height: 225px;
 }
 
 .size-btn.small {

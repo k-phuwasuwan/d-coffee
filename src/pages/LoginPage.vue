@@ -23,7 +23,7 @@
       </q-card-section>
 
       <q-card-section>
-        <q-btn unelevated rounded color="brown-6" label="เข้าสู่ระบบ" class="full-width q-py-sm text-subtitle1"
+        <q-btn unelevated rounded color="brown-6" label="เข้าสู่ระบบ" class="full-width q-py-sm text-subtitle1 key"
           @click="onLogin" />
       </q-card-section>
 
@@ -37,9 +37,9 @@
 <script setup lang="ts">
 import { useQuasar } from 'quasar';
 import { useAuthStore } from 'src/stores/authStore';
-// import { useUserStore } from 'src/stores/user-store';
 import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+
 const $q = useQuasar();
 const username = ref('');
 const password = ref('');
@@ -75,12 +75,17 @@ const onLogin = async () => {
 <style scoped>
 .login-card {
   width: 100%;
-  max-width: 400px;
+  max-width: 600px;
   border-radius: 24px;
   background: #ffffff;
 }
 
 .q-page {
   background: linear-gradient(135deg, #efebe9 0%, #d7ccc8 100%);
+}
+
+.key:active {
+  transform: translateY(2px) scale(.998);
+  box-shadow: 0 4px 10px rgba(25, 20, 15, 0.06);
 }
 </style>

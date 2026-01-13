@@ -79,3 +79,12 @@ export interface Attendance {
   endTime: string;
   shiftName: string;
 }
+
+export interface Promotion {
+  id: number;
+  name: string;
+  product: string;
+  size?: string;
+  qty: number;
+  discount: number;
+}
