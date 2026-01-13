@@ -34,7 +34,7 @@
       <div class="row q-col-gutter-md items-center">
         <!-- start box role -->
         <div class="col-12 col-md-auto">
-          <q-icon name="filter_alt" color="brown" class="q-mr-sm" size="xs" />
+          <q-icon name="filter_alt" color="" class="q-mr-sm" size="xs" />
           <span class="text-grey-7 q-mr-sm text-caption text-weight-bold">ตำแหน่ง : </span>
           <q-btn-toggle v-model="filterRole" rounded unelevated toggle-color="primary" color="grey-3"
             text-color="grey-8" :options="[
