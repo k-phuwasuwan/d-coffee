@@ -12,6 +12,7 @@ export const useUserStore = defineStore('User', () => {
   const users = ref<User[]>([
     {
       id: 1,
+      avatar: '#',
       name: 'kan',
       email: 'manager1@gmail.com',
       password: '1234',
@@ -22,6 +23,7 @@ export const useUserStore = defineStore('User', () => {
     },
     {
       id: 2,
+      avatar: '#',
       name: 'ice',
       email: 'supervisor1@gmail.com',
       password: '1234',
@@ -32,6 +34,7 @@ export const useUserStore = defineStore('User', () => {
     },
     {
       id: 3,
+      avatar: '#',
       name: 'mark',
       email: 'employee1@gmail.com',
       password: '1234',
@@ -42,6 +45,7 @@ export const useUserStore = defineStore('User', () => {
     },
     {
       id: 4,
+      avatar: '#',
       name: 'pun',
       email: 'a',
       password: '1234',

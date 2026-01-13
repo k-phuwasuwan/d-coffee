@@ -17,6 +17,7 @@ export interface Product {
 
 export interface User {
   id: number;
+  avatar: string,
   name: string;
   email: string;
   password: string;

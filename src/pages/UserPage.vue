@@ -26,6 +26,25 @@
         <q-card-section class="q-pt-none">
           <!-- start form -->
           <q-form ref="form" @submit="onSubmit" @reset="onReset" class="q-gutter-md">
+
+            <!-- start choose avatar -->
+            <div class="row justify-center q-mb-md">
+              <div class="column items-center">
+                <q-avatar size="100px" class="q-mb-sm shadow-2">
+                  <q-img v-if="avatarString" :src="avatarString" style="height: 100%; width: 100%" fit="cover" />
+                  <q-icon v-else name="person" size="80px" color="grey-4" />
+                </q-avatar>
+
+                <q-file filled dense v-model="avatarFile" label="เลือกรูปโปรไฟล์ (.png)" accept=".png"
+                  style="max-width: 250px" @update:model-value="onFileSelected">
+                  <template v-slot:prepend>
+                    <q-icon name="cloud_upload" />
+                  </template>
+                </q-file>
+              </div>
+            </div>
+            <!-- end choose avatar -->
+
             <!-- start input name -->
             <q-input filled v-model="name" label="ชื่อพนักงาน :" lazy-rules
               :rules="[(val) => (val && val.length > 0) || 'โปรดกรอกชื่อพนักงาน']" />
@@ -123,10 +142,18 @@
                 <q-card-section>
                   <!-- start box data (title) -->
                   <div class="text-subtitle1 text-weight-bold">ข้อมูลพนักงาน</div>
+
                   <!-- end box data (title) -->
                   <q-separator class="q-my-sm" />
                   <!-- start box data (detail) -->
-                  <div><strong>Image : </strong> {{ props.row.image }}</div>
+                  <!-- start avatar -->
+                  <div class="row items-center q-mb-md">
+                    <q-avatar size="70px" class="shadow-1 q-mr-md">
+                      <q-img v-if="props.row.avatar" :src="props.row.avatar" style="height: 100%" fit="cover" />
+                      <q-icon v-else name="person" size="50px" color="grey-4" class="bg-grey-2" style="height: 100%; width: 100%" />
+                    </q-avatar>
+                  </div>
+                  <!-- end avatar -->
                   <div><strong>ID : </strong> {{ props.row.id }}</div>
                   <div><strong>Name : </strong> {{ props.row.name }}</div>
                   <div><strong>Email : </strong> {{ props.row.email }}</div>
@@ -184,12 +211,15 @@
 <script setup lang="ts">
 import { type User } from 'src/Models';
 import { ref } from 'vue';
-import { type QForm, type QTableColumn } from 'quasar';
+import { useQuasar, type QForm, type QTableColumn } from 'quasar';
 import { useUserStore } from 'src/stores/user-store';
 import { useStockStore } from 'src/stores/stockStore';
 
 const stockStore = useStockStore();
 const userStore = useUserStore();
+const $q = useQuasar();
+const avatarFile = ref<File | null>(null);
+const avatarString = ref('');
 
 const dialog = ref(false);
 const form = ref<QForm | null>(null);
@@ -268,6 +298,28 @@ const columns: QTableColumn[] = [
   },
 ];
 
+function onFileSelected(file: File) {
+  if (!file) {
+    avatarString.value = '';
+    return;
+  }
+
+  if (file.size > 2 * 1024 * 1024) {
+    $q.notify({
+      type: 'negative',
+      message: 'รูปภาพต้องมีขนาดไม่เกิน 2MB'
+    });
+    avatarFile.value = null;
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    avatarString.value = e.target?.result as string || '';
+  };
+  reader.readAsDataURL(file);
+}
+
 const id = ref(0);
 const name = ref('');
 const email = ref('');
@@ -298,6 +350,7 @@ function edit(row: User) {
   role.value = row.role;
   salary.value = row.salary;
   status.value = row.status
+  avatarString.value = row.avatar || '';
   dialog.value = true;
 }
 
@@ -314,7 +367,7 @@ function save() {
     ?.validate()
     .then((success) => {
       if (success) {
-        const userData = {
+        const userData: User = {
           id: id.value,
           name: name.value,
           email: email.value,
@@ -323,6 +376,7 @@ function save() {
           role: role.value,
           salary: salary.value,
           status: status.value,
+          avatar: avatarString.value,
         };
 
         if (id.value === 0) {
@@ -353,6 +407,8 @@ function onReset() {
   role.value = '';
   salary.value = 0;
   status.value = '';
+  avatarFile.value = null;
+  avatarString.value = '';
   dialog.value = false;
 }
 </script>
