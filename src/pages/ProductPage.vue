@@ -14,7 +14,7 @@
         </span>
       </div>
 
-      <q-scroll-area style="height: 675px">
+      <q-scroll-area style="height: 550px">
         <div class="row q-col-gutter-md q-row-gutter-md">
           <div class="col-3" v-for="p in filteredProduct" :key="p.id">
             <ProductphotoCard :product="p" @view="store.openProductDialog" />
