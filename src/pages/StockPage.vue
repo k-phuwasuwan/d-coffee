@@ -1,24 +1,63 @@
 <template>
   <q-page padding>
-    <!-- <div class="header">ตารางวัตถุดิบ</div> -->
-    <div class="top-section q-gutter-sm items-center">
-      <q-input class="searchBar" rounded outlined v-model="stockStore.filter" dense debounce="300"
-        placeholder="ค้นหาชื่อวัตถุดิบ">
-        <template #append><q-icon name="search" /></template>
-      </q-input>
+    <!-- แถบบน -->
+    <div class="q-mb-lg bg-white q-pa-md rounded-borders shadow-1">
+      <div class="row items-center q-mb-md justify-between">
+        <div class="col-12 col-md-5">
+          <div class="text-h6 text-primary q-mb-xs">ตารางวัตถุดิบ</div>
+          <div class="text-caption text-grey-7">จัดการข้อมูลวัตถุดิบในร้าน D-Coffee</div>
+        </div>
+        <div class="col-12 col-md-5 text-right row justify-end q-gutter-sm">
+          <q-input outlined dense rounded v-model="stockStore.filter" placeholder="ค้นหาชื่อวัตถุ..."
+            style="min-width: 200px;">
+            <template v-slot:prepend><q-icon name="search" /></template>
+          </q-input>
+          <q-btn color="primary" icon="add" label="เพิ่มวัตถดิบ" unelevated rounded @click="dialog = true" />
+        </div>
+      </div>
 
-      <q-select outlined dense v-model="statusFilter" :options="statusOptions" label="กรองตามสถานะ" emit-value
-        map-options style="min-width: 150px" rounded />
+      <q-separator class="q-mb-md" />
 
-      <div class="row_justify-end"><q-btn icon="add" color="primary" @click="dialog = true">เพิ่มวัตถุดิบ</q-btn></div>
+      <div class="row q-col-gutter-md items-center">
+        <div class="col-12 col-md-auto">
+          <q-icon name="filter_alt" color="" class="q-mr-sm" size="xs" />
+          <span class="text-grey-7 q-mr-sm text-caption text-weight-bold">ตำแหน่ง : </span>
+          <q-btn-toggle v-model="filterStock" rounded unelevated toggle-color="primary" color="grey-3"
+            text-color="grey-8" :options="[
+              { label: 'ทั้งหมด', value: null },
+              { label: 'ใกล้หมดสต็อก', value: 'isLow' },
+              { label: 'หมดสต็อก', value: 'isOut' },
+            ]" size="sm" />
+        </div>
+
+        <div class="col-12 col-md-auto">
+          <span class="text-grey-7 q-mr-sm text-caption text-weight-bold">สถานะ : </span>
+          <q-btn-toggle v-model="filterExp" rounded unelevated toggle-color="primary" color="grey-3" text-color="grey-8"
+            :options="[
+              { label: 'ทั้งหมด', value: null },
+              { label: 'ใกล้หมดอายุ', value: 'nearExpiry' },
+              { label: 'หมดอายุ', value: 'Expired' },
+            ]" size="sm" />
+        </div>
+
+        <div class="col-12 col-md text-right" v-if="filterStock || filterExp">
+          <q-btn flat dense color="negative" icon="restart_alt" label="ล้างตัวกรอง" @click="resetFilters" size="sm" />
+        </div>
+
+      </div>
+      <div class="col text-right">
+        <q-btn v-if="statusFilter.length > 0" flat dense color="negative" icon="restart_alt" label="ล้างตัวกรอง"
+          @click="resetFilters" size="sm" />
+      </div>
     </div>
 
+
+    <!-- dialog เพิ่มของ -->
     <q-dialog v-model="dialog" persistent>
       <q-card style="min-width: 350px">
         <q-card-section>
           <div class="text-h6">{{ id === 0 ? 'Add New stock' : 'Edit stock' }}</div>
         </q-card-section>
-
         <q-card-section class="q-pt-none">
           <q-form ref="form" @reset="onReset" class="q-gutter-md">
             <q-input filled v-model="name" label="ชื่อวัตถุดิบ :" lazy-rules
@@ -46,10 +85,10 @@
     </q-dialog>
 
 
-    <!-- แก้ :rows ให้ดึงจาก stockStore -->
+    <!-- ตาราง -->
     <q-table dense :columns="columns" :rows="filteredRows" :filter="stockStore.filter" table-header-class="bg-primary"
       :filter-method="stockStore.filterByName" v-model:pagination="stockStore.pagination" :rows-per-page-options="[0]"
-      style="height: 500px;" :row-class="getRowClass">
+      style="height: 450px;" :row-class="getRowClass">
       <template v-slot:body-cell-status="props">
         <q-td :props="props">
           <q-icon v-if="props.row.qty <= (props.row.total * 0.3) && props.row.qty !== 0" name="warning" color="orange"
@@ -65,8 +104,13 @@
             <q-tooltip>วัตถุดิบใกล้หมดอายุ</q-tooltip>
           </q-icon>
 
-          <q-icon v-if="props.row.qty > (props.row.total * 0.3) && !isNearExpiry(props.row.exp)" name="check_circle"
-            color="positive" size="sm">
+          <q-icon v-if="isExpired(props.row.exp)" name="event_busy" color="red" size="sm">
+            <q-tooltip>วัตถุดิบหมดอายุ</q-tooltip>
+          </q-icon>
+
+          <q-icon
+            v-if="props.row.qty > (props.row.total * 0.3) && !isNearExpiry(props.row.exp) && !isExpired(props.row.exp)"
+            name="check_circle" color="positive" size="sm">
             <q-tooltip>ปกติ</q-tooltip>
           </q-icon>
         </q-td>
@@ -98,7 +142,7 @@ import { useStockStore } from 'src/stores/stockStore';
 // })
 
 // const filter = ref('')
-const id = ref()
+const id = ref(0)
 const name = ref('')
 const total = ref()
 const qty = ref()
@@ -108,14 +152,10 @@ const checkdate = ref('')
 const stockStore = useStockStore()
 const dialog = ref(false)
 const form = ref<QForm | null>(null)
-const statusFilter = ref('all')
+const statusFilter = ref<string[]>([])
+const filterStock = ref<string | null>(null);
+const filterExp = ref<string | null>(null);
 
-const statusOptions = [
-  { label: 'ทั้งหมด', value: 'all' },
-  { label: 'หมดสต็อก', value: 'outOfStock' },
-  { label: 'ใกล้หมดสต็อก', value: 'lowStock' },
-  { label: 'ใกล้หมดอายุ', value: 'nearExpiry' }
-]
 
 
 const columns: QTableColumn[] = [
@@ -150,15 +190,13 @@ const columns: QTableColumn[] = [
     label: 'จำนวนที่ใช้ไป',
     field: 'used',
     align: 'center'
-  }
-  ,
+  },
   {
     name: 'exp',
     label: 'วันหมดอายุ',
     field: 'exp',
     align: 'center'
-  }
-  ,
+  },
   {
     name: 'checkdate',
     label: 'วันที่เช็ค',
@@ -256,16 +294,29 @@ function getToday() {
 //   )
 // }
 
-function isNearExpiry(expDate: string) {
-  if (!expDate) return false;
+function getDiffDays(expDate: string) {
+  if (!expDate) return null;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
   const expiry = new Date(expDate);
-  const diffTime = expiry.getTime() - today.getTime();
-  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  expiry.setHours(0, 0, 0, 0);
 
-  return diffDays <= 7;
+  const diffTime = expiry.getTime() - today.getTime();
+  return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+}
+
+
+function isNearExpiry(expDate: string) {
+  const diffDays = getDiffDays(expDate);
+  if (diffDays === null) return false;
+  return diffDays > 0 && diffDays <= 7;
+}
+
+function isExpired(expDate: string) {
+  const diffDays = getDiffDays(expDate);
+  if (diffDays === null) return false;
+  return diffDays <= 0;
 }
 
 function getRowClass(row: Stock): string {
@@ -283,23 +334,43 @@ function getRowClass(row: Stock): string {
   return '';
 }
 const filteredRows = computed(() => {
-  let rows = stockStore.Stocks
+  let rows = stockStore.Stocks;
 
+  //ค้นหาด้วยชื่อ
   if (stockStore.filter) {
-    rows = rows.filter(r => r.name.toLowerCase().includes(stockStore.filter.toLowerCase()))
-  }
-  if (statusFilter.value === 'outOfStock') {
-    rows = rows.filter(r => Number(r.qty) <= 0)
-  }
-  else if (statusFilter.value === 'lowStock') {
-    rows = rows.filter(r => Number(r.qty) > 0 && Number(r.qty) <= (Number(r.total) * 0.3))
-  }
-  else if (statusFilter.value === 'nearExpiry') {
-    rows = rows.filter(r => isNearExpiry(r.exp))
+    rows = rows.filter(r =>
+      r.name.toLowerCase().includes(stockStore.filter.toLowerCase())
+    );
   }
 
-  return rows
-})
+  //กรองด้วย "ปริมาณในสต็อก"
+  if (filterStock.value) {
+    rows = rows.filter(r => {
+      if (filterStock.value === 'isOut') return Number(r.qty) <= 0;
+      if (filterStock.value === 'isLow') return Number(r.qty) > 0 && Number(r.qty) <= (Number(r.total) * 0.3);
+      return true;
+    });
+  }
+
+  //กรองด้วย "สถานะวันหมดอายุ"
+  if (filterExp.value) {
+    rows = rows.filter(r => {
+      if (filterExp.value === 'nearExpiry') return isNearExpiry(r.exp);
+      if (filterExp.value === 'Expired') return isExpired(r.exp);
+      return true;
+    });
+  }
+
+  return rows;
+});
+
+
+
+function resetFilters() {
+  stockStore.filter = '';
+  filterStock.value = null;
+  filterExp.value = null;
+}
 
 </script>
 
@@ -309,7 +380,7 @@ const filteredRows = computed(() => {
   padding-bottom: 10px;
 } */
 
-.top-section {
+/* .top-section {
   display: flex;
   max-width: auto;
   justify-content: center;
@@ -321,7 +392,7 @@ const filteredRows = computed(() => {
   display: flex;
   padding-bottom: 3px;
 
-}
+} */
 
 .row_justify-end {
   margin-left: 500px;

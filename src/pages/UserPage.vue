@@ -15,7 +15,8 @@
         <!-- start box search bar , add button -->
         <div class="col-12 col-md-5 text-right row justify-end q-gutter-sm">
           <!-- start search bar -->
-          <q-input outlined dense rounded v-model="stockStore.filter" placeholder="ค้นหาชื่อ..." style="min-width: 200px;">
+          <q-input outlined dense rounded v-model="stockStore.filter" placeholder="ค้นหาชื่อ..."
+            style="min-width: 200px;">
             <template v-slot:prepend><q-icon name="search" /></template>
           </q-input>
           <!-- end search bar -->
@@ -191,12 +192,12 @@
     <!-- start table -->
     <q-table dense :columns="columns" :rows="filteredUsers" :filter="stockStore.filter"
       table-header-class="bg-primary text-white" :filter-method="stockStore.filterByName"
-      v-model:pagination="stockStore.pagination" :rows-per-page-options="[0]" style="height: 500px;" row-key="id">
+      v-model:pagination="stockStore.pagination" :rows-per-page-options="[0]" style="height: 450px;" row-key="id">
 
       <!-- start template dropdown -->
       <template v-slot:body="props">
         <!-- start tr table -->
-         <!-- class="hover-effect" เผื่อไว้ใช้เปลี่ยนสีตารางตอนชี้ -->
+        <!-- class="hover-effect" เผื่อไว้ใช้เปลี่ยนสีตารางตอนชี้ -->
         <q-tr :props="props">
           <q-td v-for="col in props.cols" :key="col.name" :props="props">
             <!-- start operation dropdown , condition -->
@@ -568,7 +569,6 @@ function onReset() {
 </script>
 
 <style scoped>
-
 /* .hover-effect {
   transition: background-color 0.3s;
 }
