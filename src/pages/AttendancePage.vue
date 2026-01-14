@@ -5,9 +5,16 @@
       <div class="text-h6 text-capitalize">{{ currentMonthYear }}</div>
       <q-btn flat round icon="chevron_right" @click="nextMonth" />
       <q-space />
-      <div class="row q-gutter-x-md text-caption gt-xs">
-        <div class="row items-center"><q-badge is-dot color="primary" class="q-mr-xs" /> กะเช้า</div>
-        <div class="row items-center"><q-badge is-dot color="orange" class="q-mr-xs" /> กะเย็น</div>
+      <div class="row q-gutter-x-lg text-subtitle1 gt-xs">
+        <div class="row items-center">
+          <q-badge is-dot color="primary" class="q-mr-sm" style="width: 12px; height: 12px;" />
+          <span class="text-weight-medium">กะเช้า (07:00 - 16:00 น.)</span>
+        </div>
+
+        <div class="row items-center">
+          <q-badge is-dot color="orange" class="q-mr-sm" style="width: 12px; height: 12px;" />
+          <span class="text-weight-medium">กะเย็น (15:00 - 22:00 น.)</span>
+        </div>
       </div>
     </div>
 
@@ -39,18 +46,30 @@
         <q-card-section class="bg-primary text-white row items-center">
           <div class="text-h6">รายละเอียดการทำงาน</div>
           <q-space />
-          <q-btn icon="delete" flat round color="white" @click="confirmDelete" />
+          <q-btn icon="close" flat round dense v-close-popup />
         </q-card-section>
 
         <q-card-section class="q-pt-md">
-          <div class="text-subtitle1 text-weight-bold">{{ getMemberName(selectedShift.userId) }}</div>
-          <div class="text-body2">วันที่: {{ selectedShift.date }}</div>
-          <div class="text-body2">กะ: {{ selectedShift.shiftName }}</div>
-          <div class="text-body2">เวลา: {{ selectedShift.startTime }} - {{ selectedShift.endTime }}</div>
+          <div class="text-subtitle1 text-weight-bold text-primary">
+            {{ getMemberName(selectedShift?.userId ?? 0) }}
+          </div>
+          <div class="text-body2">วันที่: {{ selectedShift?.date }}</div>
+          <div class="text-body2">ช่วงเวลา: {{ selectedShift?.shiftName }}</div>
+          <div class="text-body2">เวลาทำงาน: {{ selectedShift?.startTime }}/{{ getBaseEndTime(selectedShift?.shiftName)
+          }}
+            น.
+          </div>
+
+          <div v-if="selectedShift && selectedShift.ot > 0" class="q-mt-md q-pa-sm bg-orange-1 rounded-borders">
+            <div class="text-orange-10 text-weight-bold">OT เพิ่มเติม: {{ selectedShift.ot }} ชม.</div>
+            <div class="text-h6 text-orange-10">สรุปเลิกงาน: {{ calculateFinalTime(selectedShift.shiftName,
+              selectedShift.ot) }} น.</div>
+          </div>
+          <div v-else class="text-body2 q-mt-md text-grey">เลิกงานเวลาปกติ: {{ selectedShift?.endTime }} น.</div>
         </q-card-section>
 
         <q-card-actions align="right">
-          <q-btn flat label="ปิด" color="primary" v-close-popup />
+          <q-btn flat label="ปิดหน้าต่าง" color="primary" v-close-popup />
         </q-card-actions>
       </q-card>
     </q-dialog>
@@ -59,12 +78,12 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import { date, useQuasar } from 'quasar';
+import { date } from 'quasar';
 import { useAttendanceStore } from 'src/stores/attendanceStore';
 import { useUserStore } from 'src/stores/user-store';
 import { type Attendance } from 'src/Models';
 
-const $q = useQuasar();
+// const $q = useQuasar();
 const attendanceStore = useAttendanceStore();
 const userStore = useUserStore();
 
@@ -79,7 +98,12 @@ const getMemberName = (userId: number) => {
   return userStore.users.find(u => u.id === userId)?.name || 'Unknown';
 };
 
-// Filter ข้อมูลจาก Store ตามวันที่ในปฏิทิน
+const getBaseEndTime = (shiftName: string | undefined) => {
+  if (shiftName === 'กะเช้า') return '16:00';
+  if (shiftName === 'กะเย็น') return '22:00';
+  return '--:--';
+};
+
 const getShiftsForDate = (dayStr: string) => {
   return attendanceStore.attendanceList.filter(s => s.date === dayStr);
 };
@@ -116,17 +140,18 @@ const openShiftDetail = (shift: Attendance) => {
   showDialog.value = true;
 };
 
-const confirmDelete = () => {
-  if (!selectedShift.value) return;
-  $q.dialog({
-    title: 'ยืนยันการลบ',
-    message: `คุณต้องการลบตารางงานของ ${getMemberName(selectedShift.value.userId)} หรือไม่?`,
-    cancel: true,
-    persistent: true
-  }).onOk(() => {
-    attendanceStore.removeAttendance(selectedShift.value!.userId, selectedShift.value!.date);
-    showDialog.value = false;
-  });
+const calculateFinalTime = (shiftName: string | undefined, ot: number) => {
+  // 1. กำหนดเวลาเลิกงานพื้นฐานเป็นตัวเลข
+  let baseHour = 0;
+  if (shiftName === 'กะเช้า') baseHour = 16;
+  else if (shiftName === 'กะเย็น') baseHour = 22;
+  else return '--:--';
+
+  // 2. นำเวลาพื้นฐาน + OT และใช้ % 24 เพื่อจัดการกรณีเกินเที่ยงคืน
+  const finalHour = (baseHour + ot) % 24;
+
+  // 3. จัดรูปแบบให้เป็น 01:00 หรือ 18:00
+  return `${String(finalHour).padStart(2, '0')}:00`;
 };
 
 const nextMonth = () => { currentDate.value = date.addToDate(currentDate.value, { month: 1 }); };

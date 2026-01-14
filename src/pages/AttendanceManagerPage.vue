@@ -1,10 +1,21 @@
 <template>
   <q-page padding>
-    <q-table :columns="columns" :rows="userStore.users" row-key="id">
+    <q-table :columns="columns" :rows="userStore.users" row-key="id" table-header-class="bg-primary text-white">
+      <template v-slot:body-cell-status="{ row }">
+        <q-td align="center" class="q-gutter-x-sm">
+          <q-badge :color="row.status === 'Working' ? 'positive' : 'grey-7'" class="q-px-md q-py-xs text-weight-bold">
+            {{ row.status }}
+          </q-badge>
+        </q-td>
+      </template>
       <template v-slot:body-cell-operation="{ row }">
-        <q-td align="center">
+        <q-td align="center" class="q-gutter-x-sm">
           <q-btn flat round color="primary" icon="edit_calendar" @click="edit(row)">
-            <q-tooltip>จัดตารางงาน</q-tooltip>
+            <q-tooltip>จัดตารางงานปกติ</q-tooltip>
+          </q-btn>
+
+          <q-btn flat round color="orange-9" icon="more_time" @click="openOTDialog(row)">
+            <q-tooltip>เพิ่มโอที (OT)</q-tooltip>
           </q-btn>
         </q-td>
       </template>
@@ -50,6 +61,8 @@
                   <q-item-label caption>15:00 - 22:00</q-item-label>
                 </q-item-section>
               </q-item>
+
+
             </q-list>
 
             <div class="q-mt-md">
@@ -69,6 +82,7 @@
                     <q-item-section side>
                       <q-badge :color="item.shift === 'morning' ? 'orange' : 'indigo'">
                         {{ item.shift === 'morning' ? 'กะเช้า' : 'กะเย็น' }}
+                        <span v-if="daycount > 0"> (+OT {{ daycount }} ชม.)</span>
                       </q-badge>
                     </q-item-section>
                   </q-item>
@@ -91,14 +105,68 @@
         <q-btn outline label="ลบตารางงานที่เลือก" color="negative" icon="delete"
           :disable="selectedSelections.length === 0" @click="deleteMonthlyAttendance" />
         <q-btn unelevated label="บันทึกตารางงาน" color="primary" icon="save" :disable="selectedSelections.length === 0"
-          @click="saveMonthlyAttendance" />
+          @click="executeSave" />
       </q-card-actions>
     </q-card>
   </q-dialog>
+
+  <!-- -----------------dialog OT-------------->
+
+  <q-dialog v-model="otDialog" persistent>
+    <q-card style="min-width: 400px">
+      <q-card-section class="bg-orange-9 text-white row items-center">
+        <div class="text-h6">เพิ่มโอที (OT): {{ name }}</div>
+        <q-space />
+        <q-btn icon="close" flat round dense v-close-popup />
+      </q-card-section>
+
+      <q-card-section class="q-pa-md">
+        <div class="text-subtitle2 q-mb-sm text-grey-8">
+          <q-icon name="info" color="orange-9" /> เลือกได้เฉพาะวันที่มีตารางงานปกติ
+        </div>
+
+        <q-date v-model="otDate" mask="YYYY-MM-DD" minimal flat bordered :events="existingDates" event-color="orange-9"
+          :options="isInExistingDates" class="full-width" />
+
+        <div class="q-mt-md q-pa-sm rounded-borders shadow-1 transition-all"
+          :class="otDate ? 'bg-orange-1 border-orange' : 'bg-grey-2'" style="border: 1px solid transparent">
+          <div v-if="otDate" class="row items-center">
+            <q-icon name="event_available" color="orange-9" size="sm" class="q-mr-sm" />
+            <div>
+              <div class="text-weight-bold text-orange-9">วันที่เลือก: {{ otDate }}</div>
+              <div class="text-caption text-grey-9">ตารางงานหลัก: {{ getOldShiftDetail(otDate) }}</div>
+            </div>
+          </div>
+          <div v-else class="text-center text-grey-7 italic q-pa-xs">
+            กรุณาคลิกเลือกวันที่มี "จุดสีส้ม" บนปฏิทิน
+          </div>
+        </div>
+
+        <q-separator class="q-my-md" />
+
+        <div class="row items-center justify-between">
+          <div class="text-subtitle1 text-weight-bold">ชั่วโมง OT (0-4 ชม.)</div>
+          <div class="row items-center q-gutter-x-md">
+            <q-btn outline round size="sm" color="brown-5" icon="remove" @click="decreaseCount"
+              :disable="daycount <= 0" />
+            <div class="text-h5 text-weight-bold">{{ daycount }}</div>
+            <q-btn outline round size="sm" color="brown-5" icon="add" @click="increaseCount" :disable="daycount >= 4" />
+          </div>
+        </div>
+      </q-card-section>
+
+      <q-card-actions align="right" class="q-pa-md">
+        <q-btn flat label="ยกเลิก" color="grey" v-close-popup />
+        <q-btn unelevated color="orange-9" label="บันทึกโอที" icon="save" @click="saveOnlyOT" :disable="!otDate" />
+      </q-card-actions>
+    </q-card>
+  </q-dialog>
+
 </template>
 
 <script setup lang="ts">
-import { type Member, type Attendance } from 'src/Models';
+import type { User } from 'src/Models';
+import { type Attendance } from 'src/Models';
 import { computed, ref } from 'vue';
 import { useQuasar, type QTableColumn } from 'quasar';
 import { useUserStore } from 'src/stores/user-store';
@@ -107,7 +175,6 @@ import { useAttendanceStore } from 'src/stores/attendanceStore';
 const userStore = useUserStore();
 const attendanceStore = useAttendanceStore();
 const $q = useQuasar();
-
 const dialog = ref(false);
 const id = ref(0);
 const name = ref('');
@@ -128,10 +195,11 @@ interface Selection {
 const selectedSelections = ref<Selection[]>([]);
 
 const columns: QTableColumn[] = [
-  { name: 'name', label: 'ชื่อ-นามสกุล', field: 'name', align: 'left', sortable: true },
+  { name: 'name', label: 'ชื่อพนักงาน', field: 'name', align: 'left', sortable: true },
+  { name: 'telephone', label: 'เบอร์โทรศัพท์', field: 'telephone', align: 'center' },
   { name: 'role', label: 'ตำแหน่ง', field: 'role', align: 'center' },
   { name: 'status', label: 'สถานะ', field: 'status', align: 'center' },
-  { name: 'operation', label: 'จัดการ', field: 'operation', align: 'center' }
+  { name: 'operation', label: 'ตารางงาน / OT', field: 'operation', align: 'center' }
 ];
 
 const SHIFT_DETAILS = {
@@ -168,10 +236,19 @@ function handleDateClick(reason: string, details: QDateDetails) {
   }
 }
 
-function edit(row: Member) {
+function edit(row: User) {
   id.value = row.id;
   name.value = row.name;
   selectedShift.value = 'morning';
+
+  if (row.status === 'Terminated' || row.status === 'Lay off') {
+    $q.notify({
+      message: 'พนักงาน ' + row.name + ' สถานะไม่ปกติ (ต้องเป็น Working)'
+      , color: 'negative'
+      , position: 'top'
+    })
+    return;
+  }
 
   const userAttendance = attendanceStore.attendanceList.filter(a => a.userId === row.id);
   selectedSelections.value = userAttendance.map(a => ({
@@ -180,11 +257,11 @@ function edit(row: Member) {
   }));
 
   dialog.value = true;
+  daycount.value = 0;
+  dialog.value = true;
 }
 
-function saveMonthlyAttendance() {
-  if (selectedSelections.value.length === 0) return;
-
+function executeSave() {
   const attendanceData: Attendance[] = selectedSelections.value.map(item => {
     const shiftInfo = SHIFT_DETAILS[item.shift];
     return {
@@ -192,21 +269,13 @@ function saveMonthlyAttendance() {
       date: item.date,
       startTime: shiftInfo.start,
       endTime: shiftInfo.end,
-      shiftName: shiftInfo.label
+      shiftName: shiftInfo.label,
+      ot: 0
     };
   });
-
-  try {
-    attendanceStore.addMultiple(attendanceData);
-    $q.notify({
-      message: `บันทึกตารางงาน ${name.value} เรียบร้อยแล้ว`,
-      color: 'positive',
-      icon: 'check_circle'
-    });
-    dialog.value = false;
-  } catch {
-    $q.notify({ message: 'เกิดข้อผิดพลาดในการบันทึก', color: 'negative' });
-  }
+  attendanceStore.addMultiple(attendanceData);
+  $q.notify({ message: 'จัดตารางงานปกติเรียบร้อย', color: 'primary' });
+  dialog.value = false;
 }
 
 function deleteMonthlyAttendance() {
@@ -218,7 +287,6 @@ function deleteMonthlyAttendance() {
     cancel: true,
     persistent: true
   }).onOk(() => {
-    // ลบทีละวันตามที่เลือกไว้
     selectedSelections.value.forEach(item => {
       attendanceStore.removeAttendance(id.value, item.date);
     });
@@ -232,5 +300,76 @@ function deleteMonthlyAttendance() {
     selectedSelections.value = [];
     dialog.value = false;
   });
+}
+
+const daycount = ref(0);
+
+
+// ------------funtion OT--------------
+
+const otDialog = ref(false);
+const otDate = ref('');
+
+function isInExistingDates(date: string) {
+  const formattedDate = date.replace(/\//g, '-');
+  return existingDates.value.includes(formattedDate);
+}
+
+function openOTDialog(row: User) {
+  if (row.status !== 'Working') {
+    $q.notify({ message: `พนักงาน ${row.name} สถานะไม่ปกติ (ต้องเป็น Working)`, color: 'negative', position: 'top' });
+    return;
+  }
+  id.value = row.id;
+  name.value = row.name;
+  daycount.value = 0;
+  otDate.value = '';
+  otDialog.value = true;
+}
+
+function saveOnlyOT() {
+  if (!otDate.value) return;
+  if (daycount.value === 0) {
+    $q.notify({ message: 'กรุณาเลือกจำนวนชั่วโมง OT (0-4 ชม.)', color: 'negative', position: 'top' });
+    return;
+  }
+
+  const existingRecord = attendanceStore.attendanceList.find(
+    a => a.userId === id.value && a.date === otDate.value
+  );
+
+  if (!existingRecord) {
+    $q.notify({ message: 'ไม่พบตารางงานหลักในวันที่เลือก', color: 'negative' });
+    return;
+  }
+
+  const baseEndHour = existingRecord.shiftName === 'กะเช้า' ? 16 : 22;
+  const newHour = (baseEndHour + daycount.value) % 24;
+  const finalEndTime = `${String(newHour).padStart(2, '0')}:00`;
+
+  const updatedData: Attendance = {
+    ...existingRecord,
+    ot: daycount.value,
+    endTime: finalEndTime
+  };
+
+  attendanceStore.addMultiple([updatedData]);
+
+  $q.notify({
+    message: `เพิ่ม OT ให้คุณ ${name.value} เรียบร้อยแล้ว`,
+    caption: `เลิกงานจริงเวลา ${finalEndTime} น.`,
+    color: 'orange-9',
+    icon: 'more_time',
+    position: 'top'
+  });
+
+  otDialog.value = false;
+}
+
+function increaseCount() {
+  if (daycount.value < 4) daycount.value++;
+}
+function decreaseCount() {
+  if (daycount.value > 0) daycount.value--;
 }
 </script>

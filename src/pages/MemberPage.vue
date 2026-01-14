@@ -60,7 +60,7 @@
       </q-card>
     </q-dialog>
 
-    <q-table :columns="columns" :rows="memberStore.members" :filter="filter" ::filterMethod="filterMembers"
+    <q-tzable :columns="columns" :rows="memberStore.members" :filter="filter" ::filterMethod="filterMembers"
       v-model:pagination="pagination" flat bordered class="my-sticky-header-table shadow-5" style="border-radius: 12px;"
       table-header-class="bg-primary text-white">
       <!-- <q-table :columns="columns" :rows="memberStore.members" :filter="filter" ::filterMethod="filterMembers"> -->
@@ -80,7 +80,7 @@
         </q-td>
       </template>
 
-    </q-table>
+    </q-tzable>
   </q-page>
 </template>
 

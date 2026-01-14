@@ -41,7 +41,7 @@ export const useUserStore = defineStore('User', () => {
       telephone: '1234567890',
       role: 'Employee',
       salary: 20000,
-      status: 'Lay off',
+      status: 'Working',
     },
     {
       id: 4,

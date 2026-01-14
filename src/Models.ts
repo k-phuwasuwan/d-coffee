@@ -80,6 +80,7 @@ export interface Attendance {
   startTime: string;
   endTime: string;
   shiftName: string;
+  ot: number;
 }
 export type PromotionType = 'PERCENT_DISCOUNT' | 'BUY_X_GET_Y';
 
