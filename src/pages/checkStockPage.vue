@@ -9,7 +9,7 @@
         <!-- ตารางวัตถุดิบ -->
         <q-table :columns="columns" :rows="checkStocks" row-key="id" @row-click="onRowClick" class="cursor-pointer"
           :filter="filter" table-header-class="bg-primary text-white" :filter-method="filterByName"
-          :row-class="rowClass" v-model:pagination="pagination" :rows-per-page-options="[0]" style="height: 500px;">
+          :row-class="rowClass" v-model:pagination="pagination" :rows-per-page-options="[0]" style="height: 494px;">
           <template v-slot:body-cell-amount="props">
             <q-td :props="props">
               <q-badge v-if="props.row.qty === 0" color="negative" outline>Out of Stock</q-badge>
@@ -63,7 +63,10 @@
     </div>
 
     <!-- ตารางประวัติ -->
+
     <div class="col-12 q-mt-xl">
+      <q-btn color="secondary" icon="summarize" label="พิมพ์รายงานรวม" class="q-mb-md"
+        @click="showSummaryReport = true" />
       <q-table title="ประวัติการตรวจ Stock" :rows="stockStore.history" :columns="historyColumns" row-key="id" flat
         bordered table-header-class="bg-primary text-white">
         <template v-slot:body="props">
@@ -124,6 +127,7 @@
       <q-card-section class="q-pa-md">
         <div class="text-center q-mb-md">
           <div class="text-h5 text-bold">STOCK REPORT</div>
+          <div class="text-subtitle2 text-grey-9">ID: {{ reportId }}</div>
           <div class="text-caption text-grey-7">วันที่บันทึก : {{ reportDate }}</div>
           <div class="text-caption text-grey-7">ผู้ตรวจสอบ : {{ currentUser }}</div>
         </div>
@@ -175,6 +179,87 @@
       </q-card-actions>
     </q-card>
   </q-dialog>
+
+  <!-- ปริ้นใบสรุป -->
+  <q-dialog v-model="showSummaryReport" persistent @hide="resetSummaryReport">
+    <q-card class="summary-report-card">
+
+      <!-- Header -->
+      <q-card-section class="bg-secondary text-white no-print">
+        <div class="text-h6">รายงานสรุปการใช้ Stock</div>
+      </q-card-section>
+
+      <!-- Filter -->
+      <q-card-section class="no-print">
+        <div class="row q-col-gutter-md items-end">
+          <div class="col-12 col-md-4">
+            <q-input v-model="startDate" type="date" label="จากวันที่" dense outlined />
+          </div>
+          <div class="col-12 col-md-4">
+            <q-input v-model="endDate" type="date" label="ถึงวันที่" dense outlined />
+          </div>
+          <div class="col-12 col-md-4">
+            <q-btn unelevated color="primary" icon="assessment" label="สร้างรายงาน" class="full-width"
+              @click="generateSummaryReport" />
+          </div>
+        </div>
+      </q-card-section>
+
+      <!-- Report -->
+      <q-card-section v-if="summaryItems.length" class="printable-area">
+
+        <!-- Title -->
+        <div class="text-center q-mb-lg">
+          <div class="text-h5 text-bold">รายงานสรุปการเบิกวัตถุดิบ</div>
+          <div class="text-subtitle2 text-grey-7">
+            ระยะเวลา {{ startDate }} ถึง {{ endDate }}
+          </div>
+          <div class="text-caption text-grey-6">
+            พิมพ์เมื่อ {{ new Date().toLocaleString('th-TH') }}
+          </div>
+        </div>
+
+        <q-separator spaced />
+
+        <!-- Table Header -->
+        <div class="row text-bold bg-grey-3 q-pa-sm">
+          <div class="col-8">ชื่อวัตถุดิบ</div>
+          <div class="col-4 text-right">จำนวนที่ใช้รวม</div>
+        </div>
+
+        <!-- Table Body -->
+        <div v-for="item in summaryItems" :key="item.name" class="row q-pa-sm border-bottom">
+          <div class="col-8">{{ item.name }}</div>
+          <div class="col-4 text-right text-bold text-primary">
+            {{ item.total }}
+          </div>
+        </div>
+
+        <q-separator spaced />
+
+        <!-- Summary -->
+        <div class="row justify-between text-subtitle1 text-bold q-mt-md">
+          <div>จำนวนวัตถุดิบทั้งหมด</div>
+          <div>{{ summaryItems.length }} รายการ</div>
+        </div>
+
+        <div class="row justify-between text-h6 text-bold text-primary">
+          <div>ปริมาณการใช้รวม</div>
+          <div>{{ summaryTotal }} หน่วย</div>
+        </div>
+
+      </q-card-section>
+
+      <!-- Actions -->
+      <q-card-actions align="center" class="no-print q-pa-md">
+        <q-btn outline color="primary" icon="print" label="พิมพ์รายงานสรุป" :disabled="!summaryItems.length"
+          @click="printSummaryReport" />
+        <q-btn flat label="ปิด" v-close-popup />
+      </q-card-actions>
+
+    </q-card>
+  </q-dialog>
+
 </template>
 
 <script setup lang="ts">
@@ -199,6 +284,14 @@ const reportDate = ref('');
 const showEditDialog = ref(false);
 const editingRecord = ref<StockHistory | null>(null);
 const tempEditItems = ref<StockHistory['items']>([]);
+const reportId = ref();
+const showSummaryReport = ref(false);
+const startDate = ref('');
+const endDate = ref('');
+const summaryItems = ref<{ name: string; total: number }[]>([]);
+const summaryTotal = ref(0);
+
+
 
 const pagination = ref<QTableProps['pagination']>({
   page: 1,
@@ -240,13 +333,11 @@ const onRowClick = (_evt: Event, row: StockDisplayItem) => {
 
 const confirmUsage = () => {
   if (usageItems.value.length === 0) return;
-
   const now = new Date();
   const dateStr = now.toLocaleString('th-TH');
   const checkdateUpdate = now.toISOString().slice(0, 10);
-
   const newHistory: StockHistory = {
-    id: `REC-${now.getTime()}`,
+    id: 0,
     date: dateStr,
     checker: currentUser.value,
     items: usageItems.value.map(i => ({ name: i.name, amount: i.useAmount })),
@@ -254,8 +345,8 @@ const confirmUsage = () => {
   };
 
   //การอัปเดตข้อมูลลง Store (History)
-  stockStore.addHistory(newHistory);
 
+  const newId = stockStore.addHistory(newHistory);
   //การอัปเดตจำนวน Stock
   usageItems.value.forEach((item) => {
     const original = stockStore.Stocks.find(s => s.id === item.id);
@@ -273,7 +364,7 @@ const confirmUsage = () => {
   reportItems.value = usageItems.value.map(i => ({ name: i.name, useAmount: i.useAmount }));
   reportDate.value = dateStr;
   showReport.value = true;
-
+  reportId.value = newId;
   $q.notify({ type: 'positive', message: 'บันทึกสำเร็จ' });
   clearAll();
 };
@@ -389,6 +480,7 @@ const columns: QTableProps['columns'] = [
 ];
 // ตารางประวัติ
 const historyColumns: QTableProps['columns'] = [
+  { name: 'id', label: 'เลขที่บิล', field: 'id', align: 'left', sortable: true },
   { name: 'date', label: 'วันที่/เวลา', field: 'date', align: 'center', sortable: true },
   { name: 'checker', label: 'ผู้ตรวจสอบ', field: 'checker', align: 'center' },
   { name: 'totalUsedAmount', label: 'จำนวนที่ใช้ไป(ชิ้น)', field: 'totalAmount', align: 'center' },
@@ -401,6 +493,78 @@ const filterByName = (rows: readonly StockDisplayItem[], terms: string) => {
   if (!terms) return [...rows];
   return rows.filter(r => r.name.toLowerCase().includes(terms.toLowerCase()));
 };
+
+//print
+const generateSummaryReport = () => {
+  if (!startDate.value || !endDate.value) {
+    $q.notify({ type: 'warning', message: 'กรุณาเลือกช่วงวันที่' });
+    return;
+  }
+
+  // วันที่จาก Input (จะมาเป็น "2026-01-14")
+  const start = new Date(startDate.value);
+  start.setHours(0, 0, 0, 0);
+
+  const end = new Date(endDate.value);
+  end.setHours(23, 59, 59, 999);
+
+  const map = new Map<string, number>();
+
+  stockStore.history.forEach((record) => {
+    // 1. ตรวจสอบว่ามีข้อมูลวันที่จริงหรือไม่
+    if (!record.date) return;
+
+    // 2. แยกส่วนวันที่และเวลา
+    const parts = record.date.split(' ');
+    const datePart = parts[0]; // จะได้ "11/1/2569"
+
+    if (!datePart) return; // ถ้าแยกไม่ออกให้ข้ามรายการนี้ไป
+
+    // 3. แยก วัน/เดือน/ปี
+    const dateDetails = datePart.split('/');
+
+    // ตรวจสอบว่าต้องมีครบทั้ง 3 ส่วน (วัน, เดือน, ปี)
+    if (dateDetails.length === 3) {
+      const d = Number(dateDetails[0]);
+      const m = Number(dateDetails[1]);
+      const y = Number(dateDetails[2]);
+
+      // ตรวจสอบว่าเป็นตัวเลขที่ถูกต้อง (ไม่ใช่ NaN)
+      if (!isNaN(d) && !isNaN(m) && !isNaN(y)) {
+        // แปลง พ.ศ. เป็น ค.ศ. (ลบ 543)
+        const recordDate = new Date(y - 543, m - 1, d);
+
+        if (recordDate >= start && recordDate <= end) {
+          record.items.forEach(item => {
+            map.set(item.name, (map.get(item.name) || 0) + item.amount);
+          });
+        }
+      }
+    }
+  });
+
+  summaryItems.value = Array.from(map.entries()).map(([name, total]) => ({
+    name,
+    total
+  }));
+
+  summaryTotal.value = summaryItems.value.reduce((s, i) => s + i.total, 0);
+
+  if (summaryItems.value.length === 0) {
+    $q.notify({ message: 'ไม่พบข้อมูลในช่วงเวลาที่เลือก', color: 'orange' });
+  }
+};
+
+const printSummaryReport = () => {
+  window.print();
+};
+
+const resetSummaryReport = () => {
+  startDate.value = ''
+  endDate.value = ''
+  summaryItems.value = []
+}
+
 </script>
 
 <style scoped>
@@ -408,34 +572,72 @@ const filterByName = (rows: readonly StockDisplayItem[], terms: string) => {
   border-bottom: 1px solid #eeeeee;
 }
 
-.searchBar {
-  width: 300px;
-  margin-bottom: 5px;
-}
-
-.cart-row:hover {
-  background: #f9f9f9;
-}
-
-.out-of-stock {
-  opacity: 0.5;
+/* คลาสสำหรับซ่อนสิ่งที่ไม่ต้องการตอนพิมพ์ เช่น ปุ่ม */
+.no-print {
+  display: block;
 }
 
 @media print {
+
+  /* ซ่อนทุกอย่างในหน้าจอหลัก */
   body * {
     visibility: hidden;
   }
 
-  .report,
-  .report * {
+  /* แสดงเฉพาะตัว Dialog ที่เปิดอยู่ */
+  .q-dialog,
+  .q-dialog * {
     visibility: visible;
   }
 
-  .report {
+  .q-dialog {
     position: absolute;
     left: 0;
     top: 0;
     width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* ซ่อนปุ่มต่างๆ และส่วน Input วันที่ในแผ่นกระดาษ */
+  .no-print,
+  .q-btn,
+  .q-field,
+  .q-card__actions {
+    display: none !important;
+  }
+
+  /* ทำให้ Card ขยายเต็มหน้ากระดาษ */
+  .q-card {
+    box-shadow: none !important;
+    border: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
+
+.summary-report-card {
+  min-width: 600px;
+  max-width: 800px;
+  border-radius: 12px;
+}
+
+.border-bottom {
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.printable-area {
+  padding: 24px;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  .summary-report-card {
+    box-shadow: none;
+    max-width: 100%;
   }
 }
 </style>

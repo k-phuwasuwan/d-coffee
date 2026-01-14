@@ -62,7 +62,7 @@ export interface StockUsageItem {
 }
 
 export interface StockHistory {
-  id: string;
+  id: number;
   date: string;
   checker: string;
   items: { name: string; amount: number }[];

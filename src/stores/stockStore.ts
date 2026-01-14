@@ -482,9 +482,21 @@
     ]);
     let lastId = 51;
 
-    const history = ref<StockHistory[]>([]);
+    const history = ref<StockHistory[]>([
+    {
+    id: 1, // เริ่มต้นด้วยตัวเลข
+    date: '11/1/2569 08:00:00',
+    checker: 'Pun',
+    items: [{ name: 'นม', amount: 1 }], 
+    totalAmount: 1,
+    }
+    ]);
+    const lastBillID = ref(history.value.length + 1);
+
     const addHistory = (record: StockHistory) => {
-      history.value.unshift(record);
+      const newId = lastBillID.value++;
+      history.value.push({...record,id: newId});
+      return newId;
     };
 
     const formattedStocks = computed<StockDisplayItem[]>(() => {
