@@ -17,7 +17,7 @@ export interface Product {
 
 export interface User {
   id: number;
-  avatar: string,
+  avatar: string;
   name: string;
   email: string;
   password: string;
@@ -81,12 +81,16 @@ export interface Attendance {
   endTime: string;
   shiftName: string;
 }
+export type PromotionType = 'PERCENT_DISCOUNT' | 'BUY_X_GET_Y';
 
 export interface Promotion {
   id: number;
   name: string;
-  product: string;
-  size?: string;
-  qty: number;
-  discount: number;
+  type: 'PERCENT_DISCOUNT' | 'BUY_X_GET_Y';
+  percent?: number;
+  buyProductId?: number;
+  freeProductId?: number;
+  startAt: string;
+  endAt: string;
+  active: boolean;
 }
