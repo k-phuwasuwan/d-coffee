@@ -1,5 +1,5 @@
 <template>
-  <q-page class="flex flex-center bg-grey-2">
+  <q-page class="flex flex-center  ">
     <q-card flat bordered class="login-card q-pa-lg shadow-2 text-brown-9">
       <q-card-section class="text-center">
         <q-avatar size="100px" font-size="52px" color="brown-5" text-color="white" icon="local_cafe" class="q-mb-md" />
@@ -31,7 +31,50 @@
         <div class="text-caption text-grey-6">© 2025 D_Coffee Management</div>
       </q-card-section>
     </q-card>
+
+    <q-page-sticky position="bottom-right" :offset="[18, 18]">
+      <q-btn fab icon="help" color="brown-8" class="shadow-5" @click="openDialog">
+        <q-tooltip anchor="center left" self="center right">
+          ช่วยเหลือ
+        </q-tooltip>
+      </q-btn>
+    </q-page-sticky>
+
   </q-page>
+
+  <!-- --------------dialog------------------>
+
+  <q-dialog v-model="dialog" backdrop-filter="blur(4px)">
+    <q-card style="width: 350px; border-radius: 15px;">
+      <q-card-section class="row items-center q-pb-none">
+        <div class="text-h6 text-brown-9">ติดต่อผู้ดูแลระบบ</div>
+        <q-space />
+        <q-btn icon="close" flat round dense v-close-popup />
+      </q-card-section>
+
+      <q-card-section class="q-pt-md">
+        <div class="column q-gutter-sm">
+          <div class="row items-center">
+            <q-icon name="phone" color="brown-5" size="sm" class="q-mr-sm" />
+            <span>เบอร์โทร: 08x-xxx-xxxx</span>
+          </div>
+          <div class="row items-center">
+            <q-icon name="chat" color="green" size="sm" class="q-mr-sm" />
+            <span>Line: @D_Coffee</span>
+          </div>
+          <q-separator q-my-md />
+          <div class="text-caption text-grey-7">
+            * หากลืมรหัสผ่าน กรุณาติดต่อหัวหน้าสาขาเพื่อทำการรีเซ็ตใหม่
+          </div>
+        </div>
+      </q-card-section>
+
+      <q-card-actions align="right">
+        <q-btn flat label="ตกลง" color="brown-5" v-close-popup />
+      </q-card-actions>
+    </q-card>
+  </q-dialog>
+
 </template>
 
 <script setup lang="ts">
@@ -46,7 +89,11 @@ const password = ref('');
 const authStore = useAuthStore();
 const route = useRoute();
 const router = useRouter();
+const dialog = ref(false);
 
+const openDialog = () => {
+  dialog.value = true
+}
 const onLogin = async () => {
   if (authStore.login(username.value, password.value)) {
     $q.notify({
@@ -80,12 +127,15 @@ const onLogin = async () => {
   background: #ffffff;
 }
 
-.q-page {
-  background: linear-gradient(135deg, #efebe9 0%, #d7ccc8 100%);
-}
-
 .key:active {
   transform: translateY(2px) scale(.998);
   box-shadow: 0 4px 10px rgba(25, 20, 15, 0.06);
+}
+
+.q-page {
+  background-image: url('coffee_bg.jpg') !important;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 </style>
