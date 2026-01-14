@@ -71,91 +71,91 @@ const linksList: EssentialLinkProps[] = [
     caption: 'HomePage',
     icon: 'home',
     link: '/home_page',
-    roles: ['supervisor', 'manager', 'employee']
+    roles: ['Supervisor', 'Manager', 'Employee']
   },
   {
     title: 'PosPage',
     caption: 'PosPage',
     icon: 'point_of_sale',
     link: 'pos_page',
-    roles: ['supervisor', 'manager', 'employee']
+    roles: ['Supervisor', 'Manager', 'Employee']
   },
   {
     title: 'AttendancePage',
     caption: 'AttendancePage',
     icon: 'article',
     link: '/attendance_page',
-    roles: ['supervisor', 'manager']
+    roles: ['Supervisor', 'Manager']
   },
   {
     title: 'AttendanceManagerPage',
     caption: 'AttendanceManagerPage',
     icon: 'article',
     link: '/attendance_manager_page',
-    roles: ['supervisor', 'manager']
+    roles: ['Supervisor', 'Manager']
   },
   {
     title: 'MemberPage',
     caption: 'MemberPage',
     icon: 'person',
     link: '/member_page',
-    roles: ['supervisor', 'manager']
+    roles: ['Supervisor', 'Manager']
   },
   {
     title: 'ProductPage',
     caption: 'ProductPage',
     icon: 'inventory_2',
     link: '/product_page',
-    roles: ['supervisor', 'manager']
+    roles: ['Supervisor', 'Manager']
   },
   {
     title: 'SalaryPayMentPage',
     caption: 'SalaryPayMentPage',
     icon: 'payments',
     link: '/salary_page',
-    roles: ['manager']
+    roles: ['Manager']
   },
   {
     title: 'Check Stock',
     caption: 'เช็ควัตถุดิบ',
     icon: 'check_box',
     link: '/checkStock_page',
-    roles: ['supervisor', 'manager']
+    roles: ['Supervisor', 'Manager']
   },
   {
     title: 'StockPage',
     caption: 'StockPage',
     icon: 'warehouse',
     link: '/stock_page',
-    roles: ['supervisor', 'manager']
+    roles: ['Supervisor', 'Manager']
   },
   {
     title: 'UserPage',
     caption: 'UserPage',
     icon: 'assignment_ind',
     link: '/user_page',
-    roles: ['manager']
+    roles: ['Manager']
   },
   {
     title: 'PromotionPage',
     caption: 'PromotionPage',
     icon: 'sell',
     link: '/promotion_page',
-    roles: ['supervisor', 'manager']
+    roles: ['Supervisor', 'Manager']
   },
   {
     title: 'ReceiptPage',
     caption: 'ReceiptPage',
     icon: 'sell',
     link: '/receipt_page',
-    roles: ['supervisor', 'manager']
+    roles: ['Supervisor', 'Manager']
   },
   {
     title: 'Buy Ingrediant',
     caption: 'ซื้อของเข้า Stock',
     icon: 'buy',
     link: '/buy_page',
-    roles: ['supervisor', 'manager']
+    roles: ['Supervisor', 'Manager']
   },
 ];
 
