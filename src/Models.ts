@@ -33,18 +33,16 @@ export interface Stock {
   total: number;
   qty: number;
   used: number;
-  unit:string;
+  unit: string;
   exp: string;
   checkdate: string;
 }
 export interface Member {
   id: number;
-  name: string;
-  gender: string;
   phone: string;
+  name: string;
   point: number;
   register: string;
-  status: string;
 }
 
 export interface StockDisplayItem {
@@ -74,14 +72,13 @@ export interface BuyStockBill {
   id: number;
   date: string;
   checker: string;
-  suplier:string;
+  suplier: string;
   items: { name: string; amount: number }[];
   totalAmount: number;
-  discount:number
-  totalprice:number
-  netTotal:number
+  discount: number;
+  totalprice: number;
+  netTotal: number;
 }
-
 
 export interface ReportDisplayItem {
   name: string;
