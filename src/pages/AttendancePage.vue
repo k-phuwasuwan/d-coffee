@@ -34,7 +34,11 @@
           <div v-for="shift in getShiftsForDate(dateObj.fullDate)" :key="shift.userId + shift.date">
             <q-badge :color="getShiftColor(shift.shiftName)" class="full-width cursor-pointer q-py-xs"
               @click="openShiftDetail(shift)">
-              <div class="ellipsis text-weight-medium">{{ getMemberName(shift.userId) }}</div>
+              <div class="ellipsis text-weight-medium">{{ getMemberName(shift.userId) }}
+                <q-badge v-if="shift.ot > 0" color="white" text-color="black" size="xs" class="q-ml-xs text-bold">
+                  OT {{ shift.ot }} ชม.
+                </q-badge>
+              </div>
             </q-badge>
           </div>
         </div>
@@ -46,7 +50,7 @@
         <q-card-section class="bg-primary text-white row items-center">
           <div class="text-h6">รายละเอียดการทำงาน</div>
           <q-space />
-          <q-btn icon="close" flat round dense v-close-popup />
+          <!-- <q-btn icon="close" flat round dense v-close-popup /> -->
         </q-card-section>
 
         <q-card-section class="q-pt-md">
