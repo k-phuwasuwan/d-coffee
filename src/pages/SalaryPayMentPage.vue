@@ -1,12 +1,17 @@
 <template>
   <q-page padding>
-    <div class="text-h5 q-mb-md">Salary Payment</div>
+    <div class="row items-center q-mb-md">
+      <div class="text-h5">Salary Payment</div>
+      <q-space />
+      <q-btn icon="receipt_long" color="primary" label="เก็บบิลทั้งหมด" @click="openAllReceipt" />
+    </div>
 
-    <q-table :rows="salaryRows" :columns="columns" row-key="id" flat bordered class="fixe-table">
+    <q-table :rows="salaryRows" :columns="columns" row-key="id" flat bordered class="fixe-table shadow-5"
+      table-header-class="bg-primary text-white">
       <template v-slot:body-cell-status="props">
         <q-td align="center">
           <q-badge :color="props.row.paid ? 'green' : 'grey'">
-            {{ props.row.paid ? 'ชำระเเล้ว' : 'ยังไม่ชำระ' }}
+            {{ props.row.paid ? 'ชำระแล้ว' : props.row.status }}
           </q-badge>
         </q-td>
       </template>
@@ -14,9 +19,10 @@
       <template v-slot:body-cell-action="props">
         <q-td align="center">
           <div class="action-buttons">
-            <q-btn label="pay" color="primary" size="sm" :disable="!isManager || props.row.paid"
+            <q-btn label="PAY" color="primary" size="sm"
+              :disable="!isManager || props.row.paid || props.row.status !== 'Working'"
               @click="openPayDialog(props.row)" />
-            <q-btn icon="article" text-color="black" size="sm" @click="receiptDialog = true" />
+            <q-btn icon="article" flat size="sm" @click="openReceipt(props.row)" />
           </div>
         </q-td>
       </template>
@@ -43,11 +49,11 @@
           <q-option-group v-model="paymentMethod" :options="paymentOptions" type="radio" inline class="q-mb-md" />
 
           <div v-if="paymentMethod === 'bank'">
-            <q-input v-model="bankAccount" label="Bank Account Number" outlined class="q-mb-sm" />
-            <q-input v-model.number="transferAmount" type="number" label="Transfer Amount" outlined />
+            <q-input v-model="bankAccount" label="Bank Account Number" outlined />
+            <q-input v-model.number="transferAmount" type="number" label="Transfer Amount" outlined class="q-mt-sm" />
           </div>
 
-          <div v-if="paymentMethod === 'cash'" class="text-grey-7">
+          <div v-else class="text-grey-7">
             Pay by cash:
             <b>฿ {{ netSalary(selectedRow).toLocaleString() }}</b>
           </div>
@@ -61,157 +67,80 @@
     </q-dialog>
 
     <q-dialog v-model="receiptDialog">
-      <q-dialog v-model="receiptDialog">
-        <q-card class="receipt-card q-pa-md">
-          <q-card-section class="text-center text-h6">
-            ใบเสร็จจ่ายเงิน
-          </q-card-section>
+      <q-card class="receipt-card q-pa-md">
+        <q-card-section class="text-center text-h6">
+          ใบเสร็จจ่ายเงิน
+        </q-card-section>
 
-          <q-separator />
+        <q-separator />
 
-          <q-card-section>
-            <div class="row justify-between q-mb-sm">
-              <span>ชื่อ</span>
-              <span>{{ selectedRow?.name }}</span>
-            </div>
+        <q-card-section v-if="selectedRow">
+          <div class="row justify-between q-mb-sm">
+            <span>ชื่อ</span>
+            <span>{{ selectedRow.name }}</span>
+          </div>
 
-            <div class="row justify-between q-mb-sm">
-              <span>วันที่</span>
-              <span>{{ selectedRow?.paydate }}</span>
-            </div>
+          <div class="row justify-between q-mb-sm">
+            <span>วันที่</span>
+            <span>{{ selectedRow.paydate }}</span>
+          </div>
 
-            <div class="row justify-between">
-              <span>ยอดที่จ่าย</span>
-              <span>฿ {{ selectedRow?.paidAmount.toLocaleString() }}</span>
-            </div>
-          </q-card-section>
+          <div class="row justify-between">
+            <span>ยอดที่จ่าย</span>
+            <span>฿ {{ selectedRow.paidAmount.toLocaleString() }}</span>
+          </div>
+        </q-card-section>
 
-          <q-separator />
+        <q-separator />
 
-          <q-card-actions align="right">
-            <q-btn flat label="Close" v-close-popup />
-          </q-card-actions>
-        </q-card>
-      </q-dialog>
+        <q-card-actions align="right">
+          <q-btn flat label="Close" v-close-popup />
+        </q-card-actions>
+      </q-card>
     </q-dialog>
   </q-page>
 </template>
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import type { QTableColumn } from 'quasar'
+import { useQuasar, type QTableColumn } from 'quasar'
 import { useUserStore } from 'src/stores/user-store'
+import { useSalaryStore, type SalaryRow } from 'src/stores/salaryStore'
+
+const $q = useQuasar()
 
 const userStore = useUserStore()
+const salaryStore = useSalaryStore()
 
-const currentUser = ref({
-  role: 'manager'
-})
-
-const isManager = computed(() => currentUser.value.role === 'manager')
-
-const baseSalaryMap: Record<string, number> = {
-  manager: 30000,
-  supervisor: 22000,
-  employee: 15000
-}
-
-interface SalaryRow {
-  id: number
-  name: string
-  role: string
-  baseSalary: number
-  ot: number
-  paid: boolean
-  paydate: string
-  paidAmount: number
-}
-
-
-const salaryRows = ref<SalaryRow[]>(
-  userStore.users.map(u => {
-    const base = baseSalaryMap[u.role] ?? 0
-    //ต้องเเก้หลังมี worfship
-    const otValue = Math.floor(Math.random() * 3000)
-
-    return {
-      id: u.id,
-      name: u.name,
-      role: u.role,
-      baseSalary: base,
-      ot: otValue,
-      paid: false,
-      paydate: '',
-      paidAmount: 0
-    }
-  })
+salaryStore.init(
+  userStore.users.map(u => ({
+    id: u.id,
+    name: u.name,
+    role: u.role,
+    salary: u.salary,
+    status: u.status as 'Working' | 'Terminated'
+  }))
 )
 
+
+const currentUser = ref({ role: 'Manager' })
+const isManager = computed(() => currentUser.value.role === 'Manager')
+
+const salaryRows = computed(() => salaryStore.salaries)
+
 function netSalary(row: SalaryRow) {
-  if (row.paid) return 0
-  return row.baseSalary + row.ot
+  return row.paid ? 0 : row.baseSalary + row.ot
 }
 
 const columns: QTableColumn[] = [
-  {
-    name: 'name',
-    label: 'Name',
-    field: 'name',
-    align: 'center',
-    style: 'width: 220px'
-  },
-  {
-    name: 'role',
-    label: 'Role',
-    field: 'role',
-    align: 'center',
-    style: 'width: 120px'
-  },
-  {
-    name: 'baseSalary',
-    label: 'Base Salary',
-    field: row => row.baseSalary,
-    align: 'right',
-    style: 'width: 130px',
-    format: val => `฿ ${val.toLocaleString()}`
-  },
-  {
-    name: 'ot',
-    label: 'OT',
-    field: 'ot',
-    align: 'right',
-    style: 'width: 100px',
-    format: val => `฿ ${val.toLocaleString()}`
-  },
-  {
-    name: 'netSalary',
-    label: 'Net Salary',
-    field: row => netSalary(row),
-    align: 'right',
-    style: 'width: 140px',
-    format: val => `฿ ${val.toLocaleString()}`
-  },
-  {
-    name: 'payDate',
-    label: 'วันที่จ่าย',
-    field: 'paydate',
-    align: 'center',
-    style: 'width: 120px'
-  },
-  {
-    name: 'status',
-    label: 'Status',
-    field: 'paid',
-    align: 'center',
-    style: 'width: 120px'
-  },
-  {
-    name: 'action',
-    label: 'Action',
-    field: () => null,
-    align: 'center',
-    style: 'width: 100px'
-  }
+  { name: 'name', label: 'Name', field: 'name', align: 'center' },
+  { name: 'role', label: 'Role', field: 'role', align: 'center' },
+  { name: 'baseSalary', label: 'Base Salary', field: row => row.baseSalary, align: 'right', format: v => `฿ ${v.toLocaleString()}` },
+  { name: 'ot', label: 'OT', field: 'ot', align: 'right', format: v => `฿ ${v.toLocaleString()}` },
+  { name: 'netSalary', label: 'Net Salary', field: row => netSalary(row), align: 'right', format: v => `฿ ${v.toLocaleString()}` },
+  { name: 'payDate', label: 'วันที่จ่าย', field: 'paydate', align: 'center' },
+  { name: 'status', label: 'Status', field: 'status', align: 'center' },
+  { name: 'action', label: 'Action', field: () => null, align: 'center' }
 ]
 
 const receiptDialog = ref(false)
@@ -229,42 +158,37 @@ const paymentOptions = [
 
 const canConfirmPayment = computed(() => {
   if (!isManager.value || !selectedRow.value) return false
-
+  if (selectedRow.value.status !== 'Working') return false
   if (paymentMethod.value === 'cash') return true
-
-  return (
-    bankAccount.value.trim() !== '' &&
-    transferAmount.value !== null &&
-    transferAmount.value > 0
-  )
+  return bankAccount.value.length > 0 && !!transferAmount.value && transferAmount.value > 0
 })
 
 function openPayDialog(row: SalaryRow) {
   selectedRow.value = row
-  paymentMethod.value = 'cash'
-  bankAccount.value = ''
   transferAmount.value = netSalary(row)
   confirmDialog.value = true
 }
 
 function confirmPay() {
   if (!selectedRow.value) return
-
-  selectedRow.value.paidAmount = netSalary(selectedRow.value)
-  selectedRow.value.paid = true
-  selectedRow.value.paydate = getToday()
-
-  selectedRow.value.ot = 0
-
+  salaryStore.paySalary(selectedRow.value.id)
   confirmDialog.value = false
-
 }
 
-function getToday() {
-  return new Date().toISOString().slice(0, 10)
+function openReceipt(row: SalaryRow) {
+  selectedRow.value = salaryStore.byId(row.id) ?? null
+  receiptDialog.value = true
 }
 
-
+function openAllReceipt() {
+  const first = salaryStore.unpaid[0]
+  if (!first) {
+    $q.notify({ type: 'info', message: 'ไม่มีรายการค้างชำระ' })
+    return
+  }
+  selectedRow.value = first
+  receiptDialog.value = true
+}
 </script>
 
 <style scoped>
@@ -274,8 +198,8 @@ function getToday() {
 
 .action-buttons {
   display: flex;
+  gap: 8px;
   justify-content: center;
-  gap: 10px;
 }
 
 .receipt-card {
