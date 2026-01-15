@@ -85,7 +85,7 @@ const linksList: EssentialLinkProps[] = [
     caption: 'WorkshiftPage',
     icon: 'article',
     link: '/attendance_page',
-    roles: ['Supervisor', 'Manager']
+    roles: ['Supervisor', 'Manager', 'Employee']
   },
   {
     title: 'WorkshiftManagerPage',
