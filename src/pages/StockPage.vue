@@ -147,6 +147,7 @@ const name = ref('')
 const total = ref()
 const qty = ref()
 const used = ref()
+const unit = ref('')
 const exp = ref('')
 const checkdate = ref('')
 const stockStore = useStockStore()
@@ -192,6 +193,12 @@ const columns: QTableColumn[] = [
     align: 'center'
   },
   {
+    name: 'unit',
+    label: 'หน่วย',
+    field: 'unit',
+    align: 'center'
+  },
+  {
     name: 'exp',
     label: 'วันหมดอายุ',
     field: 'exp',
@@ -225,6 +232,7 @@ function reset() {
   total.value = 0;
   qty.value = 0;
   used.value = 0;
+  unit.value = '';
   exp.value = '';
   checkdate.value = '';
   dialog.value = false;
@@ -237,6 +245,7 @@ function onReset() {
   total.value = 0;
   qty.value = 0;
   used.value = 0;
+  unit.value = '';
   exp.value = '';
   checkdate.value = '';
   dialog.value = false
@@ -249,6 +258,7 @@ function edit(row: Stock) {
   total.value = row.total;
   qty.value = row.qty;
   used.value = row.used;
+  unit.value = row.unit;
   exp.value = row.exp;
   checkdate.value = getToday();
 
@@ -264,9 +274,9 @@ function save() {
     .then((success) => {
       if (success) {
         if (id.value === 0) {
-          stockStore.addStock({ id: id.value, name: name.value, total: total.value, qty: qty.value, used: used.value, exp: exp.value, checkdate: getToday() });
+          stockStore.addStock({ id: id.value, name: name.value, total: total.value, qty: qty.value, used: used.value, unit: unit.value, exp: exp.value, checkdate: getToday() });
         } else {
-          stockStore.updateStock({ id: id.value, name: name.value, total: total.value, qty: qty.value, used: used.value, exp: exp.value, checkdate: getToday() });
+          stockStore.updateStock({ id: id.value, name: name.value, total: total.value, qty: qty.value, used: used.value, unit: unit.value, exp: exp.value, checkdate: getToday() });
         }
         dialog.value = false;
         onReset();

@@ -33,6 +33,7 @@ export interface Stock {
   total: number;
   qty: number;
   used: number;
+  unit:string;
   exp: string;
   checkdate: string;
 }
@@ -68,6 +69,19 @@ export interface StockHistory {
   items: { name: string; amount: number }[];
   totalAmount: number;
 }
+
+export interface BuyStockBill {
+  id: number;
+  date: string;
+  checker: string;
+  suplier:string;
+  items: { name: string; amount: number }[];
+  totalAmount: number;
+  discount:number
+  totalprice:number
+  netTotal:number
+}
+
 
 export interface ReportDisplayItem {
   name: string;
