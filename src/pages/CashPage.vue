@@ -47,7 +47,7 @@
 
             <q-card-section style="margin-bottom: 2px;">
               <div style="width: 100%;" class="keypad-grid">
-                <q-btn tabindex="-1" class="key wide coupon" label="คูปอง" />
+                <q-btn tabindex="-1" class="key wide coupon" label="คูปอง" @click="showPromoDialog = true" />
                 <q-btn tabindex="-1" class="key wide use-point" label="ใช้แต้ม" />
               </div>
             </q-card-section>
@@ -91,12 +91,35 @@
                   <div style="width: 100%;" class="text-h5 row">สมาชิก: {{ memberName }} </div>
                   <div class="text-h5">จำนวนสินค้า : {{ totalItems }}</div>
                   <div class="text-h5">ส่วนลด : {{ discount }}</div>
+                  <div class="text-h5" v-if="selectedPromotion">
+                    โปรโมชั่น: {{ selectedPromotion.name }}
+                  </div>
                 </div>
                 <div class="text-h3"> {{ formatCurrency(sumPrice - discount) }}</div>
               </div>
 
             </q-card-section>
           </q-card>
+
+
+
+          <q-dialog v-model="showPromoDialog">
+            <q-card style="min-width: 300px">
+              <q-card-section class="text-h6">
+                เลือกโปรโมชั่น
+              </q-card-section>
+
+              <q-list bordered>
+                <q-item v-for="p in promotionStore.promotions.filter(p => p.active)" :key="p.id" clickable
+                  @click="applyPromotion(p)">
+                  <q-item-section>{{ p.name }}</q-item-section>
+                </q-item>
+              </q-list>
+            </q-card>
+          </q-dialog>
+
+
+
         </div>
       </div>
       <q-btn class="return" label="Return to Pos" @click="router.push('/pos_page')" />
@@ -109,6 +132,24 @@
 import { useCheckoutStore } from 'src/stores/checkout-store';
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
+//โชเอง//////////////////////////////////////////////////////////////////////
+import { usePromotionStore } from 'src/stores/promotionStore'
+import type { Promotion } from 'src/Models'
+const showPromoDialog = ref(false)
+const selectedPromotion = ref<Promotion | null>(null)
+
+const promotionStore = usePromotionStore()
+function applyPromotion(p: Promotion) {
+  selectedPromotion.value = p
+
+  if (p.type === 'PERCENT_DISCOUNT') {
+    discount.value = Math.floor(sumPrice * (p.percent ?? 0) / 100)
+  }
+
+  showPromoDialog.value = false
+}
+
+///////////////////////////////////////////////////////////////////////////
 
 const checkoutStore = useCheckoutStore();
 const router = useRouter();

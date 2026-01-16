@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import type { Member, Product } from 'src/Models';
+import type { Promotion } from 'src/Models';
 
 interface ProductItem {
   id: number;
@@ -14,12 +15,20 @@ export const useCheckoutStore = defineStore('checkout', () => {
   const totalItems = ref(0);
   const sumPrice = ref(0);
   const method = ref<'cash' | 'qr' | null>(null);
+  //cho/////////////////////////////////////////////////////////////////////
+  const discount = ref(0);
+  const appliedPromotion = ref<Promotion | null>(null);
+  //cho/////////////////////////////////////////////////////////////////////
 
   function setCheckoutData(payload: {
     productItems: ProductItem[];
     curMember: Member | null;
     totalItems: number;
     sumPrice: number;
+    //cho/////////////////////////////////////////////////////////////////////
+    discount: number;
+    appliedPromotion: Promotion | null;
+    //cho/////////////////////////////////////////////////////////////////////
     method: 'cash' | 'qr';
   }) {
     productItems.value = payload.productItems;
@@ -34,6 +43,10 @@ export const useCheckoutStore = defineStore('checkout', () => {
     curMember.value = null;
     totalItems.value = 0;
     sumPrice.value = 0;
+    //cho/////////
+    discount.value = 0;
+    appliedPromotion.value = null;
+    //cho/////////
     method.value = null;
   }
 
@@ -43,6 +56,11 @@ export const useCheckoutStore = defineStore('checkout', () => {
     totalItems,
     sumPrice,
     method,
+    //cho/////////
+    discount,
+    appliedPromotion,
+    //cho/////////
+
     setCheckoutData,
     clearCheckout,
   };

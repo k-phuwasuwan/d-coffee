@@ -281,6 +281,11 @@ import { useMemberStore } from 'src/stores/member-store';
 import { useCheckoutStore } from 'src/stores/checkout-store';
 import { useRouter } from 'vue-router';
 import type { Member, Product } from 'src/Models';
+//cho/////////////////////////////////////////////////////////////////////////
+import type { Promotion } from 'src/Models';
+const discount = ref(0);
+const selectedPromotion = ref<Promotion | null>(null);
+//cho/////////////////////////////////////////////////////////////////////////
 
 interface ProductItem {
   id: number;
@@ -421,6 +426,8 @@ async function confirmCheckout(method: 'cash' | 'qr') {
     curMember: curMember.value ?? null,
     totalItems: totalItems.value,
     sumPrice: sumPrice.value,
+    discount: discount.value,                 // โช
+    appliedPromotion: selectedPromotion.value, //โช
     method,
   });
 

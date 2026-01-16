@@ -71,24 +71,23 @@ export interface StockHistory {
 export interface BuyIngrediantHistory {
   id: string | number;
   date: string;
-  shopName: string;      
-  shopPhone: string;     
-  location: string;      
-  buyerName: string;     
+  shopName: string;
+  shopPhone: string;
+  location: string;
+  buyerName: string;
   status: 'success' | 'pending' | 'cancelled';
   items: BuyItem[];
-  totalPrice: number;    
-  discount: number;      
-  netTotal: number;     
+  totalPrice: number;
+  discount: number;
+  netTotal: number;
 }
 
 export interface BuyItem {
   name: string;
   amount: number;
-  pricePerUnit: number; 
-  total: number;       
+  pricePerUnit: number;
+  total: number;
 }
-
 
 export interface ReportDisplayItem {
   name: string;
@@ -108,7 +107,7 @@ export type PromotionType = 'PERCENT_DISCOUNT' | 'BUY_X_GET_Y';
 export interface Promotion {
   id: number;
   name: string;
-  type: 'PERCENT_DISCOUNT' | 'BUY_X_GET_Y';
+  type: PromotionType;
   percent?: number;
   buyProductId?: number;
   freeProductId?: number;
