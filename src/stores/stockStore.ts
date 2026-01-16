@@ -583,9 +583,9 @@
       const currentItem = Stocks.value[index];
 
       if(currentItem){
-        const currentQty = Number(currentItem);
-      const newQty = currentQty + Number(amount);
-      Stocks.value[index] = {...currentItem,qty: Number(newQty.toFixed(2))
+        const currentQty = Number(currentItem.qty) || 0; 
+        const newQty = currentQty + Number(amount);
+        Stocks.value[index] = {...currentItem,qty: Number(newQty.toFixed(2))
       }; 
       }
       

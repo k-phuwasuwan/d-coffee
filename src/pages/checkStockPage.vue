@@ -1,5 +1,6 @@
 <template>
   <q-page padding>
+    <!-- ตารางวัตถุดิบ -->
     <div class="row q-col-gutter-md">
       <div class="col-12 col-md-6">
         <q-input class="searchBar q-mb-md" rounded outlined v-model="filter" dense debounce="300"
@@ -9,7 +10,7 @@
 
         <q-table :columns="columns" :rows="checkStocks" row-key="id" @row-click="onRowClick"
           class="cursor-pointer shadow-2" :filter="filter" table-header-class="bg-primary text-white"
-          :row-class="rowClass" v-model:pagination="pagination" :rows-per-page-options="[0]" style="height: 494px;">
+          :row-class="rowClass" v-model:pagination="pagination" :rows-per-page-options="[0]" style="height: 530px;">
 
           <template v-slot:body-cell-amount="props">
             <q-td :props="props" class="text-right">
@@ -23,7 +24,7 @@
           </template>
         </q-table>
       </div>
-
+      <!-- รายการเบิกใช้งาน -->
       <div class="col-12 col-md-6">
         <q-card class="cart-card shadow-2" flat bordered>
           <q-card-section class="row items-center justify-between bg-grey-1">
@@ -77,6 +78,8 @@
       </div>
     </div>
 
+
+    <!-- ประวัติการเบิกวัตถุดิบ -->
     <div class="col-12 q-mt-xl">
       <div class="row items-center justify-between q-mb-md">
         <div class="text-h5 text-bold">ประวัติการเบิกวัตถุดิบ</div>
@@ -104,7 +107,7 @@
               </template>
             </q-td>
           </q-tr>
-
+          <!-- ส่วนขยาย -->
           <q-tr v-show="props.expand" :props="props">
             <q-td colspan="100%" class="bg-grey-1">
               <q-card flat bordered class="q-ma-sm">
@@ -122,7 +125,7 @@
                     class="row justify-between q-pa-md border-bottom bg-white">
                     <div class="text-bold">{{ item.name }}</div>
                     <div class="text-primary text-bold">
-                      {{ item.amount.toFixed(2) }}
+                      x {{ item.amount.toFixed(2) }}
                       <small class="text-grey-7">{{ getUnit(item.name) }}</small>
                     </div>
                   </div>
@@ -134,6 +137,7 @@
       </q-table>
     </div>
 
+    <!-- ใบเสร็จ -->
     <q-dialog v-model="showReport" persistent>
       <q-card style="width: 450px; border-radius: 15px;">
         <q-card-section class="bg-primary text-white row items-center no-print">
@@ -201,10 +205,12 @@
       </q-card>
     </q-dialog>
 
+    <!-- สรุปรายงานการเบิก -->
+
     <q-dialog v-model="showSummaryReport" persistent @hide="resetSummaryReport">
       <q-card class="summary-report-card shadow-10">
         <q-card-section class="bg-secondary text-white row items-center no-print">
-          <div class="text-h6">📊 สรุปรายงานการเบิก</div>
+          <div class="text-h6">สรุปรายงานการเบิก</div>
           <q-space />
           <q-btn icon="close" flat round dense v-close-popup />
         </q-card-section>

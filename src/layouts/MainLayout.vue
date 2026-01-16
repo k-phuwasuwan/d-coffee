@@ -150,13 +150,13 @@ const linksList: EssentialLinkProps[] = [
     link: '/receipt_page',
     roles: ['Supervisor', 'Manager']
   },
-  // {
-  //   title: 'Buy Ingrediant',
-  //   caption: 'ซื้อของเข้า Stock',
-  //   icon: 'buy',
-  //   link: '/buy_page',
-  //   roles: ['Supervisor', 'Manager']
-  // },
+  {
+    title: 'Buy Ingrediant',
+    caption: 'ซื้อของเข้า Stock',
+    icon: 'shopping_bag',
+    link: '/buy_page',
+    roles: ['Supervisor', 'Manager']
+  },
 ];
 
 const leftDrawerOpen = ref(false);

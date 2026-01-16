@@ -72,6 +72,9 @@
             <q-input filled type="number" v-model.number="used" label="จำนวนการใช้วัตถุดิบ :" lazy-rules
               :rules="[val => val !== null && val !== '' || 'โปรดใส่จำนวนการใช้วัตถุดิบ']" />
 
+            <q-input filled v-model="unit" label="หน่วยของวัตถุดิบ :" lazy-rules
+              :rules="[val => val !== null && val !== '' || 'โปรดใส่หน่วยของวัตถุดิบ']" />
+
             <q-input filled type="date" v-model="exp" label="วันหมดอายุ :" />
 
           </q-form>

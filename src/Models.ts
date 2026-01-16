@@ -69,17 +69,18 @@ export interface StockHistory {
 }
 
 export interface BuyIngrediantHistory {
-  id: string | number;
+  id: number;
   date: string;
   shopName: string;
   shopPhone: string;
   location: string;
   buyerName: string;
-  status: 'success' | 'pending' | 'cancelled';
+  status: 'สำเร็จ' | 'กำลังจัดส่ง' | 'ยกเลิก';
   items: BuyItem[];
   totalPrice: number;
   discount: number;
   netTotal: number;
+  cancelReason?: string;
 }
 
 export interface BuyItem {

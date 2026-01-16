@@ -103,12 +103,12 @@ const routes: RouteRecordRaw[] = [
     children: [{ path: '', component: () => import('pages/QrPage.vue') }],
     meta: { requiresAuth: true, roles: ['Supervisor', 'Manager', 'Employee'] },
   },
-  // {
-  //   path: '/buy_page',
-  //   component: () => import('layouts/MainLayout.vue'),
-  //   children: [{ path: '', component: () => import('pages/BuyStockPage.vue') }],
-  //   meta: { requiresAuth: true, roles: ['Supervisor', 'Manager'] },
-  // },
+  {
+    path: '/buy_page',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [{ path: '', component: () => import('pages/BuyIngrediantPage.vue') }],
+    meta: { requiresAuth: true, roles: ['Supervisor', 'Manager'] },
+  },
 
   // Always leave this as last one,
   // but you can also remove it
