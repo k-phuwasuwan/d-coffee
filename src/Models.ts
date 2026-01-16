@@ -68,17 +68,27 @@ export interface StockHistory {
   totalAmount: number;
 }
 
-export interface BuyStockBill {
-  id: number;
+export interface BuyIngrediantHistory {
+  id: string | number;
   date: string;
-  checker: string;
-  suplier: string;
-  items: { name: string; amount: number }[];
-  totalAmount: number;
-  discount: number;
-  totalprice: number;
-  netTotal: number;
+  shopName: string;      
+  shopPhone: string;     
+  location: string;      
+  buyerName: string;     
+  status: 'success' | 'pending' | 'cancelled';
+  items: BuyItem[];
+  totalPrice: number;    
+  discount: number;      
+  netTotal: number;     
 }
+
+export interface BuyItem {
+  name: string;
+  amount: number;
+  pricePerUnit: number; 
+  total: number;       
+}
+
 
 export interface ReportDisplayItem {
   name: string;
