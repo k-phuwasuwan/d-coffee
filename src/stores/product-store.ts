@@ -74,7 +74,7 @@ export const useProductStore = defineStore('product', () => {
       image: 'coffee8.png',
       category: 'Coffee',
       prices: { S: 50, M: 60, L: 70 },
-      ingredients: ['เมล็ดกาแฟ', 'นม', 'คาราเมล', 'วานิลลา'],
+      ingredients: ['เมล็ดกาแฟ', 'นม', 'คาราเมลไซรัป', 'วานิลลา'],
     },
     {
       id: 9,
@@ -101,7 +101,7 @@ export const useProductStore = defineStore('product', () => {
       image: 'coffee11.png',
       category: 'Coffee',
       prices: { S: 55, M: 65, L: 75 },
-      ingredients: ['เมล็ดกาแฟ', 'นม', 'น้ำแข็ง'],
+      ingredients: ['เมล็ดกาแฟ', 'นม', 'น้ำเเข็ง'],
     },
     {
       id: 12,
@@ -110,7 +110,7 @@ export const useProductStore = defineStore('product', () => {
       image: 'coffee12.png',
       category: 'Coffee',
       prices: { S: 50, M: 60, L: 70 },
-      ingredients: ['เมล็ดกาแฟ', 'น้ำ', 'น้ำแข็ง'],
+      ingredients: ['เมล็ดกาแฟ', 'น้ำ', 'น้ำเเข็ง'],
     },
     {
       id: 13,
@@ -119,7 +119,7 @@ export const useProductStore = defineStore('product', () => {
       image: 'coffee13.png',
       category: 'Coffee',
       prices: { S: 55, M: 65, L: 75 },
-      ingredients: ['เมล็ดกาแฟ', 'นม', 'ช็อกโกแลต', 'น้ำแข็ง'],
+      ingredients: ['เมล็ดกาแฟ', 'นม', 'ช็อกโกแลต', 'น้ำเเข็ง'],
     },
     {
       id: 14,
@@ -128,7 +128,7 @@ export const useProductStore = defineStore('product', () => {
       image: 'coffee14.png',
       category: 'Coffee',
       prices: { S: 55, M: 65, L: 75 },
-      ingredients: ['เมล็ดกาแฟ', 'นม', 'ฟองนม', 'น้ำแข็ง'],
+      ingredients: ['เมล็ดกาแฟ', 'นม', 'ฟองนม', 'น้ำเเข็ง'],
     },
     {
       id: 15,
@@ -137,7 +137,7 @@ export const useProductStore = defineStore('product', () => {
       image: 'coffee15.png',
       category: 'Coffee',
       prices: { S: 60, M: 70, L: 80 },
-      ingredients: ['เมล็ดกาแฟ', 'นม', 'คาราเมล', 'น้ำแข็ง'],
+      ingredients: ['เมล็ดกาแฟ', 'นม', 'คาราเมลไซรัป', 'น้ำเเข็ง'],
     },
     {
       id: 16,
@@ -146,7 +146,7 @@ export const useProductStore = defineStore('product', () => {
       image: 'coffee16.png',
       category: 'Coffee',
       prices: { S: 60, M: 70, L: 80 },
-      ingredients: ['เมล็ดกาแฟ', 'นม', 'ช็อกโกแลต', 'น้ำแข็ง'],
+      ingredients: ['เมล็ดกาแฟ', 'นม', 'ช็อกโกแลต', 'น้ำเเข็ง'],
     },
     {
       id: 17,
@@ -155,7 +155,7 @@ export const useProductStore = defineStore('product', () => {
       image: 'coffee17.png',
       category: 'Coffee',
       prices: { S: 60, M: 70, L: 80 },
-      ingredients: ['เมล็ดกาแฟ', 'นม', 'น้ำแข็ง'],
+      ingredients: ['เมล็ดกาแฟ', 'นม', 'น้ำเเข็ง'],
     },
     {
       id: 18,
@@ -200,7 +200,7 @@ export const useProductStore = defineStore('product', () => {
       image: 'beverage4.png',
       category: 'Beverage',
       prices: { S: 40, M: 50, L: 60 },
-      ingredients: ['ผงโกโก้', 'นม', 'น้ำแข็ง'],
+      ingredients: ['ผงโกโก้', 'นม', 'น้ำเเข็ง'],
     },
     {
       id: 23,
@@ -218,7 +218,7 @@ export const useProductStore = defineStore('product', () => {
       image: 'beverage6.png',
       category: 'Beverage',
       prices: { S: 40, M: 50, L: 60 },
-      ingredients: ['ชา', 'น้ำผึ้ง', 'เลมอน'],
+      ingredients: ['ชาดำ', 'น้ำผึ้ง', 'เลมอน'],
     },
     {
       id: 25,
@@ -227,7 +227,7 @@ export const useProductStore = defineStore('product', () => {
       image: 'beverage7.png',
       category: 'Beverage',
       prices: { S: 45, M: 55, L: 65 },
-      ingredients: ['ชา', 'พีช'],
+      ingredients: ['ชาดำ', 'พีช'],
     },
     {
       id: 26,
@@ -245,7 +245,7 @@ export const useProductStore = defineStore('product', () => {
       image: 'beverage9.png',
       category: 'Beverage',
       prices: { S: 45, M: 55, L: 65 },
-      ingredients: ['ชา', 'นม', 'ไข่มุก'],
+      ingredients: ['ชาดำ', 'นม', 'ไข่มุก'],
     },
     {
       id: 28,
@@ -254,7 +254,7 @@ export const useProductStore = defineStore('product', () => {
       image: 'beverage10.png',
       category: 'Beverage',
       prices: { S: 50, M: 60, L: 70 },
-      ingredients: ['ชา', 'เลมอน'],
+      ingredients: ['ชาดำ', 'เลมอน'],
     },
     {
       id: 29,
@@ -263,7 +263,7 @@ export const useProductStore = defineStore('product', () => {
       image: 'beverage11.png',
       category: 'Beverage',
       prices: { S: 60, M: 70, L: 80 },
-      ingredients: ['สตรอว์เบอร์รี', 'นม', 'น้ำแข็ง'],
+      ingredients: ['สตรอว์เบอร์รี', 'นม', 'น้ำเเข็ง'],
     },
     {
       id: 30,
@@ -272,7 +272,7 @@ export const useProductStore = defineStore('product', () => {
       image: 'beverage12.png',
       category: 'Beverage',
       prices: { S: 60, M: 70, L: 80 },
-      ingredients: ['บลูเบอร์รี', 'นม', 'น้ำแข็ง'],
+      ingredients: ['บลูเบอร์รี', 'นม', 'น้ำเเข็ง'],
     },
     {
       id: 31,
@@ -281,7 +281,7 @@ export const useProductStore = defineStore('product', () => {
       image: 'beverage13.png',
       category: 'Beverage',
       prices: { S: 60, M: 70, L: 80 },
-      ingredients: ['มะม่วง', 'นม', 'น้ำแข็ง'],
+      ingredients: ['มะม่วง', 'นม', 'น้ำเเข็ง'],
     },
     {
       id: 32,
@@ -395,7 +395,7 @@ export const useProductStore = defineStore('product', () => {
       price: 70,
       image: 'bakery12.png',
       category: 'Bakery',
-      ingredients: ['แอปเปิล'],
+      ingredients: ['แอปเปิลไซหรัป'],
     },
     {
       id: 46,
