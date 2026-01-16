@@ -575,6 +575,26 @@
       });
       Stocks.value[index] = { ...s };
     }
+
+    function addQty(name:string,amount:number){
+      const index = Stocks.value.findIndex((item) => 
+      { return item.name === name});
+     if (index !== -1) {
+      const currentItem = Stocks.value[index];
+
+      if(currentItem){
+        const currentQty = Number(currentItem);
+      const newQty = currentQty + Number(amount);
+      Stocks.value[index] = {...currentItem,qty: Number(newQty.toFixed(2))
+      }; 
+      }
+      
+      
+    } else {
+      console.warn(`ไม่พบวัตถุดิบชื่อ: ${name}`);
+    }
+    }
+
     function getStockById(id: number) {
       return Stocks.value.find((item) => item.id === id);
     }
@@ -607,7 +627,8 @@
       hasEnoughIngredients,
       missingIngredients,
       history,
-      addHistory
+      addHistory,
+      addQty
     };
   });
 
