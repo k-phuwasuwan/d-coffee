@@ -179,8 +179,9 @@ function toggleLeftDrawer() {
 }
 
 const userAvatar = computed(() => {
-  if (authStore.user && authStore.user.avatar && authStore.user.avatar !== '#') {
-    return authStore.user.avatar;
+  const user = authStore.user;
+  if (user && user.avatar && user.avatar !== '#') {
+    return user.avatar;
   }
   return 'https://cdn.quasar.dev/img/boy-avatar.png';
 });

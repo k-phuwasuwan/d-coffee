@@ -97,13 +97,14 @@
               <div class="column items-center">
                 <!-- start show avatar -->
                 <q-avatar size="100px" class="q-mb-sm shadow-2 bg-grey-2">
-                  <q-img v-if="avatarString" :src="avatarString" style="height: 100%; width: 100%" fit="cover" />
+                  <q-img v-if="avatarString && avatarString !== '#'" :src="avatarString"
+                    style="height: 100%; width: 100%" fit="cover" />
                   <q-icon v-else name="person" size="80px" color="grey-5" />
                 </q-avatar>
                 <!-- end show avatar -->
 
                 <!-- start file avatar name -->
-                <q-file outlined dense rounded v-model="avatarFile" label="เลือกรูปโปรไฟล์" accept=".png"
+                <q-file outlined dense rounded v-model="avatarFile" label="เลือกรูปโปรไฟล์" accept="image/*"
                   style="width: 200px" @update:model-value="onFileSelected" class="q-mt-xs">
                   <template v-slot:prepend>
                     <q-icon name="cloud_upload" size="xs" />
@@ -243,7 +244,8 @@
                   <!-- start avatar -->
                   <div class="row items-center q-mb-md">
                     <q-avatar size="70px" class="shadow-1 q-mr-md">
-                      <q-img v-if="props.row.avatar" :src="props.row.avatar" style="height: 100%" fit="cover" />
+                      <q-img v-if="props.row.avatar && props.row.avatar !== '#'" :src="props.row.avatar"
+                        style="height: 100%" fit="cover" />
                       <q-icon v-else name="person" size="50px" color="grey-4" class="bg-grey-2"
                         style="height: 100%; width: 100%" />
                     </q-avatar>
@@ -310,7 +312,9 @@ import { ref, computed } from 'vue';
 import { useQuasar, type QForm, type QTableColumn } from 'quasar';
 import { useUserStore } from 'src/stores/user-store';
 import { useStockStore } from 'src/stores/stockStore';
+import { useAuthStore } from 'src/stores/authStore';
 
+const authStore = useAuthStore();
 const stockStore = useStockStore();
 const userStore = useUserStore();
 const $q = useQuasar();
@@ -458,7 +462,7 @@ function onFileSelected(file: File) {
   // start read file
   const reader = new FileReader();
   reader.onload = (e) => {
-    avatarString.value = e.target?.result as string || '';
+    avatarString.value = e.target?.result as string;
   };
   reader.readAsDataURL(file);
   // end read file
@@ -533,6 +537,9 @@ function save() {
           userStore.addUser(userData);
         } else {
           userStore.updateUser(userData);
+          if (userData.id === authStore.user?.id) {
+            authStore.user = { ...userData };
+          }
         }
         dialog.value = false;
         onReset();
