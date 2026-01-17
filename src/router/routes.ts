@@ -109,7 +109,6 @@ const routes: RouteRecordRaw[] = [
     children: [{ path: '', component: () => import('pages/BuyIngrediantPage.vue') }],
     meta: { requiresAuth: true, roles: ['Supervisor', 'Manager'] },
   },
-
   // Always leave this as last one,
   // but you can also remove it
   {

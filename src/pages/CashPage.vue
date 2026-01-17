@@ -33,7 +33,7 @@
 
                 <q-btn tabindex="-1" unelevated class="key" @click="insertKeyPad('0')">0</q-btn>
                 <q-btn tabindex="-1" unelevated class="key" @click="insertKeyPad('00')">00</q-btn>
-                <q-btn tabindex="-1" unelevated class="key wide enter">
+                <q-btn tabindex="-1" unelevated class="key wide enter" @click="checkout()">
                   <div class="enter-content">
                     <q-icon name="done" />
                     <span> Enter</span>
@@ -63,7 +63,7 @@
             <q-separator />
 
             <q-card-section class="q-pa-none">
-              <q-scroll-area style="height: 500px">
+              <q-scroll-area style="height: 450px">
                 <div class="cart-table">
                   <div v-for="item in items" :key="item.id" class="cart-row row items-center q-pa-sm">
                     <div class="col">
@@ -85,7 +85,7 @@
 
             <q-separator />
 
-            <q-card-section class="q-pt-md q-px-md">
+            <q-card-section class="q-pt-md q-px-md" style="height: 178px">
               <div class="row items-center justify-between">
                 <div class="column">
                   <div style="width: 100%;" class="text-h5 row">สมาชิก: {{ memberName }} </div>
@@ -95,13 +95,11 @@
                     โปรโมชั่น: {{ selectedPromotion.name }}
                   </div>
                 </div>
-                <div class="text-h3"> {{ formatCurrency(sumPrice - discount) }}</div>
+                <div class="text-h3"> {{ formatCurrency(total) }}</div>
               </div>
 
             </q-card-section>
           </q-card>
-
-
 
           <q-dialog v-model="showPromoDialog">
             <q-card style="min-width: 300px">
@@ -118,10 +116,82 @@
             </q-card>
           </q-dialog>
 
-
-
         </div>
       </div>
+
+      <!-- ใบเสร็จ -->
+      <q-dialog v-model="showReport" persistent>
+        <q-card style="width: 450px; border-radius: 15px;">
+          <q-card-section class="bg-primary text-white row items-center no-print">
+            <div class="text-h6"><q-btn icon="close" flat round dense v-close-popup @click="closeReport" />
+              บันทึกการชำระเงิน </div>
+
+          </q-card-section>
+
+          <q-card-section class="q-pa-xl printable-area">
+            <div class="text-center">
+              <div class="text-h4 text-bold">SALES RECEIPT</div>
+              <div class="text-subtitle2 q-mt-xs">เลขที่อ้างอิง: #{{ reportId }}</div>
+              <div class="text-caption text-grey-7 q-mt-sm">
+                วันที่: {{ reportDate }} <br>
+                สมาชิก: {{ memberName }}
+              </div>
+            </div>
+
+            <q-separator dashed color="black" class="q-my-lg" />
+
+            <div class="row text-bold q-mb-md border-bottom-thick">
+              <div class="col-6">รายการ</div>
+              <div class="col-3 text-right">จำนวน</div>
+              <div class="col-3 text-right">รวม</div>
+            </div>
+
+            <div v-for="(it, idx) in reportItems" :key="idx" class="row q-py-sm border-bottom">
+              <div class="col-6">{{ it.name }}</div>
+              <div class="col-3 text-right">{{ it.amount }} {{ it.unit }}</div>
+              <div class="col-3 text-right">{{ formatCurrency(it.total) }}</div>
+            </div>
+
+            <q-separator dashed color="black" class="q-my-lg" />
+
+            <div class="row items-center justify-between text-h6">
+              <div>รวมทั้งสิ้น</div>
+              <div>{{ formatCurrency(reportSummary.subTotal) }}</div>
+            </div>
+
+            <div v-if="reportSummary.discount > 0" class="row items-center justify-between text-h6 text-red">
+              <div>ส่วนลด</div>
+              <div>-{{ formatCurrency(reportSummary.discount) }}</div>
+            </div>
+
+            <q-separator spaced />
+
+            <div class="row items-center justify-between text-h6 text-bold">
+              <div>รวมสุทธิ</div>
+              <div>{{ formatCurrency(reportSummary.totalAmount) }}</div>
+            </div>
+            <div class="row items-center justify-between text-h6">
+              <div>รับเงิน</div>
+              <div>{{ formatCurrency(reportSummary.cashReceived) }}</div>
+            </div>
+            <div class="row items-center justify-between text-h6">
+              <div>ทอน</div>
+              <div>{{ formatCurrency(reportSummary.change) }}</div>
+            </div>
+
+            <div class="print-only text-center q-mt-xl">
+              <div class="q-mt-xl border-top q-pt-sm">ลงชื่อผู้รับเงิน</div>
+            </div>
+          </q-card-section>
+
+          <q-card-actions align="center" class="no-print q-pb-lg">
+            <q-btn unelevated color="secondary" icon="print" label="พิมพ์ใบเสร็จ" @click="printReport"
+              class="q-px-lg" />
+            <q-btn flat color="primary" label="ปิด" v-close-popup @click="closeReport" />
+          </q-card-actions>
+        </q-card>
+      </q-dialog>
+
       <q-btn class="return" label="Return to Pos" @click="router.push('/pos_page')" />
       <br>
     </div>
@@ -130,11 +200,11 @@
 
 <script setup lang="ts">
 import { useCheckoutStore } from 'src/stores/checkout-store';
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
-//โชเอง//////////////////////////////////////////////////////////////////////
 import { usePromotionStore } from 'src/stores/promotionStore'
 import type { Promotion } from 'src/Models'
+import { usePosStore } from 'src/stores/pos-store';
 const showPromoDialog = ref(false)
 const selectedPromotion = ref<Promotion | null>(null)
 
@@ -143,24 +213,50 @@ function applyPromotion(p: Promotion) {
   selectedPromotion.value = p
 
   if (p.type === 'PERCENT_DISCOUNT') {
-    discount.value = Math.floor(sumPrice * (p.percent ?? 0) / 100)
+    discount.value = Math.floor(sumPrice.value * (p.percent ?? 0) / 100)
   }
 
   showPromoDialog.value = false
 }
 
-///////////////////////////////////////////////////////////////////////////
-
 const checkoutStore = useCheckoutStore();
 const router = useRouter();
+
 const items = checkoutStore.productItems;
 const member = checkoutStore.curMember;
-const totalItems = checkoutStore.totalItems;
-const sumPrice = checkoutStore.sumPrice;
-const memberName = member?.name
+const totalItems = computed(() => checkoutStore.totalItems);
+const sumPrice = computed(() => checkoutStore.sumPrice);
+
+const memberName = computed(() => member?.name ?? '');
 const discount = ref(0);
-const displayCash = ref('')
+const displayCash = ref('');
 const cash = ref(0.0);
+
+const total = computed(() =>
+  Math.max(sumPrice.value - discount.value, 0)
+)
+
+const pos = usePosStore();
+
+const showReport = ref(false);
+const reportId = ref('');
+const reportDate = ref('');
+const currentUser = ref(pos.memberName ?? ' ');
+const reportItems = ref<Array<{ name: string; amount: number; unit: string; total: number }>>([]);
+const reportSummary = ref<{
+  subTotal: number
+  discount: number
+  totalAmount: number
+  cashReceived: number
+  change: number
+}>({
+  subTotal: 0,
+  discount: 0,
+  totalAmount: 0,
+  cashReceived: 0,
+  change: 0,
+})
+
 
 function formatCurrency(n: number) {
   return n.toLocaleString('th-TH', {
@@ -173,22 +269,88 @@ function formatCurrency(n: number) {
 function insertKeyPad(s: string) {
   if (s == 'X') {
     displayCash.value = ''
+    cash.value = 0
     return
   }
+
   if (s == '.' && displayCash.value.length < 1) {
     return
   }
+
   if (displayCash.value.includes('.') && s == '.') {
     return
   }
 
   if (s === '-') {
     displayCash.value = displayCash.value.slice(0, -1);
+    cash.value = parseFloat(displayCash.value || '0');
+    return;
+  }
+
+  if (displayCash.value.length >= 12) {
     return;
   }
 
   displayCash.value += s
-  cash.value = parseFloat(displayCash.value)
+  cash.value = parseFloat(displayCash.value || '0')
+}
+
+function prepareReportSnapshot(cashGiven = 0) {
+  const snapshot = items.map((it) => ({
+    name: it.product.name + (it.product.size ? ` (${it.product.size})` : ''),
+    amount: it.amount,
+    unit: 'ชิ้น',
+    total: it.product.price * it.amount,
+  }))
+
+
+  reportItems.value = snapshot
+
+  const subTotal = snapshot.reduce((a, b) => a + b.total, 0)
+  const discountValue = discount.value
+  const totalAfterDiscount = Math.max(subTotal - discountValue, 0)
+  const change = cashGiven - totalAfterDiscount
+
+  reportSummary.value = {
+    subTotal,
+    discount: discountValue,
+    totalAmount: totalAfterDiscount,
+    cashReceived: cashGiven,
+    change: change > 0 ? change : 0,
+  }
+
+  reportId.value = String(Date.now())
+  reportDate.value = new Date().toLocaleString('th-TH', { hour12: false })
+  currentUser.value = pos.curMember?.name ?? 'พนักงาน'
+}
+
+function checkout() {
+  const totalDue = total.value;
+  if (cash.value < totalDue) {
+    window.alert('เงินไม่พอ กรุณากรอกยอดรับเงินให้ครบ');
+    return;
+  }
+
+  prepareReportSnapshot(cash.value);
+
+  pos.clearCart?.();
+  checkoutStore.clearCheckout?.();
+
+  showReport.value = true;
+}
+
+function printReport() {
+  window.print();
+}
+
+async function closeReport() {
+  showReport.value = false;
+  displayCash.value = '';
+  cash.value = 0;
+  discount.value = 0;
+  selectedPromotion.value = null;
+  pos.clearMember();
+  await router.push('/pos_page')
 }
 
 function handleKeydown(e: KeyboardEvent) {
@@ -206,9 +368,13 @@ function handleKeydown(e: KeyboardEvent) {
     insertKeyPad('-');
     return;
   }
+
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    checkout();
+    return;
+  }
 }
-
-
 
 onMounted(() => {
   window.addEventListener('keydown', handleKeydown);
@@ -224,7 +390,6 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 100%;
   gap: 16px;
-
 }
 
 .body {
@@ -322,7 +487,16 @@ onBeforeUnmount(() => {
   font-size: 30px;
 }
 
-.key q-icon {
-  font-size: 20px;
+.no-print {
+  display: block;
+}
+
+.print-only {
+  display: none;
+}
+
+.printable-area {
+  background: white;
+  color: black;
 }
 </style>
