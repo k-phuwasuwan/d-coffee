@@ -1,5 +1,5 @@
 <template>
-  <q-page padding>
+  <q-page padding style="background-color: #e2cfac">
     <div class="top-section">
       <q-input class="searchBar" rounded outlined v-model="filter" dense debounce="300"
         placeholder="ค้นหาด้วยเบอร์โทรศัพท์">
@@ -9,7 +9,7 @@
       </q-input>
     </div>
 
-    <q-dialog v-model="dialog" persistent>
+    <!-- <q-dialog v-model="dialog" persistent>
       <q-card style="min-width: 350px">
         <q-card-section>
           <div class="text-h6">{{ id === 0 ? 'เพิ่มสมาชิก' : 'แก้ไขสมาชิก' }}</div>
@@ -38,25 +38,32 @@
           </q-form>
         </q-card-section>
       </q-card>
-    </q-dialog>
+    </q-dialog> -->
+    <q-card class="table-card">
+      <!-- <q-table :columns="columns" :rows="memberStore.members" style="height: 450px" :filter="filter"
+        ::filtermethod="filterMembers" v-model:pagination="pagination" :rows-per-page-options="[0]"
+        table-header-class="bg-primary text-white" flat :cell-style="{ padding: '12px 16px' }">
+      </q-table> -->
+      <q-card class="table-card">
+        <q-table class="coffee-table" :columns="columns" :rows="memberStore.members" :filter="filter"
+          ::filter-method="filterMembers" v-model:pagination="pagination" :rows-per-page-options="[0]"
+          style="height: 450px" flat :cell-style="{ padding: '12px 16px' }" />
+      </q-card>
 
-    <q-table :columns="columns" :rows="memberStore.members" :filter="filter" ::filtermethod="filterMembers"
-      v-model:pagination="pagination" :rows-per-page-options="[0]" style="height:450px" bordered
-      class="my-sticky-header-table shadow-5" table-header-class="bg-primary text-white"
-      :cell-style="{ padding: '12px 16px' }">
-    </q-table>
+    </q-card>
   </q-page>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { QForm, type QTableColumn } from 'quasar';
+// import type { QForm } from 'quasar';
+import { type QTableColumn } from 'quasar';
 import { useMemberStore } from '../stores/member-store';
 import type { Member } from '../Models';
 
-const dialog = ref(false)
+// const dialog = ref(false)
 const filter = ref('')
-const form = ref<QForm | null>(null)
+// const form = ref<QForm | null>(null)
 const columns: QTableColumn[] = [
   {
     name: 'phone',
@@ -81,30 +88,30 @@ const columns: QTableColumn[] = [
   },
 ]
 const memberStore = useMemberStore()
-const id = ref(0)
-const name = ref('')
-const phone = ref('')
-const point = ref(0)
-const register = ref()
+// const id = ref(0)
+// const name = ref('')
+// const phone = ref('')
+// const point = ref(0)
+// const register = ref()
 
-function onSubmit() {
-  if (id.value === 0) {
-    memberStore.addMember({ id: id.value, name: name.value, phone: phone.value, point: point.value, register: register.value })
-  } else {
-    memberStore.updateMember({ id: id.value, name: name.value, phone: phone.value, point: point.value, register: register.value })
-  }
-  dialog.value = false
-  onReset()
-}
+// function onSubmit() {
+//   if (id.value === 0) {
+//     memberStore.addMember({ id: id.value, name: name.value, phone: phone.value, point: point.value, register: register.value })
+//   } else {
+//     memberStore.updateMember({ id: id.value, name: name.value, phone: phone.value, point: point.value, register: register.value })
+//   }
+//   dialog.value = false
+//   onReset()
+// }
 
-function onReset() {
-  id.value = 0
-  name.value = ''
-  phone.value = ''
-  point.value = 0
-  register.value = ''
-  dialog.value = false
-}
+// function onReset() {
+//   id.value = 0
+//   name.value = ''
+//   phone.value = ''
+//   point.value = 0
+//   register.value = ''
+//   dialog.value = false
+// }
 
 
 function filterMembers(rows: Member[], terms: string) {
@@ -121,6 +128,7 @@ const pagination = ref({
   page: 1,
   rowsPerPage: 0 // กำหนดเป็น 0 เพื่อให้แสดง Records ทั้งหมดในหน้าเดียว
 })
+
 </script>
 
 <style scoped>
@@ -139,5 +147,60 @@ const pagination = ref({
 .searchBar {
   width: 450px;
   border-radius: 999px;
+}
+
+:deep(.q-field--outlined .q-field__control::before) {
+  border-color: #6f4e37;
+  background-color: white;
+  border-width: 2px;
+}
+
+.table-card {
+  border-radius: 18px;
+  overflow: hidden;
+  /* สำคัญมาก */
+  background: #fffdf9;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+}
+
+/* หัวตาราง */
+:deep(.coffee-table thead tr) {
+  background-color: #6f4e37;
+}
+
+:deep(.coffee-table thead th) {
+  color: #fffaf5;
+  font-weight: 600;
+  font-size: 14px;
+  border: none;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background-color: #6f4e37;
+}
+
+/* body */
+.coffee-table tbody td {
+  border-bottom: 1px solid #efe6dc;
+}
+
+.coffee-table tbody tr:hover {
+  background-color: #f8f1e8;
+}
+
+/* scroll อยู่ในตาราง */
+.coffee-table .q-table__middle {
+  max-height: 380px;
+  overflow-y: auto;
+}
+
+/* scrollbar */
+.coffee-table .q-table__middle::-webkit-scrollbar {
+  width: 6px;
+}
+
+.coffee-table .q-table__middle::-webkit-scrollbar-thumb {
+  background: #c7b299;
+  border-radius: 10px;
 }
 </style>

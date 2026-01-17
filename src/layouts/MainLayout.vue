@@ -1,6 +1,6 @@
 <template>
   <q-layout view="lHh Lpr lFf">
-    <q-header elevated>
+    <q-header elevated style="background-color: #6f4e37;">
       <q-toolbar>
         <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" />
 
@@ -18,7 +18,7 @@
             </q-item-label></q-item-section>
 
         </q-item>
-        <div><q-btn icon="logout" @click="confirmLogout = true"></q-btn></div>
+        <div><q-btn icon="logout" @click="confirmLogout = true" style="background-color: #da3f3d;"></q-btn></div>
       </q-toolbar>
     </q-header>
 
@@ -40,7 +40,7 @@
       </q-card>
     </q-dialog>
 
-    <q-drawer v-model="leftDrawerOpen" show-if-above bordered>
+    <q-drawer class="sidebar" v-model="leftDrawerOpen" show-if-above bordered style="background-color: #f7f3ef;">
       <q-list>
         <q-item-label header> </q-item-label>
 
@@ -66,93 +66,106 @@ const $q = useQuasar();
 const confirmLogout = ref(false);
 
 const linksList: EssentialLinkProps[] = [
+  /*HomePage*/
   {
-    title: 'HomePage',
-    caption: 'HomePage',
+    title: 'หน้าแรก',
+    caption: 'ภาพรวมระบบ',
     icon: 'home',
     link: '/home_page',
     roles: ['Supervisor', 'Manager', 'Employee']
   },
+  /*POSPage*/
   {
-    title: 'PosPage',
-    caption: 'PosPage',
+    title: 'ขายสินค้า (POS)',
+    caption: 'ขายสินค้าและชำระเงิน',
     icon: 'point_of_sale',
     link: 'pos_page',
     roles: ['Supervisor', 'Manager', 'Employee']
   },
+  /*AttendancePage*/
   {
-    title: 'WorkshiftPage',
-    caption: 'WorkshiftPage',
+    title: 'ตารางกะงาน',
+    caption: 'ตารางเวลาพนักงาน',
     icon: 'article',
     link: '/attendance_page',
     roles: ['Supervisor', 'Manager', 'Employee']
   },
+  /*WorkshiftManagerPage*/
   {
-    title: 'WorkshiftManagerPage',
-    caption: 'WorkshiftManagerPage',
+    title: 'จัดการกะงาน',
+    caption: 'จัดการกะงานพนักงาน',
     icon: 'article',
     link: '/attendance_manager_page',
     roles: ['Supervisor', 'Manager']
   },
+  /*MemberPage*/
   {
-    title: 'MemberPage',
-    caption: 'MemberPage',
+    title: 'สมาชิก',
+    caption: 'ข้อมูลสมาชิก',
     icon: 'person',
     link: '/member_page',
     roles: ['Supervisor', 'Manager']
   },
+  /*ProductPage*/
   {
-    title: 'ProductPage',
-    caption: 'ProductPage',
+    title: 'ข้อมูลสินค้า',
+    caption: 'จัดการรายการสินค้า',
     icon: 'inventory_2',
     link: '/product_page',
     roles: ['Supervisor', 'Manager']
   },
+  /*SalaryPayMentPage*/
   {
-    title: 'SalaryPayMentPage',
-    caption: 'SalaryPayMentPage',
+    title: 'การจ่ายเงินเดือน',
+    caption: 'จัดการและบันทึกการจ่ายเงินเดือน',
     icon: 'payments',
     link: '/salary_page',
     roles: ['Manager']
   },
+  /*Check Stock*/
   {
-    title: 'Check Stock',
-    caption: 'เช็ควัตถุดิบ',
+    title: 'ตรวจสอบคลังวัตถุดิบ',
+    caption: 'ตรวจสอบปริมาณวัตถุดิบคงเหลือ',
     icon: 'check_box',
     link: '/checkStock_page',
     roles: ['Supervisor', 'Manager']
   },
+  /*StockPage*/
   {
-    title: 'StockPage',
-    caption: 'StockPage',
+    title: 'คลังวัตถุดิบ',
+    caption: 'จัดการคลังวัตถุดิบ',
     icon: 'warehouse',
     link: '/stock_page',
     roles: ['Supervisor', 'Manager']
   },
+  /*StockPage*/
   {
-    title: 'UserPage',
-    caption: 'UserPage',
+    title: 'ข้อมูลพนักงาน',
+    caption: 'จัดการบัญชีพนักงาน',
     icon: 'assignment_ind',
     link: '/user_page',
     roles: ['Manager']
   },
+  /*PromotionPage*/
   {
-    title: 'PromotionPage',
-    caption: 'PromotionPage',
+    title: 'จัดการโปรโมชั่น',
+    caption: 'จัดการโปรโมชั่นและส่วนลด',
     icon: 'sell',
     link: '/promotion_page',
     roles: ['Supervisor', 'Manager']
   },
+  /*ReceiptPage*/
   {
-    title: 'ReceiptPage',
-    caption: 'ReceiptPage',
+    title: 'ประวัติการขาย',
+    caption: 'ประวัติการขายและใบเสร็จ',
     icon: 'sell',
     link: '/receipt_page',
     roles: ['Supervisor', 'Manager']
   },
+
   {
-    title: 'Buy Ingrediant',
-    caption: 'ซื้อของเข้า Stock',
+    title: 'บันทึกการซื้อวัตถุดิบ',
+    caption: 'บันทึกการซื้อวัตถุดิบของร้าน',
     icon: 'shopping_bag',
     link: '/buy_page',
     roles: ['Supervisor', 'Manager']
@@ -196,5 +209,28 @@ const filteredLinks = computed(() => {
   margin-left: 50px;
   text-align: center;
 
+}
+
+:deep(.sidebar .q-item) {
+  border-radius: 10px;
+  margin: 4px 8px;
+  transition: background-color 0.2s ease;
+}
+
+/* เปลี่ยนสีตัวอักษรตอนอยู่หน้าปัจจุบัน (active) */
+:deep(.q-router-link--active .q-item__label) {
+  color: #6f4e37 !important;
+  /* น้ำตาลกาแฟ */
+  font-weight: 600;
+}
+
+/* เปลี่ยนสี caption ตอน active */
+:deep(.q-router-link--active .q-item__label--caption) {
+  color: #8b6a4f !important;
+}
+
+/* เปลี่ยนสี icon ตอน active */
+:deep(.q-router-link--active .q-icon) {
+  color: #6f4e37 !important;
 }
 </style>

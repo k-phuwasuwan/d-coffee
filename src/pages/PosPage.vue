@@ -1,20 +1,20 @@
 <template>
-  <q-page class="pos-page q-pa-md" style="background-color: wheat">
+  <q-page class="pos-page q-pa-md" style="background-color: #e2cfac">
     <div class="pos-container">
       <div class="row no-wrap pos-body">
         <div class="col left-col">
           <div class="pos-header row items-center q-mb-md">
             <div>
-              <q-btn class="key" style="font-size: 20px; padding: 15px; margin-left: 16px"
+              <q-btn rounded class="key category" style="font-size: 20px; padding: 15px; margin-left: 16px"
                 :color="filterCategory === 'All' ? 'primary' : 'grey-10'" label="All" @click="setCategory('All')"
                 unelevated />
-              <q-btn class="key" style="font-size: 20px; padding: 15px; margin-left: 16px"
+              <q-btn rounded class="key category" style="font-size: 20px; padding: 15px; margin-left: 16px"
                 :color="filterCategory === 'Coffee' ? 'primary' : 'grey-10'" label="Coffee"
                 @click="setCategory('Coffee')" unelevated />
-              <q-btn class="key" style="font-size: 20px; padding: 15px; margin-left: 16px"
+              <q-btn rounded class="key category" style="font-size: 20px; padding: 15px; margin-left: 16px"
                 :color="filterCategory === 'Beverage' ? 'primary' : 'grey-10'" label="Beverage"
                 @click="setCategory('Beverage')" unelevated />
-              <q-btn class="key" style="font-size: 20px; padding: 15px; margin-left: 16px"
+              <q-btn rounded class="key category" style="font-size: 20px; padding: 15px; margin-left: 16px"
                 :color="filterCategory === 'Bakery' ? 'primary' : 'grey-10'" label="Bakery"
                 @click="setCategory('Bakery')" unelevated />
             </div>
@@ -22,8 +22,12 @@
               <div class="text-h5">Total products: {{ filteredProducts.length }}</div>
             </q-card-actions>
             <div class="row items-center q-ml-md">
-              <q-input dense outlined v-model="search" placeholder="ค้นหาสินค้า..." rounded debounce="300"
-                hide-bottom-space />
+              <q-input dense outlined style="font-size: 20px;" color="brown-7" v-model="search"
+                placeholder="ค้นหาสินค้า" rounded debounce="300" hide-bottom-space>
+                <template #prepend>
+                  <q-icon name="search" />
+                </template>
+              </q-input>
             </div>
           </div>
 
@@ -43,8 +47,9 @@
 
         <div class="col right-col">
           <q-card class="cart-card">
-            <q-card-section class="row items-center justify-between q-px-md q-pt-md sticky-header">
-              <div class="text-h5">Cart</div>
+            <q-card-section class="row items-center justify-between q-px-md q-pt-md sticky-header"
+              style="background-color: #f8f1e8;">
+              <div class="text-h5">รายการสินค้า</div>
               <div class="row items-center">
                 <q-btn size="sm" dense flat round icon="delete_sweep" @click="clearCart" title="Clear cart" />
               </div>
@@ -628,7 +633,9 @@ onBeforeUnmount(() => {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background-color: wheat;
+  background-color: #f8f1e8;
+  border-radius: 20px;
+  padding: 12px;
 }
 
 .product-list {
@@ -695,10 +702,16 @@ onBeforeUnmount(() => {
   font-size: 25px;
 }
 
+.key.right-col-btn.bg-primary {
+  background: #6f4e37 !important;
+  color: #fffaf5 !important;
+}
+
 .right-col-btn {
   width: 32%;
   height: 60px;
   font-size: 25px;
+  /* background-color: #3a2f2a; */
 }
 
 .flex {
@@ -722,17 +735,20 @@ onBeforeUnmount(() => {
 }
 
 .size-btn.small {
-  background: linear-gradient(180deg, #3cff3ffa, #0c9300);
+  background-color: #22C55E;
+  /* background: linear-gradient(180deg, #3cff3ffa, #0c9300); */
   color: #ffffff;
 }
 
 .size-btn.medium {
-  background: linear-gradient(180deg, #ffd900fa, #b34c02);
+  background-color: #3B82F6;
+  /* background: linear-gradient(180deg, #ffd900fa, #b34c02); */
   color: #ffffff;
 }
 
 .size-btn.large {
-  background: linear-gradient(180deg, #fc7e00fa, #f50800);
+  background-color: #F97316;
+  /* background: linear-gradient(180deg, #fc7e00fa, #f50800); */
   color: #ffffff;
 }
 
@@ -766,5 +782,42 @@ onBeforeUnmount(() => {
   .product-grid {
     grid-template-columns: repeat(1, 1fr);
   }
+}
+
+/*===Med===*/
+/* ===== CATEGORY BUTTON ===== */
+/* พื้นหลังก่อนกด */
+.key.category.bg-grey-10 {
+  background: #efe6dc !important;
+  color: #3a2f2a !important;
+}
+
+.key.category.bg-primary {
+  background: #6f4e37 !important;
+  color: #fffaf5 !important;
+}
+
+.key.category {
+  box-shadow: none;
+  transition: all .15s ease;
+}
+
+.key.category:hover {
+  filter: brightness(0.97);
+}
+
+/* ตะกร้าสินค้า */
+.cart-card {
+  background-color: #f8f1e8;
+  border-radius: 22px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .12);
+  border: 1px solid #eadfce;
+}
+
+/* ค้นหาสินค้า */
+:deep(.q-field--outlined .q-field__control::before) {
+  border-color: #6f4e37;
+  background-color: white;
+  border-width: 2px;
 }
 </style>

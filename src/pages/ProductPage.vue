@@ -1,5 +1,5 @@
 <template>
-  <q-page class="q-pa-md bg-soft-gray">
+  <q-page class="q-pa-md bg-soft-gray" style="background-color: #e2cfac">
     <div>
       <q-input v-model="search" outlined dense placeholder="ค้นหาสินค้า..." class="search-bar">
         <template #prepend>

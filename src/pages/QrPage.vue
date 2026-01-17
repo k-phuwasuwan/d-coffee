@@ -1,5 +1,5 @@
 <template>
-  <q-page class="q-pa-md" style="background-color: wheat">
+  <q-page class="q-pa-md" style="background-color: #e2cfac">
     <div class="container">
       <div class="row no-wrap body">
         <div class=" col left-col">
