@@ -9,7 +9,7 @@
         <q-item clickable v-ripple>
           <q-item-section avatar>
             <q-avatar>
-              <img src="https://cdn.quasar.dev/img/boy-avatar.png">
+              <img :src="userAvatar">
             </q-avatar>
           </q-item-section>
           <q-item-section><q-item-label>{{ authStore.user?.email || 'Guest' }}</q-item-label>
@@ -61,7 +61,7 @@ const authStore = useAuthStore();
 import { ref, computed } from 'vue';
 import EssentialLink, { type EssentialLinkProps } from 'components/EssentialLink.vue';
 import { useQuasar } from 'quasar';
-// import type { User } from 'src/Models';
+
 const $q = useQuasar();
 const confirmLogout = ref(false);
 
@@ -177,6 +177,14 @@ const leftDrawerOpen = ref(false);
 function toggleLeftDrawer() {
   leftDrawerOpen.value = !leftDrawerOpen.value;
 }
+
+const userAvatar = computed(() => {
+  if (authStore.user && authStore.user.avatar && authStore.user.avatar !== '#') {
+    return authStore.user.avatar;
+  }
+  return 'https://cdn.quasar.dev/img/boy-avatar.png';
+});
+
 
 async function handleLogoutAction() {
   confirmLogout.value = false; // ปิด Popup
