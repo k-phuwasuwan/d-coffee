@@ -108,11 +108,12 @@ export type PromotionType = 'PERCENT_DISCOUNT' | 'BUY_X_GET_Y';
 export interface Promotion {
   id: number;
   name: string;
-  type: PromotionType;
-  percent?: number;
-  buyProductId?: number;
-  freeProductId?: number;
+  type: 'PERCENT_DISCOUNT' | 'BUY_X_GET_Y';
+  percent: number;
   startAt: string;
   endAt: string;
   active: boolean;
+
+  buyProductIds: (number | null)[];
+  freeProductIds: (number | null)[];
 }
