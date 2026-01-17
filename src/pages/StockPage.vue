@@ -21,7 +21,7 @@
       <div class="row q-col-gutter-md items-center">
         <div class="col-12 col-md-auto">
           <q-icon name="filter_alt" color="" class="q-mr-sm" size="xs" />
-          <span class="text-grey-7 q-mr-sm text-caption text-weight-bold">ตำแหน่ง : </span>
+          <span class="text-grey-7 q-mr-sm text-caption text-weight-bold">สถานะสต็อก : </span>
           <q-btn-toggle v-model="filterStock" rounded unelevated toggle-color="primary" color="grey-3"
             text-color="grey-8" :options="[
               { label: 'ทั้งหมด', value: null },
@@ -31,7 +31,7 @@
         </div>
 
         <div class="col-12 col-md-auto">
-          <span class="text-grey-7 q-mr-sm text-caption text-weight-bold">สถานะ : </span>
+          <span class="text-grey-7 q-mr-sm text-caption text-weight-bold">สถานะวันหมดอายุ : </span>
           <q-btn-toggle v-model="filterExp" rounded unelevated toggle-color="primary" color="grey-3" text-color="grey-8"
             :options="[
               { label: 'ทั้งหมด', value: null },
@@ -39,11 +39,6 @@
               { label: 'หมดอายุ', value: 'Expired' },
             ]" size="sm" />
         </div>
-
-        <div class="col-12 col-md text-right" v-if="filterStock || filterExp">
-          <q-btn flat dense color="negative" icon="restart_alt" label="ล้างตัวกรอง" @click="resetFilters" size="sm" />
-        </div>
-
       </div>
       <div class="col text-right">
         <q-btn v-if="statusFilter.length > 0" flat dense color="negative" icon="restart_alt" label="ล้างตัวกรอง"
