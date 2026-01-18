@@ -1,141 +1,145 @@
 <template>
   <q-page padding>
     <!-- ตารางวัตถุดิบ -->
-    <div class="row q-col-gutter-md">
-      <div class="col-12 col-md-6">
-        <q-input class="searchBar q-mb-md" rounded outlined v-model="filter" dense debounce="300"
-          placeholder="ค้นหาชื่อวัตถุดิบ">
-          <template #append><q-icon name="search" /></template>
-        </q-input>
+    <q-scroll-area style="height: 685px">
+      <div class="row q-col-gutter-md">
+        <div class="col-12 col-md-6">
+          <q-input class="searchBar q-mb-md" rounded outlined v-model="filter" dense debounce="300"
+            placeholder="ค้นหาชื่อวัตถุดิบ">
+            <template #append><q-icon name="search" /></template>
+          </q-input>
 
-        <q-table :columns="columns" :rows="checkStocks" row-key="id" @row-click="onRowClick"
-          class="cursor-pointer shadow-2" :filter="filter" table-header-class="bg-primary text-white"
-          :row-class="rowClass" v-model:pagination="pagination" :rows-per-page-options="[0]" style="height: 530px;">
+          <q-table :columns="columns" :rows="checkStocks" row-key="id" @row-click="onRowClick"
+            class="cursor-pointer shadow-2" :filter="filter" table-header-class="bg-primary text-white"
+            :row-class="rowClass" v-model:pagination="pagination" :rows-per-page-options="[0]" style="height: 530px;">
 
-          <template v-slot:body-cell-amount="props">
-            <q-td :props="props" class="text-right">
-              <q-badge v-if="props.row.qty === 0" color="negative" outline>Out of Stock</q-badge>
-              <div v-else>
-                <span class="text-bold text-subtitle1">{{ props.row.qty.toFixed(2) }}</span>
-                <small class="q-ml-xs text-grey-7">{{ getUnit(props.row.name) }}</small>
-                <div class="text-caption text-grey-5">จากทั้งหมด {{ props.row.total }}</div>
-              </div>
-            </q-td>
+            <template v-slot:body-cell-amount="props">
+              <q-td :props="props" class="text-right">
+                <q-badge v-if="props.row.qty === 0" color="negative" outline>Out of Stock</q-badge>
+                <div v-else>
+                  <span class="text-bold text-subtitle1">{{ props.row.qty.toFixed(2) }}</span>
+                  <small class="q-ml-xs text-grey-7">{{ getUnit(props.row.name) }}</small>
+                  <div class="text-caption text-grey-5">จากทั้งหมด {{ props.row.total }}</div>
+                </div>
+              </q-td>
+            </template>
+          </q-table>
+        </div>
+        <!-- รายการเบิกใช้งาน -->
+        <div class="col-12 col-md-6">
+          <q-card class="cart-card shadow-2" flat bordered>
+            <q-card-section class="row items-center justify-between bg-grey-1">
+              <div class="text-h5 text-primary text-bold">รายการเบิกใช้งาน</div>
+              <q-btn size="sm" dense flat round icon="delete_sweep" color="grey-7" @click="clearAll"
+                title="ล้างทั้งหมด" />
+            </q-card-section>
+
+            <q-separator />
+
+            <q-card-section class="q-pa-none">
+              <q-scroll-area style="height: 440px">
+                <div v-if="usageItems.length === 0" class="text-center q-pa-xl text-grey-5">
+                  <q-icon name="shopping_cart_checkout" size="64px" />
+                  <div class="text-h6 q-mt-md">ยังไม่มีรายการที่เลือก</div>
+                  <div>คลิกเลือกวัตถุดิบจากตารางซ้ายมือ</div>
+                </div>
+
+                <div v-else class="q-pa-sm">
+                  <div v-for="item in usageItems" :key="item.id"
+                    class="row items-center q-pa-md q-mb-sm border-bottom hover-bg">
+                    <div class="col">
+                      <div class="text-subtitle1 text-bold">{{ item.name }}</div>
+                      <div class="text-caption text-negative">
+                        ในคลังเหลือ: {{ item.maxAmount.toFixed(2) }} {{ getUnit(item.name) }}
+                      </div>
+                    </div>
+
+                    <div class="row items-center no-wrap q-gutter-x-sm">
+                      <q-btn flat dense round icon="remove_circle_outline" color="primary" @click="decrease(item)" />
+
+                      <q-input v-model.number="item.useAmount" type="number" outlined dense
+                        input-class="text-center text-bold" style="width: 80px"
+                        @update:model-value="(val) => validateInput(item, val)" />
+
+                      <q-btn flat dense round icon="add_circle_outline" color="primary" @click="increase(item)" />
+                      <div class="text-grey-8 text-caption" style="min-width: 40px">{{ getUnit(item.name) }}</div>
+                      <q-btn flat dense round icon="cancel" color="negative" @click="removeItem(item)" />
+                    </div>
+                  </div>
+                </div>
+              </q-scroll-area>
+            </q-card-section>
+
+            <q-separator />
+            <q-card-actions class="q-pa-md">
+              <q-btn unelevated color="primary" label="ยืนยันการบันทึก" class="full-width text-bold" size="lg"
+                :disabled="usageItems.length === 0" @click="confirmUsage" />
+            </q-card-actions>
+          </q-card>
+        </div>
+      </div>
+
+
+      <!-- ประวัติการเบิกวัตถุดิบ -->
+      <div class="col-12 q-mt-xl">
+        <div class="row items-center justify-between q-mb-md">
+          <div class="text-h5 text-bold">ประวัติการเบิกวัตถุดิบ</div>
+          <q-btn color="secondary" icon="summarize" label="รายงานสรุปช่วงเวลา" @click="showSummaryReport = true"
+            padding="sm lg" />
+        </div>
+
+        <q-table :rows="stockStore.history" :columns="historyColumns" row-key="id" flat bordered
+          table-header-class="bg-primary text-white shadow-2">
+          <template v-slot:body="props">
+            <q-tr :props="props">
+              <q-td v-for="col in props.cols" :key="col.name" :props="props">
+                <template v-if="col.name === 'operation'">
+                  <q-btn flat round color="primary" :icon="props.expand ? 'expand_less' : 'expand_more'"
+                    @click="props.expand = !props.expand" />
+                  <q-btn flat round color="grey-7" icon="print" @click="openReport(props.row)" />
+                </template>
+                <template v-else-if="col.name === 'totalUsedAmount'">
+                  <q-badge color="blue-1" text-color="primary" class="text-bold q-pa-sm" style="font-size: 14px">
+                    {{ col.value }} รายการ
+                  </q-badge>
+                </template>
+                <template v-else>
+                  {{ col.value }}
+                </template>
+              </q-td>
+            </q-tr>
+            <!-- ส่วนขยาย -->
+            <q-tr v-show="props.expand" :props="props">
+              <q-td colspan="100%" class="bg-grey-1">
+                <q-card flat bordered class="q-ma-sm">
+                  <q-card-section class="row items-center justify-between q-py-sm bg-white">
+                    <div class="text-subtitle2 text-bold text-primary">📦 รายละเอียดการเบิก (ID: {{ props.row.id }})
+                    </div>
+                    <div>
+                      <q-btn flat round dense icon="edit" color="warning" @click="editHistory(props.row)"
+                        class="q-mr-sm" />
+                      <q-btn flat round dense icon="delete" color="negative" @click="confirmDelete(props.row)" />
+                    </div>
+                  </q-card-section>
+                  <q-separator />
+                  <q-card-section class="q-pa-none">
+                    <div v-for="(item, idx) in props.row.items" :key="idx"
+                      class="row justify-between q-pa-md border-bottom bg-white">
+                      <div class="text-bold">{{ item.name }}</div>
+                      <div class="text-primary text-bold">
+                        x {{ item.amount.toFixed(2) }}
+                        <small class="text-grey-7">{{ getUnit(item.name) }}</small>
+                      </div>
+                    </div>
+                  </q-card-section>
+                </q-card>
+              </q-td>
+            </q-tr>
           </template>
         </q-table>
       </div>
-      <!-- รายการเบิกใช้งาน -->
-      <div class="col-12 col-md-6">
-        <q-card class="cart-card shadow-2" flat bordered>
-          <q-card-section class="row items-center justify-between bg-grey-1">
-            <div class="text-h5 text-primary text-bold">รายการเบิกใช้งาน</div>
-            <q-btn size="sm" dense flat round icon="delete_sweep" color="grey-7" @click="clearAll"
-              title="ล้างทั้งหมด" />
-          </q-card-section>
+    </q-scroll-area>
 
-          <q-separator />
-
-          <q-card-section class="q-pa-none">
-            <q-scroll-area style="height: 440px">
-              <div v-if="usageItems.length === 0" class="text-center q-pa-xl text-grey-5">
-                <q-icon name="shopping_cart_checkout" size="64px" />
-                <div class="text-h6 q-mt-md">ยังไม่มีรายการที่เลือก</div>
-                <div>คลิกเลือกวัตถุดิบจากตารางซ้ายมือ</div>
-              </div>
-
-              <div v-else class="q-pa-sm">
-                <div v-for="item in usageItems" :key="item.id"
-                  class="row items-center q-pa-md q-mb-sm border-bottom hover-bg">
-                  <div class="col">
-                    <div class="text-subtitle1 text-bold">{{ item.name }}</div>
-                    <div class="text-caption text-negative">
-                      ในคลังเหลือ: {{ item.maxAmount.toFixed(2) }} {{ getUnit(item.name) }}
-                    </div>
-                  </div>
-
-                  <div class="row items-center no-wrap q-gutter-x-sm">
-                    <q-btn flat dense round icon="remove_circle_outline" color="primary" @click="decrease(item)" />
-
-                    <q-input v-model.number="item.useAmount" type="number" outlined dense
-                      input-class="text-center text-bold" style="width: 80px"
-                      @update:model-value="(val) => validateInput(item, val)" />
-
-                    <q-btn flat dense round icon="add_circle_outline" color="primary" @click="increase(item)" />
-                    <div class="text-grey-8 text-caption" style="min-width: 40px">{{ getUnit(item.name) }}</div>
-                    <q-btn flat dense round icon="cancel" color="negative" @click="removeItem(item)" />
-                  </div>
-                </div>
-              </div>
-            </q-scroll-area>
-          </q-card-section>
-
-          <q-separator />
-          <q-card-actions class="q-pa-md">
-            <q-btn unelevated color="primary" label="ยืนยันการบันทึก" class="full-width text-bold" size="lg"
-              :disabled="usageItems.length === 0" @click="confirmUsage" />
-          </q-card-actions>
-        </q-card>
-      </div>
-    </div>
-
-
-    <!-- ประวัติการเบิกวัตถุดิบ -->
-    <div class="col-12 q-mt-xl">
-      <div class="row items-center justify-between q-mb-md">
-        <div class="text-h5 text-bold">ประวัติการเบิกวัตถุดิบ</div>
-        <q-btn color="secondary" icon="summarize" label="รายงานสรุปช่วงเวลา" @click="showSummaryReport = true"
-          padding="sm lg" />
-      </div>
-
-      <q-table :rows="stockStore.history" :columns="historyColumns" row-key="id" flat bordered
-        table-header-class="bg-primary text-white shadow-2">
-        <template v-slot:body="props">
-          <q-tr :props="props">
-            <q-td v-for="col in props.cols" :key="col.name" :props="props">
-              <template v-if="col.name === 'operation'">
-                <q-btn flat round color="primary" :icon="props.expand ? 'expand_less' : 'expand_more'"
-                  @click="props.expand = !props.expand" />
-                <q-btn flat round color="grey-7" icon="print" @click="openReport(props.row)" />
-              </template>
-              <template v-else-if="col.name === 'totalUsedAmount'">
-                <q-badge color="blue-1" text-color="primary" class="text-bold q-pa-sm" style="font-size: 14px">
-                  {{ col.value }} รายการ
-                </q-badge>
-              </template>
-              <template v-else>
-                {{ col.value }}
-              </template>
-            </q-td>
-          </q-tr>
-          <!-- ส่วนขยาย -->
-          <q-tr v-show="props.expand" :props="props">
-            <q-td colspan="100%" class="bg-grey-1">
-              <q-card flat bordered class="q-ma-sm">
-                <q-card-section class="row items-center justify-between q-py-sm bg-white">
-                  <div class="text-subtitle2 text-bold text-primary">📦 รายละเอียดการเบิก (ID: {{ props.row.id }})</div>
-                  <div>
-                    <q-btn flat round dense icon="edit" color="warning" @click="editHistory(props.row)"
-                      class="q-mr-sm" />
-                    <q-btn flat round dense icon="delete" color="negative" @click="confirmDelete(props.row)" />
-                  </div>
-                </q-card-section>
-                <q-separator />
-                <q-card-section class="q-pa-none">
-                  <div v-for="(item, idx) in props.row.items" :key="idx"
-                    class="row justify-between q-pa-md border-bottom bg-white">
-                    <div class="text-bold">{{ item.name }}</div>
-                    <div class="text-primary text-bold">
-                      x {{ item.amount.toFixed(2) }}
-                      <small class="text-grey-7">{{ getUnit(item.name) }}</small>
-                    </div>
-                  </div>
-                </q-card-section>
-              </q-card>
-            </q-td>
-          </q-tr>
-        </template>
-      </q-table>
-    </div>
 
     <!-- ใบเสร็จ -->
     <q-dialog v-model="showReport" persistent>
