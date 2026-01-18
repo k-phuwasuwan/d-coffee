@@ -467,7 +467,6 @@ function openAllReceipt() {
 
 :deep(.q-table thead tr) {
   background-color: #6f4e37;
-  /* น้ำตาล */
 }
 
 :deep(.q-table thead th) {
