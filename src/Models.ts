@@ -117,3 +117,11 @@ export interface Promotion {
   buyProductIds: (number | null)[];
   freeProductIds: (number | null)[];
 }
+
+export interface ExpenseReport {
+  id: number;
+  date: string;
+  description: string;
+  amount: number;
+  category: 'SalaryPayMent' | 'BuyStock' | 'Cost of utilities' | 'Other';
+}

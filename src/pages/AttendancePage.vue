@@ -189,7 +189,7 @@ const prevMonth = () => { currentDate.value = date.subtractFromDate(currentDate.
       #fffaf5,
       #f3e7d7);
   border-radius: 18px;
-  padding: 18px 22px;
+  /* padding: 18px 22px; */
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
 }
 
