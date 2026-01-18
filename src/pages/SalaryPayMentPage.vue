@@ -55,50 +55,118 @@
             ฿ {{ netSalary(selectedRow).toLocaleString() }}
           </div>
 
-          <q-option-group v-model="paymentMethod" :options="paymentOptions" type="radio" inline />
+          <q-option-group v-model="paymentMethod" :options="paymentOptions" type="radio" inline color="brown" />
 
           <div v-if="paymentMethod === 'bank'">
-            <q-input v-model="bankAccount" label="Bank Account" outlined />
+            <q-input v-model.number="bankAccount" label="Bank Account" type="number" outlined />
             <q-input v-model.number="transferAmount" type="number" label="Amount" outlined class="q-mt-sm" />
           </div>
         </q-card-section>
 
         <q-card-actions align="right">
           <q-btn flat label="Cancel" v-close-popup />
-          <q-btn label="Confirm" color="green" :disable="!canConfirmPayment" @click="confirmPay" />
+          <q-btn label="Confirm" color="brown" :disable="!canConfirmPayment" @click="confirmPay" />
         </q-card-actions>
       </q-card>
     </q-dialog>
 
-    <!-- ===== ใบเสร็จเดี่ยว ===== -->
     <q-dialog v-model="receiptDialog">
-      <q-card class="receipt-card q-pa-md">
-        <q-card-section class="text-center text-h6">
-          ใบเสร็จจ่ายเงิน
+      <q-card class="receipt-card q-pa-lg">
+
+        <div class="text-center q-mb-md">
+          <q-avatar size="56px" class="q-mb-sm" text-color="brown-9">
+            <q-icon name="coffee" size="50px" />
+          </q-avatar>
+
+
+          <div class="text-h6 text-weight-bold">D-Coffee</div>
+          <div class="text-caption text-grey-8">
+            ใบจ่ายเงินเดือนพนักงาน
+          </div>
+          <div class="text-caption text-grey-8">
+            เลขที่บิล: {{ selectedRow?.id }} | วันที่ {{ selectedRow?.paydate }}
+          </div>
+        </div>
+
+        <q-separator spaced />
+
+        <q-card-section v-if="selectedRow" class="q-pt-none">
+          <div class="row q-col-gutter-md q-mb-md">
+
+            <div class="col-6">
+              <div class="label">ชื่อพนักงาน</div>
+              <div class="value">{{ selectedRow.name }}</div>
+            </div>
+
+            <div class="col-6">
+              <div class="label">ตำแหน่ง</div>
+              <div class="value">{{ selectedRow.role }}</div>
+            </div>
+
+            <div class="col-6">
+              <div class="label">เดือนที่จ่าย</div>
+              <div class="value">{{ payMonth }}</div>
+            </div>
+
+            <div class="col-6">
+              <div class="label">ช่องทางการจ่าย</div>
+              <q-badge v-if="selectedRow.method" :color="selectedRow.method === 'bank' ? 'green' : 'brown'" outline>
+                {{ selectedRow.method === 'bank' ? 'โอนบัญชี' : 'เงินสด' }}
+              </q-badge>
+
+              <span v-else class="text-grey">
+                ยังไม่ชำระ
+              </span>
+
+            </div>
+          </div>
+
+          <q-separator spaced />
+
+          <q-list bordered class="rounded-borders">
+
+            <q-item>
+              <q-item-section>ค่าแรง</q-item-section>
+              <q-item-section side>
+                ฿ {{ selectedRow.baseSalary.toLocaleString() }}
+              </q-item-section>
+            </q-item>
+
+            <q-item>
+              <q-item-section>
+                OT ({{ selectedRow.otHours }} ชม.)
+              </q-item-section>
+              <q-item-section side>
+                ฿ {{ (selectedRow.otHours * 100).toLocaleString() }}
+              </q-item-section>
+            </q-item>
+
+
+            <q-separator />
+
+            <!-- TOTAL -->
+            <q-item class="bg-brown-1">
+              <q-item-section class="text-weight-bold">
+                ยอดสุทธิที่ได้รับ
+              </q-item-section>
+              <q-item-section side class="text-h5 text-brown text-weight-bold">
+                ฿ {{ selectedRow.paidAmount.toLocaleString() }}
+              </q-item-section>
+            </q-item>
+
+          </q-list>
         </q-card-section>
 
-        <q-separator />
-
-        <q-card-section v-if="selectedRow">
-          <div class="row justify-between q-mb-sm">
-            <span>ชื่อ</span>
-            <span>{{ selectedRow.name }}</span>
-          </div>
-          <div class="row justify-between q-mb-sm">
-            <span>วันที่</span>
-            <span>{{ selectedRow.paydate }}</span>
-          </div>
-          <div class="row justify-between">
-            <span>ยอดที่จ่าย</span>
-            <span>฿ {{ selectedRow.paidAmount.toLocaleString() }}</span>
-          </div>
-        </q-card-section>
 
         <q-card-actions align="right">
-          <q-btn flat label="Close" v-close-popup />
+          <q-btn flat label="ปิด" v-close-popup />
+          <q-btn color="brown" label="พิมพ์บิล" icon="print" @click="printCurrentReceipt" />
+
         </q-card-actions>
+
       </q-card>
     </q-dialog>
+
 
     <!-- ===== รวมบิลทั้งหมด ===== -->
     <q-dialog v-model="allReceiptDialog">
@@ -143,11 +211,22 @@
 import { ref, computed } from 'vue'
 import { useQuasar, type QTableColumn } from 'quasar'
 import { useUserStore } from 'src/stores/user-store'
-import { useSalaryStore, type SalaryRow, type User } from 'src/stores/salaryStore'
+import { useSalaryStore, type SalaryRow } from 'src/stores/salaryStore'
+import { useAttendanceStore } from 'src/stores/attendanceStore'
 
+const attendanceStore = useAttendanceStore()
 const $q = useQuasar()
 const userStore = useUserStore()
 const salaryStore = useSalaryStore()
+const payMonth = computed(() => {
+  if (!selectedRow.value?.paydate) return '-'
+  const d = new Date(selectedRow.value.paydate)
+  return d.toLocaleDateString('th-TH', {
+    month: 'long',
+    year: 'numeric'
+  })
+})
+
 
 salaryStore.init(
   userStore.users.map(u => ({
@@ -156,8 +235,16 @@ salaryStore.init(
     role: u.role,
     salary: u.salary,
     status: u.status === 'Working' ? 'Working' : 'Terminated'
-  })) as User[]
+  }))
 )
+
+userStore.users.forEach(u => {
+  const otHours = attendanceStore.getOtHoursByUser(u.id, '2026-01')
+  salaryStore.updateOT(u.id, otHours)
+})
+
+
+
 
 const currentUser = ref({ role: 'Manager' })
 const isManager = computed(() => currentUser.value.role === 'Manager')
@@ -169,8 +256,10 @@ const totalPaidAmount = computed(() =>
 )
 
 function netSalary(row: SalaryRow) {
-  return row.paid ? 0 : row.baseSalary + row.ot
+  return row.paid ? 0 : row.baseSalary + row.otAmount
 }
+
+
 
 const columns: QTableColumn<SalaryRow>[] = [
   { name: 'name', label: 'Name', field: 'name' },
@@ -183,9 +272,15 @@ const columns: QTableColumn<SalaryRow>[] = [
     format: v => `฿ ${v.toLocaleString()}`
   },
   {
-    name: 'ot',
-    label: 'OT',
-    field: 'ot',
+    name: 'otHours',
+    label: 'OT (ชั่วโมง)',
+    field: 'otHours',
+    align: 'center'
+  },
+  {
+    name: 'otAmount',
+    label: 'OT (บาท)',
+    field: 'otAmount',
     align: 'right',
     format: v => `฿ ${v.toLocaleString()}`
   },
@@ -196,17 +291,16 @@ const columns: QTableColumn<SalaryRow>[] = [
     align: 'right',
     format: v => `฿ ${v.toLocaleString()}`
   },
+
   { name: 'paydate', label: 'วันที่จ่าย', field: 'paydate', align: 'center' },
   { name: 'status', label: 'Status', field: 'status', align: 'center' },
   { name: 'action', label: 'Action', field: () => '' }
 ]
 
-
 const receiptDialog = ref(false)
 const confirmDialog = ref(false)
 const allReceiptDialog = ref(false)
 const selectedRow = ref<SalaryRow | null>(null)
-
 const paymentMethod = ref<'cash' | 'bank'>('cash')
 const bankAccount = ref('')
 const transferAmount = ref<number | null>(null)
@@ -226,7 +320,7 @@ const allReceiptColumns: QTableColumn<SalaryRow>[] = [
   {
     name: 'netSalary',
     label: 'Net Salary',
-    field: row => row.baseSalary + row.ot,
+    field: row => row.baseSalary + row.otAmount,
     align: 'right',
     format: v => `฿ ${v.toLocaleString()}`
   },
@@ -247,16 +341,33 @@ const allReceiptColumns: QTableColumn<SalaryRow>[] = [
 ]
 
 
+function printCurrentReceipt() {
+  if (!selectedRow.value) return
+
+  setTimeout(() => {
+    window.print()
+  }, 200)
+}
+
+
 function openPayDialog(row: SalaryRow) {
+  const otHours = attendanceStore.getOtHoursByUser(row.id, '2026-01')
+  salaryStore.updateOT(row.id, otHours)
+
   selectedRow.value = row
   confirmDialog.value = true
 }
 
+
 function confirmPay() {
   if (!selectedRow.value) return
-  salaryStore.paySalary(selectedRow.value.id)
+  salaryStore.paySalary(
+    selectedRow.value.id,
+    paymentMethod.value
+  )
   confirmDialog.value = false
 }
+
 
 function openReceipt(row: SalaryRow) {
   selectedRow.value = row
@@ -271,12 +382,18 @@ function openAllReceipt() {
   allReceiptDialog.value = true
 }
 
-function printReceipt(row: SalaryRow) {
-  selectedRow.value = row
+function printReceipt(row?: SalaryRow) {
+  if (row) {
+    selectedRow.value = row
+  }
+
+  if (!selectedRow.value) return
+
   setTimeout(() => {
     window.print()
   }, 200)
 }
+
 
 </script>
 

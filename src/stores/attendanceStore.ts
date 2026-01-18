@@ -1,6 +1,6 @@
-import { defineStore } from 'pinia';
-import { ref } from 'vue';
-import { type Attendance } from 'src/Models';
+import { defineStore } from 'pinia'
+import { ref } from 'vue'
+import { type Attendance } from 'src/Models'
 
 export const useAttendanceStore = defineStore('attendance', () => {
   const attendanceList = ref<Attendance[]>([
@@ -266,7 +266,7 @@ export const useAttendanceStore = defineStore('attendance', () => {
       startTime: '15:00',
       endTime: '22:00',
       shiftName: 'กะเย็น',
-      ot: 3,
+      ot: 0,
     },
     {
       userId: 2,
@@ -502,24 +502,43 @@ export const useAttendanceStore = defineStore('attendance', () => {
     },
   ]);
 
+  function getOtHoursByUser(userId: number, month: string) {
+    return attendanceList.value
+      .filter(
+        (a) =>
+          a.userId === userId &&
+          a.date.startsWith(month) &&
+          a.ot > 0
+      )
+      .reduce((sum, a) => sum + a.ot, 0)
+  }
+
   function addMultiple(data: Attendance[]) {
     data.forEach((newItem) => {
       const index = attendanceList.value.findIndex(
-        (existing) => existing.userId === newItem.userId && existing.date === newItem.date,
-      );
+        (existing) =>
+          existing.userId === newItem.userId &&
+          existing.date === newItem.date
+      )
+
       if (index > -1) {
-        attendanceList.value[index] = newItem;
+        attendanceList.value[index] = newItem
       } else {
-        attendanceList.value.push(newItem);
+        attendanceList.value.push(newItem)
       }
-    });
+    })
   }
 
   function removeAttendance(userId: number, date: string) {
     attendanceList.value = attendanceList.value.filter(
-      (item) => !(item.userId === userId && item.date === date),
-    );
+      (item) => !(item.userId === userId && item.date === date)
+    )
   }
 
-  return { attendanceList, addMultiple, removeAttendance };
-});
+  return {
+    attendanceList,
+    getOtHoursByUser,
+    addMultiple,
+    removeAttendance,
+  }
+})
