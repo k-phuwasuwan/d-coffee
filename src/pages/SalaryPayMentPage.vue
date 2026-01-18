@@ -1,32 +1,41 @@
 <template>
-  <q-page padding>
-    <div class="row items-center q-mb-md">
-      <div class="text-h5">Salary Payment</div>
-      <q-space />
-      <q-btn icon="receipt_long" color="primary" label="เก็บบิลทั้งหมด" @click="openAllReceipt" />
-    </div>
-
-    <q-table :rows="salaryRows" :columns="columns" row-key="id" flat bordered class="fixe-table shadow-5"
-      table-header-class="bg-primary text-white">
-      <template v-slot:body-cell-status="props">
-        <q-td align="center">
-          <q-badge :color="props.row.paid ? 'green' : 'grey'">
-            {{ props.row.paid ? 'ชำระแล้ว' : props.row.status }}
-          </q-badge>
-        </q-td>
-      </template>
-
-      <template v-slot:body-cell-action="props">
-        <q-td align="center">
-          <div class="action-buttons">
-            <q-btn label="PAY" color="primary" size="sm"
-              :disable="!isManager || props.row.paid || props.row.status !== 'Working'"
-              @click="openPayDialog(props.row)" />
-            <q-btn icon="article" flat size="sm" @click="openReceipt(props.row)" />
-          </div>
-        </q-td>
-      </template>
-    </q-table>
+  <q-page padding style="background-color: #e2cfac">
+    <q-card class="page-header q-mb-md">
+      <div class="row items-center">
+        <!-- <div class="text-h5 text-brown-9">การจ่ายเงินเดือนพนักงาน</div> -->
+        <div>
+          <div class="page-title">การจ่ายเงินเดือน</div>
+          <div class="page-subtitle">จัดการและบันทึกรายการจ่ายเงินเดือนของพนักงาน</div>
+        </div>
+        <q-space />
+        <q-btn icon="receipt_long" style="background-color: #6f4e37; color:#ffffff; font-size: 16px ;"
+          label="เก็บบิลทั้งหมด" @click="openAllReceipt" />
+      </div>
+      <q-card class="table-card">
+        <q-card-section class="q-pa-none table-wrapper">
+          <q-table :rows="salaryRows" :columns="columns" row-key="id" flat bordered class="fixe-table shadow-5"
+            table-header-class="bg-primary text-white">
+            <template v-slot:body-cell-status="props">
+              <q-td align="center">
+                <q-badge :color="props.row.paid ? 'green' : 'grey'">
+                  {{ props.row.paid ? 'ชำระแล้ว' : props.row.status }}
+                </q-badge>
+              </q-td>
+            </template>
+            <template v-slot:body-cell-action="props">
+              <q-td align="center">
+                <div class="action-buttons">
+                  <q-btn label="PAY" color="primary" style="font-size:15px ;" size="sm"
+                    :disable="!isManager || props.row.paid || props.row.status !== 'Working'"
+                    @click="openPayDialog(props.row)" />
+                  <q-btn icon="article" flat size="sm" @click="openReceipt(props.row)" />
+                </div>
+              </q-td>
+            </template>
+          </q-table>
+        </q-card-section>
+      </q-card>
+    </q-card>
 
     <q-dialog v-model="confirmDialog">
       <q-card style="min-width: 420px">
@@ -205,5 +214,51 @@ function openAllReceipt() {
 .receipt-card {
   width: 320px;
   font-family: monospace;
+}
+
+/*Med*/
+:deep(.fixe-table thead th) {
+  color: #fffaf5;
+  font-weight: 600;
+  font-size: 14px;
+  border: none;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background-color: #6f4e37;
+}
+
+.table-card {
+  border-radius: 18px;
+  overflow: hidden;
+  background: #fffdf9;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+}
+
+.table-wrapper {
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.page-header {
+  background: linear-gradient(180deg,
+      #fffaf5,
+      #f3e7d7);
+  border-radius: 18px;
+  padding: 18px 22px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.page-title {
+  font-size: 30px;
+  font-weight: 700;
+  color: #4b2e1f;
+  letter-spacing: 0.3px;
+}
+
+.page-subtitle {
+  font-size: 25px;
+  color: #8a6d55;
+  margin-top: 2px;
 }
 </style>

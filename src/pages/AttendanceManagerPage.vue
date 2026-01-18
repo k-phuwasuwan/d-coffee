@@ -1,25 +1,37 @@
 <template>
-  <q-page padding>
-    <q-table :columns="columns" :rows="userStore.users" row-key="id" table-header-class="bg-primary text-white">
-      <template v-slot:body-cell-status="{ row }">
-        <q-td align="center" class="q-gutter-x-sm">
-          <q-badge :color="row.status === 'Working' ? 'positive' : 'grey-7'" class="q-px-md q-py-xs text-weight-bold">
-            {{ row.status }}
-          </q-badge>
-        </q-td>
-      </template>
-      <template v-slot:body-cell-operation="{ row }">
-        <q-td align="center" class="q-gutter-x-sm">
-          <q-btn flat round color="primary" icon="edit_calendar" @click="edit(row)">
-            <q-tooltip>จัดตารางงานปกติ</q-tooltip>
-          </q-btn>
+  <q-page padding style="background-color: #e2cfac">
+    <q-card class="page-header q-mb-md">
+      <div>
+        <div class="page-title">จัดการกะงาน</div>
+        <div class="page-subtitle">จัดการกะงานพนักงาน</div>
+      </div>
+      <q-space />
+      <q-card class="table-card">
+        <q-card-section class="q-pa-none table-wrapper">
+          <q-table :columns="columns" :rows="userStore.users" row-key="id" class="coffee-table">
+            <template v-slot:body-cell-status="{ row }">
+              <q-td align="center" class="q-gutter-x-sm">
+                <q-badge :color="row.status === 'Working' ? 'positive' : 'grey-7'"
+                  class="q-px-md q-py-xs text-weight-bold">
+                  {{ row.status }}
+                </q-badge>
+              </q-td>
+            </template>
+            <template v-slot:body-cell-operation="{ row }">
+              <q-td align="center" class="q-gutter-x-sm">
+                <q-btn flat round color="primary" icon="edit_calendar" @click="edit(row)">
+                  <q-tooltip>จัดตารางงานปกติ</q-tooltip>
+                </q-btn>
 
-          <q-btn flat round color="orange-9" icon="more_time" @click="openOTDialog(row)">
-            <q-tooltip>เพิ่มโอที (OT)</q-tooltip>
-          </q-btn>
-        </q-td>
-      </template>
-    </q-table>
+                <q-btn flat round color="orange-9" icon="more_time" @click="openOTDialog(row)">
+                  <q-tooltip>เพิ่มโอที (OT)</q-tooltip>
+                </q-btn>
+              </q-td>
+            </template>
+          </q-table>
+        </q-card-section>
+      </q-card>
+    </q-card>
   </q-page>
   <!------------dialog-------------- -->
   <q-dialog v-model="dialog" persistent>
@@ -161,7 +173,6 @@
       </q-card-actions>
     </q-card>
   </q-dialog>
-
 </template>
 
 <script setup lang="ts">
@@ -373,3 +384,51 @@ function decreaseCount() {
   if (daycount.value > 0) daycount.value--;
 }
 </script>
+
+
+<style scoped>
+/*Med*/
+.page-header {
+  background: linear-gradient(180deg,
+      #fffaf5,
+      #f3e7d7);
+  border-radius: 18px;
+  padding: 18px 22px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.page-title {
+  font-size: 30px;
+  font-weight: 700;
+  color: #4b2e1f;
+  letter-spacing: 0.3px;
+}
+
+.page-subtitle {
+  font-size: 25px;
+  color: #8a6d55;
+  margin-top: 2px;
+}
+
+.table-card {
+  border-radius: 18px;
+  overflow: hidden;
+  background: #fffdf9;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+}
+
+.table-wrapper {
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+:deep(.coffee-table thead th) {
+  color: #fffaf5;
+  font-weight: 600;
+  font-size: 14px;
+  border: none;
+  top: 0;
+  z-index: 2;
+  background-color: #6f4e37;
+}
+</style>
