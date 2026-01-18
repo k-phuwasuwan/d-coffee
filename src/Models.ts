@@ -125,3 +125,27 @@ export interface ExpenseReport {
   amount: number;
   category: 'SalaryPayMent' | 'BuyStock' | 'Cost of utilities' | 'Other';
 }
+
+export interface RecieptItem {
+  id: number;
+  name: string;
+  amount: number;
+  pricePerUnit: number;
+  totalPrice: number;
+  size?: string;
+}
+
+export interface Reciept {
+  id: string;             
+  date: string;           
+  items: RecieptItem[];      
+  subTotal: number;       
+  discount: number;       
+  totalAmount: number;    
+  paymentMethod: 'cash' | 'qr'; 
+  cashReceived?: number;  
+  change?: number;        
+  memberId?: number | null; 
+  memberName?: string;   
+  cashier: string;        
+}

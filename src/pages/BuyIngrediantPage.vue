@@ -61,7 +61,7 @@
 
                   <q-icon v-else-if="isLowStock(props.row)" name="warning" color="orange" size="sm">
                     <q-tooltip>ของเหลือน้อย ({{ ((props.row.qty / props.row.total) * 100).toFixed(0)
-                      }}%)</q-tooltip>
+                    }}%)</q-tooltip>
                   </q-icon>
 
                   <q-icon v-if="isExpired(props.row.exp)" name="event_busy" color="red" size="sm">
@@ -241,7 +241,7 @@
             <div class="col-6">{{ item.name }}</div>
             <div class="col-2 text-right">x{{ item.amount }}</div>
             <div class="col-4 text-right text-bold">฿{{ (item.amount * item.pricePerUnit).toLocaleString()
-              }}</div>
+            }}</div>
           </div>
           <q-separator dashed color="black" class="q-my-lg" />
           <div class="row justify-between text-h6 text-bold">
@@ -336,11 +336,11 @@ const authStore = useAuthStore();
 // --- States ---
 const pagination = ref<QTableProps['pagination']>({
   page: 1,
-  rowsPerPage: 0 // Show all
+  rowsPerPage: 0
 });
-const filter = ref(''); // Text Search
-const stockFilter = ref('all'); // Values: 'all', 'low', 'out'
-const expiryFilter = ref('all'); // Values: 'all', 'soon', 'expired'
+const filter = ref('');
+const stockFilter = ref('all');
+const expiryFilter = ref('all');
 
 // Order Form States
 const shopName = ref('');
@@ -369,17 +369,14 @@ const currentUser = computed(() => authStore.user?.name || 'Admin');
 const subTotal = computed(() => buyItems.value.reduce((sum, item) => sum + (item.amount * item.pricePerUnit), 0));
 const netTotal = computed(() => Math.max(0, subTotal.value - discount.value));
 
-// *** Logic หัวใจสำคัญที่ปรับปรุงใหม่ ***
 const filteredStocks = computed(() => {
   let rows = stockStore.Stocks;
 
-  // 1. Filter Name (ค้นหาชื่อ) - ทำงานร่วมกับ v-model="filter"
   if (filter.value) {
     const search = filter.value.toLowerCase();
     rows = rows.filter(r => r.name.toLowerCase().includes(search));
   }
 
-  // 2. Filter Stock Status (สถานะสต็อก)
   if (stockFilter.value !== 'all') {
     rows = rows.filter(r => {
       if (stockFilter.value === 'out') return r.qty <= 0;
@@ -388,7 +385,6 @@ const filteredStocks = computed(() => {
     });
   }
 
-  // 3. Filter Expiry Status (วันหมดอายุ)
   if (expiryFilter.value !== 'all') {
     rows = rows.filter(r => {
       if (expiryFilter.value === 'soon') return isNearExpiry(r.exp);
@@ -465,7 +461,7 @@ const handleConfirm = () => {
   }
 
   const newOrder: BuyIngrediantHistory = {
-    id: Math.floor(Math.random() * 100000), // Generate ID logic here
+    id: Math.floor(Math.random() * 100000),
     date: new Date().toISOString(),
     shopName: shopName.value,
     shopPhone: shopPhone.value,
@@ -478,7 +474,7 @@ const handleConfirm = () => {
     netTotal: netTotal.value
   };
 
-  buyStore.confirmPurchase?.(newOrder); // Optional chaining call
+  buyStore.confirmPurchase?.(newOrder);
 
   // Prepare Data for Report
   reportId.value = newOrder.id;

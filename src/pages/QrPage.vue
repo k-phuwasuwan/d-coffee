@@ -249,14 +249,21 @@ import { useRouter } from 'vue-router';
 import { usePromotionStore } from 'src/stores/promotionStore'
 import type { Promotion } from 'src/Models'
 import { usePosStore } from 'src/stores/pos-store';
+import { useRecieptStore } from 'src/stores/recieptStore';
+import type { Reciept } from 'src/Models';
+import { useAuthStore } from 'src/stores/authStore';
 import { useQuasar } from 'quasar';
 import { computed, ref } from 'vue';
 
 const $q = useQuasar();
-const router = useRouter();
+const authStore = useAuthStore();
+const recieptStore = useRecieptStore();
 const pos = usePosStore();
+
+const promotionStore = usePromotionStore()
+
 const checkoutStore = useCheckoutStore();
-const promotionStore = usePromotionStore();
+const router = useRouter();
 
 const items = checkoutStore.productItems;
 const member = checkoutStore.curMember;
@@ -298,7 +305,8 @@ const points = ref(0.0);
 const showReport = ref(false);
 const reportId = ref('');
 const reportDate = ref('');
-const currentUser = ref(pos.memberName ?? ' ');
+const currentUser = computed(() => authStore.user?.name || 'Admin');
+const currentMem = ref(pos.curMember ?? 'พนักงาน');
 const reportItems = ref<Array<{ name: string; amount: number; unit: string; total: number }>>([]);
 const reportSummary = ref<{
   subTotal: number
@@ -322,19 +330,6 @@ function formatCurrency(n: number) {
     currency: 'THB',
     maximumFractionDigits: 2,
   });
-}
-
-function checkout() {
-  if (member) {
-    member.point += earningPoint.value
-  }
-
-  prepareReportSnapshot(total.value);
-
-  pos.clearCart?.();
-  checkoutStore.clearCheckout?.();
-
-  showReport.value = true;
 }
 
 function insertPoint(s: string) {
@@ -406,7 +401,41 @@ function prepareReportSnapshot(cashGiven = 0) {
 
   reportId.value = String(Date.now())
   reportDate.value = new Date().toLocaleString('th-TH', { hour12: false })
-  currentUser.value = pos.curMember?.name ?? ''
+  currentMem.value = pos.curMember ?? 'พนักงาน'
+}
+
+function checkout() {
+  if (member) {
+    member.point += earningPoint.value
+  }
+  prepareReportSnapshot(total.value);
+  const newReciept: Reciept = {
+    id: reportId.value,
+    date: reportDate.value,
+    items: items.map(item => ({
+      id: item.product.id,
+      name: item.product.name,
+      amount: item.amount,
+      pricePerUnit: item.product.price,
+      totalPrice: item.product.price * item.amount,
+      size: item.product.size || '-',
+    })),
+    subTotal: reportSummary.value.subTotal,
+    discount: reportSummary.value.discount,
+    totalAmount: reportSummary.value.totalAmount,
+    paymentMethod: 'qr',
+    cashReceived: reportSummary.value.cashReceived,
+    change: reportSummary.value.change,
+    memberId: member?.id ?? null,
+    memberName: memberName.value,
+    cashier: currentUser.value
+  };
+
+  recieptStore.addReciept(newReciept);
+  pos.clearCart?.();
+  checkoutStore.clearCheckout?.();
+
+  showReport.value = true;
 }
 
 function printReport() {

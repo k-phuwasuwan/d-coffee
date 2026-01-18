@@ -7,11 +7,16 @@ export type SalaryRow = {
   name: string
   role: string
   baseSalary: number
-  ot: number
+
+  otHours: number
+  otAmount: number
+
   paid: boolean
   paydate: string
   paidAmount: number
   status: WorkingStatus
+
+  method?: 'cash' | 'bank'
 }
 
 export type User = {
@@ -35,11 +40,15 @@ export const useSalaryStore = defineStore('salary', {
           name: u.name,
           role: u.role,
           baseSalary: u.salary,
-          ot: Math.floor(Math.random() * 3000),
+
+          otHours: 0,
+          otAmount: 0,
+
           paid: false,
           paydate: '',
           paidAmount: 0,
-          status: u.status
+          status: u.status,
+
         }))
       } else {
         users.forEach(u => {
@@ -49,14 +58,25 @@ export const useSalaryStore = defineStore('salary', {
       }
     },
 
-    paySalary(id: number) {
+    updateOT(userId: number, otHours: number) {
+      const row = this.salaries.find(r => r.id === userId)
+      if (!row || row.paid) return
+
+      row.otHours = otHours
+      row.otAmount = otHours * 100
+    },
+
+    paySalary(id: number, method: 'cash' | 'bank' = 'cash') {
       const row = this.salaries.find(r => r.id === id)
       if (!row || row.paid || row.status !== 'Working') return
 
-      row.paidAmount = row.baseSalary + row.ot
+      row.paidAmount = row.baseSalary + row.otAmount
       row.paid = true
       row.paydate = new Date().toISOString().slice(0, 10)
-      row.ot = 0
+      row.method = method
+
+      row.otHours = 0
+      row.otAmount = 0
     },
 
     updateStatus(id: number, status: WorkingStatus) {

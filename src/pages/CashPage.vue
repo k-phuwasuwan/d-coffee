@@ -273,19 +273,41 @@
 </template>
 
 <script setup lang="ts">
+import { useQuasar } from 'quasar';
 import { useCheckoutStore } from 'src/stores/checkout-store';
 import { onBeforeUnmount, onMounted, ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { usePromotionStore } from 'src/stores/promotionStore'
-import type { Promotion } from 'src/Models'
+import type { Promotion, Reciept } from 'src/Models'
 import { usePosStore } from 'src/stores/pos-store';
-import { useQuasar } from 'quasar';
+import { useRecieptStore } from 'src/stores/recieptStore';
+import { useAuthStore } from 'src/stores/authStore';
 
+const authStore = useAuthStore();
+const recieptStore = useRecieptStore();
+const showPromoDialog = ref(false)
+const selectedPromotion = ref<Promotion | null>(null)
 const $q = useQuasar();
-const router = useRouter();
-const pos = usePosStore();
+
+function applyPromotion(p: Promotion) {
+  discount.value = 0
+  selectedPromotion.value = null
+
+  selectedPromotion.value = p
+
+  if (p.type === 'PERCENT_DISCOUNT') {
+    discount.value = Math.floor(
+      sumPrice.value * (p.percent ?? 0) / 100
+    )
+  }
+
+  showPromoDialog.value = false
+}
+
 const checkoutStore = useCheckoutStore();
 const promotionStore = usePromotionStore();
+const router = useRouter();
+const pos = usePosStore();
 
 const items = checkoutStore.productItems;
 const member = checkoutStore.curMember;
@@ -293,6 +315,7 @@ const member = checkoutStore.curMember;
 const totalItems = computed(() => checkoutStore.totalItems);
 const sumPrice = computed(() => checkoutStore.sumPrice);
 const memberName = computed(() => member?.name ?? '');
+const currentUser = computed(() => authStore.user?.name || 'Admin');
 const usablePoint = computed(() => {
   const pointValue = (member!.point || 0) / 100;
 
@@ -314,11 +337,7 @@ const earningPoint = computed(() => {
   }
 });
 
-
-const showPromoDialog = ref(false)
 const showUsePointDialog = ref(false)
-const selectedPromotion = ref<Promotion | null>(null)
-
 const discount = ref(0);
 
 const displayCash = ref('');
@@ -330,7 +349,7 @@ const points = ref(0.0);
 const showReport = ref(false);
 const reportId = ref('');
 const reportDate = ref('');
-const currentUser = ref(pos.memberName ?? ' ');
+const currentMem = ref(pos.memberName ?? ' ');
 const reportItems = ref<Array<{ name: string; amount: number; unit: string; total: number }>>([]);
 const reportSummary = ref<{
   subTotal: number
@@ -386,6 +405,7 @@ function insertKeyPad(s: string) {
   cash.value = parseFloat(displayCash.value || '0')
 }
 
+
 function checkout() {
   const totalDue = total.value;
   if (cash.value < totalDue) {
@@ -398,6 +418,30 @@ function checkout() {
   }
 
   prepareReportSnapshot(cash.value);
+
+  const newReciept: Reciept = {
+    id: reportId.value,
+    date: reportDate.value,
+    items: items.map(item => ({
+      id: item.product.id,
+      name: item.product.name,
+      amount: item.amount,
+      pricePerUnit: item.product.price,
+      totalPrice: item.product.price * item.amount,
+      size: item.product.size || '-'
+    })),
+    subTotal: reportSummary.value.subTotal,
+    discount: reportSummary.value.discount,
+    totalAmount: reportSummary.value.totalAmount,
+    paymentMethod: 'cash',
+    cashReceived: reportSummary.value.cashReceived,
+    change: reportSummary.value.change,
+    memberId: member?.id ?? null,
+    memberName: memberName.value,
+    cashier: currentUser.value
+  };
+
+  recieptStore.addReciept(newReciept);
 
   pos.clearCart?.();
   checkoutStore.clearCheckout?.();
@@ -474,7 +518,7 @@ function prepareReportSnapshot(cashGiven = 0) {
 
   reportId.value = String(Date.now())
   reportDate.value = new Date().toLocaleString('th-TH', { hour12: false })
-  currentUser.value = pos.curMember?.name ?? ''
+  currentMem.value = pos.curMember?.name ?? 'พนักงาน'
 }
 
 function printReport() {
@@ -530,21 +574,6 @@ function handleKeydown(e: KeyboardEvent) {
     checkout();
     return;
   }
-}
-
-function applyPromotion(p: Promotion) {
-  discount.value = 0
-  selectedPromotion.value = null
-
-  selectedPromotion.value = p
-
-  if (p.type === 'PERCENT_DISCOUNT') {
-    discount.value += Math.floor(
-      sumPrice.value * (p.percent ?? 0) / 100
-    )
-  }
-
-  showPromoDialog.value = false
 }
 
 onMounted(() => {
