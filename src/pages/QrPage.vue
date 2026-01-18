@@ -181,7 +181,12 @@ import { usePromotionStore } from 'src/stores/promotionStore'
 import type { Promotion } from 'src/Models'
 import { computed, ref } from 'vue';
 import { usePosStore } from 'src/stores/pos-store';
+import { useRecieptStore } from 'src/stores/recieptStore';
+import type { Reciept } from 'src/Models';
+import { useAuthStore } from 'src/stores/authStore';
 
+const authStore = useAuthStore();
+const recieptStore = useRecieptStore();
 const showPromoDialog = ref(false)
 const selectedPromotion = ref<Promotion | null>(null)
 const url = ('qr.jpg')
@@ -218,7 +223,8 @@ const total = computed(() => (sumPrice - discount.value));
 const showReport = ref(false);
 const reportId = ref('');
 const reportDate = ref('');
-const currentUser = ref(pos.curMember ?? 'พนักงาน');
+const currentUser = computed(() => authStore.user?.name || 'Admin');
+const currentMem = ref(pos.curMember ?? 'พนักงาน');
 const reportItems = ref<Array<{ name: string; amount: number; unit: string; total: number }>>([]);
 const reportSummary = ref<{
   subTotal: number
@@ -268,12 +274,34 @@ function prepareReportSnapshot(cashGiven = 0) {
 
   reportId.value = String(Date.now())
   reportDate.value = new Date().toLocaleString('th-TH', { hour12: false })
-  currentUser.value = pos.curMember ?? 'พนักงาน'
+  currentMem.value = pos.curMember ?? 'พนักงาน'
 }
 
 function checkout() {
   prepareReportSnapshot(total.value);
+  const newReciept: Reciept = {
+    id: reportId.value,
+    date: reportDate.value,
+    items: items.map(item => ({
+      id: item.product.id,
+      name: item.product.name,
+      amount: item.amount,
+      pricePerUnit: item.product.price,
+      totalPrice: item.product.price * item.amount,
+      size: item.product.size || '-'
+    })),
+    subTotal: reportSummary.value.subTotal,
+    discount: reportSummary.value.discount,
+    totalAmount: reportSummary.value.totalAmount,
+    paymentMethod: 'qr',
+    cashReceived: reportSummary.value.cashReceived,
+    change: reportSummary.value.change,
+    memberId: member?.id ?? null,
+    memberName: memberName.value,
+    cashier: currentUser.value
+  };
 
+  recieptStore.addReciept(newReciept);
   pos.clearCart?.();
   checkoutStore.clearCheckout?.();
 

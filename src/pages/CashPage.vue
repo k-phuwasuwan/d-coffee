@@ -203,10 +203,16 @@ import { useCheckoutStore } from 'src/stores/checkout-store';
 import { onBeforeUnmount, onMounted, ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { usePromotionStore } from 'src/stores/promotionStore'
-import type { Promotion } from 'src/Models'
+import type { Promotion, Reciept } from 'src/Models'
 import { usePosStore } from 'src/stores/pos-store';
+import { useRecieptStore } from 'src/stores/recieptStore';
+import { useAuthStore } from 'src/stores/authStore';
+
+const authStore = useAuthStore();
+const recieptStore = useRecieptStore();
 const showPromoDialog = ref(false)
 const selectedPromotion = ref<Promotion | null>(null)
+
 
 const promotionStore = usePromotionStore()
 function applyPromotion(p: Promotion) {
@@ -236,6 +242,7 @@ const memberName = computed(() => member?.name ?? '');
 const discount = ref(0);
 const displayCash = ref('');
 const cash = ref(0.0);
+const currentUser = computed(() => authStore.user?.name || 'Admin');
 
 const total = computed(() =>
   Math.max(sumPrice.value - discount.value, 0)
@@ -246,7 +253,7 @@ const pos = usePosStore();
 const showReport = ref(false);
 const reportId = ref('');
 const reportDate = ref('');
-const currentUser = ref(pos.memberName ?? ' ');
+const currentMem = ref(pos.memberName ?? ' ');
 const reportItems = ref<Array<{ name: string; amount: number; unit: string; total: number }>>([]);
 const reportSummary = ref<{
   subTotal: number
@@ -326,7 +333,7 @@ function prepareReportSnapshot(cashGiven = 0) {
 
   reportId.value = String(Date.now())
   reportDate.value = new Date().toLocaleString('th-TH', { hour12: false })
-  currentUser.value = pos.curMember?.name ?? 'พนักงาน'
+  currentMem.value = pos.curMember?.name ?? 'พนักงาน'
 }
 
 function checkout() {
@@ -337,6 +344,30 @@ function checkout() {
   }
 
   prepareReportSnapshot(cash.value);
+
+  const newReciept: Reciept = {
+    id: reportId.value,
+    date: reportDate.value,
+    items: items.map(item => ({
+      id: item.product.id,
+      name: item.product.name,
+      amount: item.amount,
+      pricePerUnit: item.product.price,
+      totalPrice: item.product.price * item.amount,
+      size: item.product.size || '-'
+    })),
+    subTotal: reportSummary.value.subTotal,
+    discount: reportSummary.value.discount,
+    totalAmount: reportSummary.value.totalAmount,
+    paymentMethod: 'cash',
+    cashReceived: reportSummary.value.cashReceived,
+    change: reportSummary.value.change,
+    memberId: member?.id ?? null,
+    memberName: memberName.value,
+    cashier: currentUser.value
+  };
+
+  recieptStore.addReciept(newReciept);
 
   pos.clearCart?.();
   checkoutStore.clearCheckout?.();
