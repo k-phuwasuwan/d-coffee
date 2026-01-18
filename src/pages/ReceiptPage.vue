@@ -1,99 +1,108 @@
 <template>
-  <q-page padding>
-    <div class="text-h5 q-mb-md">Receipt</div>
-
-    <q-table flat bordered dense hide-pagination :rows-per-page-options="[0]" :rows="rows" :columns="columns"
-      row-key="id">
-      <template v-slot:body="props">
-        <q-tr :props="props">
-          <q-td v-for="col in props.cols" :key="col.name" :props="props">
-            <template v-if="col.name === 'operation'">
-              <q-btn dense flat icon="expand_more" :rotate="expanded.has(props.row.id) ? 180 : 0"
-                @click.stop="toggle(props.row.id)"
-                :title="expanded.has(props.row.id) ? 'Close details' : 'Open details'" />
-            </template>
-            <template v-else>
-              {{ getCellValue(col, props.row) }}
-            </template>
-          </q-td>
-        </q-tr>
-
-        <q-tr v-if="expanded.has(props.row.id)">
-          <q-td :colspan="props.cols.length" class="bg-grey-1">
-            <q-table flat dense :rows="props.row.details" :columns="columnsDetail" row-key="id">
-              <template v-slot:body-cell-operation="p">
-                <q-td :props="p">
-                  <q-btn flat dense icon="edit" @click="onDetailEditConfirm(props.row.id, p.row)" />
-                  <q-btn flat dense icon="delete" color="negative"
-                    @click="onDetailDeleteConfirm(props.row.id, p.row)" />
+  <q-page padding style="background-color: #e2cfac">
+    <q-card class="page-header q-mb-md">
+      <div>
+        <div class="page-title">ประวัติการขาย</div>
+        <div class="page-subtitle">ประวัติการขายและใบเสร็จของร้าน</div>
+      </div>
+      <q-space />
+      <q-card class="table-card">
+        <q-card-section class="q-pa-none table-wrapper">
+          <q-table class="coffee-table" rounded flat bordered dense hide-pagination :rows-per-page-options="[0]"
+            :rows="rows" :columns="columns" row-key="id">
+            <template v-slot:body="props">
+              <q-tr :props="props">
+                <q-td v-for="col in props.cols" :key="col.name" :props="props">
+                  <template v-if="col.name === 'operation'">
+                    <q-btn dense flat icon="expand_more" :rotate="expanded.has(props.row.id) ? 180 : 0"
+                      @click.stop="toggle(props.row.id)"
+                      :title="expanded.has(props.row.id) ? 'Close details' : 'Open details'" />
+                  </template>
+                  <template v-else>
+                    {{ getCellValue(col, props.row) }}
+                  </template>
                 </q-td>
-              </template>
-            </q-table>
-          </q-td>
-        </q-tr>
-      </template>
-    </q-table>
+              </q-tr>
 
-    <!-- AUTH DIALOG (username + password) -->
-    <q-dialog v-model="authDialog.show" persistent>
-      <q-card style="min-width:360px">
-        <q-card-section>
-          <div class="text-h6">ยืนยันการทำรายการ</div>
-          <div class="text-subtitle2">กรุณาใส่ Username และรหัสพนักงานเพื่ออนุมัติ</div>
+              <q-tr v-if="expanded.has(props.row.id)">
+                <q-td :colspan="props.cols.length" class="bg-grey-1">
+                  <q-table flat dense :rows="props.row.details" :columns="columnsDetail" row-key="id">
+                    <template v-slot:body-cell-operation="p">
+                      <q-td :props="p">
+                        <q-btn flat dense icon="edit" @click="onDetailEditConfirm(props.row.id, p.row)" />
+                        <q-btn flat dense icon="delete" color="negative"
+                          @click="onDetailDeleteConfirm(props.row.id, p.row)" />
+                      </q-td>
+                    </template>
+                  </q-table>
+                </q-td>
+              </q-tr>
+            </template>
+          </q-table>
         </q-card-section>
-
-        <q-card-section class="q-gutter-md">
-          <q-input v-model="authDialog.username" label="Username (email)" dense outlined autofocus />
-          <q-input v-model="authDialog.password" label="รหัสพนักงาน" type="password" dense outlined
-            @keyup.enter="submitAuth" />
-          <div v-if="authDialog.error" class="text-negative q-mt-sm">{{ authDialog.error }}</div>
-        </q-card-section>
-
-        <q-card-actions align="right">
-          <q-btn flat label="ยกเลิก" v-close-popup @click="resetAuthDialog" />
-          <q-btn label="ยืนยัน" color="primary" :disable="!authDialog.username || !authDialog.password"
-            @click="submitAuth" />
-        </q-card-actions>
       </q-card>
-    </q-dialog>
 
-    <!-- EDIT DIALOG -->
-    <q-dialog v-model="editDialog.show">
-      <q-card style="min-width:380px">
-        <q-card-section>
-          <div class="text-h6">แก้ไขรายการ</div>
-        </q-card-section>
+      <!-- AUTH DIALOG (username + password) -->
+      <q-dialog v-model="authDialog.show" persistent>
+        <q-card style="min-width:360px">
+          <q-card-section>
+            <div class="text-h6">ยืนยันการทำรายการ</div>
+            <div class="text-subtitle2">กรุณาใส่ Username และรหัสพนักงานเพื่ออนุมัติ</div>
+          </q-card-section>
 
-        <q-card-section>
-          <q-input v-model="editDialog.model.name" label="Name" />
-          <q-input v-model.number="editDialog.model.qty" label="Qty" type="number" />
-          <q-input v-model.number="editDialog.model.price" label="Price" type="number" />
-        </q-card-section>
+          <q-card-section class="q-gutter-md">
+            <q-input v-model="authDialog.username" label="Username (email)" dense outlined autofocus />
+            <q-input v-model="authDialog.password" label="รหัสพนักงาน" type="password" dense outlined
+              @keyup.enter="submitAuth" />
+            <div v-if="authDialog.error" class="text-negative q-mt-sm">{{ authDialog.error }}</div>
+          </q-card-section>
 
-        <q-card-actions align="right">
-          <q-btn flat label="ยกเลิก" v-close-popup @click="closeEditDialog" />
-          <q-btn label="บันทึก" color="primary" @click="saveEdit" />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
+          <q-card-actions align="right">
+            <q-btn flat label="ยกเลิก" v-close-popup @click="resetAuthDialog" />
+            <q-btn label="ยืนยัน" color="primary" :disable="!authDialog.username || !authDialog.password"
+              @click="submitAuth" />
+          </q-card-actions>
+        </q-card>
+      </q-dialog>
 
-    <!-- CONFIRM DIALOG -->
-    <q-dialog v-model="confirmDialog.show">
-      <q-card>
-        <q-card-section class="row items-center">
-          <q-icon name="warning" color="amber" />
-          <div class="q-ml-sm">
-            <div class="text-h6">{{ confirmDialog.title }}</div>
-            <div class="text-subtitle2">{{ confirmDialog.message }}</div>
-          </div>
-        </q-card-section>
+      <!-- EDIT DIALOG -->
+      <q-dialog v-model="editDialog.show">
+        <q-card style="min-width:380px">
+          <q-card-section>
+            <div class="text-h6">แก้ไขรายการ</div>
+          </q-card-section>
 
-        <q-card-actions align="right">
-          <q-btn flat label="ยกเลิก" v-close-popup @click="confirmDialogCancel" />
-          <q-btn label="ยืนยัน" color="negative" @click="confirmDialogConfirm" />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
+          <q-card-section>
+            <q-input v-model="editDialog.model.name" label="Name" />
+            <q-input v-model.number="editDialog.model.qty" label="Qty" type="number" />
+            <q-input v-model.number="editDialog.model.price" label="Price" type="number" />
+          </q-card-section>
+
+          <q-card-actions align="right">
+            <q-btn flat label="ยกเลิก" v-close-popup @click="closeEditDialog" />
+            <q-btn label="บันทึก" color="primary" @click="saveEdit" />
+          </q-card-actions>
+        </q-card>
+      </q-dialog>
+
+      <!-- CONFIRM DIALOG -->
+      <q-dialog v-model="confirmDialog.show">
+        <q-card>
+          <q-card-section class="row items-center">
+            <q-icon name="warning" color="amber" />
+            <div class="q-ml-sm">
+              <div class="text-h6">{{ confirmDialog.title }}</div>
+              <div class="text-subtitle2">{{ confirmDialog.message }}</div>
+            </div>
+          </q-card-section>
+
+          <q-card-actions align="right">
+            <q-btn flat label="ยกเลิก" v-close-popup @click="confirmDialogCancel" />
+            <q-btn label="ยืนยัน" color="negative" @click="confirmDialogConfirm" />
+          </q-card-actions>
+        </q-card>
+      </q-dialog>
+    </q-card>
   </q-page>
 </template>
 
@@ -109,7 +118,7 @@ type Column = NonNullable<QTableProps['columns']>[number]
 
 // ----- COLUMNS -----
 const columns: QTableProps['columns'] = [
-  { name: 'id', label: 'ID', field: 'id', align: 'left' },
+  { name: 'id', label: 'BILL_ID', field: 'id', align: 'left' },
   { name: 'date', label: 'Date', field: 'date', align: 'center' },
   { name: 'qty', label: 'Qty', field: 'qty', align: 'center' },
   { name: 'total', label: 'Total', field: 'total', align: 'center', format: (v: number) => `$${v.toFixed(2)}` },
@@ -312,3 +321,48 @@ function onDetailDeleteConfirm(receiptId: number, detail: Detail) {
   }
 }
 </script>
+<style scoped>
+.page-header {
+  background: linear-gradient(180deg,
+      #fffaf5,
+      #f3e7d7);
+  border-radius: 18px;
+  padding: 18px 22px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.page-title {
+  font-size: 30px;
+  font-weight: 700;
+  color: #4b2e1f;
+  letter-spacing: 0.3px;
+}
+
+.page-subtitle {
+  font-size: 25px;
+  color: #8a6d55;
+  margin-top: 2px;
+}
+
+:deep(.coffee-table thead th) {
+  color: #fffaf5;
+  font-weight: 600;
+  font-size: 14px;
+  border: none;
+  top: 0;
+  z-index: 2;
+  background-color: #6f4e37;
+}
+
+.table-card {
+  border-radius: 18px;
+  overflow: hidden;
+  background: #fffdf9;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+}
+
+.table-wrapper {
+  border-radius: 18px;
+  overflow: hidden;
+}
+</style>

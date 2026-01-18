@@ -10,8 +10,8 @@
       <div class="top-section">
         <q-input class="searchBar" rounded outlined v-model="filter" dense debounce="300"
           placeholder="ค้นหาด้วยเบอร์โทรศัพท์">
-          <template #append>
-            <q-icon name="search" color="grey-6" />
+          <template #prepend>
+            <q-icon name="search" />
           </template>
         </q-input>
       </div>
