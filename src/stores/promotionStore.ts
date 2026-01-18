@@ -22,7 +22,7 @@ export const usePromotionStore = defineStore('promotion', () => {
       type: 'BUY_X_GET_Y',
       percent: 0,
       buyProductIds: [1],
-      freeProductIds: [5],
+      freeProductIds: [34],
       startAt: '2026-01-10',
       endAt: '2026-01-20',
       active: false,

@@ -91,8 +91,8 @@
                   <div style="width: 100%;" class="text-h5 row">สมาชิก: {{ memberName }} </div>
                   <div class="text-h5">จำนวนสินค้า : {{ totalItems }}</div>
                   <div class="text-h5">ส่วนลด : {{ discount }}</div>
-                  <div class="text-h5" v-if="selectedPromotion">
-                    โปรโมชั่น: {{ selectedPromotion.name }}
+                  <div v-if="selectedPromotion" class="text-h6 text-positive q-mt-sm">
+                    ใช้โปร: {{ selectedPromotion.name }}
                   </div>
                 </div>
                 <div class="text-h3"> {{ formatCurrency(total) }}</div>
@@ -210,10 +210,15 @@ const selectedPromotion = ref<Promotion | null>(null)
 
 const promotionStore = usePromotionStore()
 function applyPromotion(p: Promotion) {
+  discount.value = 0
+  selectedPromotion.value = null
+
   selectedPromotion.value = p
 
   if (p.type === 'PERCENT_DISCOUNT') {
-    discount.value = Math.floor(sumPrice.value * (p.percent ?? 0) / 100)
+    discount.value = Math.floor(
+      sumPrice.value * (p.percent ?? 0) / 100
+    )
   }
 
   showPromoDialog.value = false

@@ -76,6 +76,9 @@
                       </div>
                       <q-btn dense flat round icon="delete" @click="pos.removeItem(item.id)" title="ลบ" />
                     </div>
+                    <q-badge v-if="item.isFree" color="green" class="q-ml-sm">
+                      แถม
+                    </q-badge>
                   </div>
                 </div>
               </q-scroll-area>

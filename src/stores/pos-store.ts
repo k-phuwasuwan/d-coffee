@@ -2,15 +2,58 @@ import { defineStore, acceptHMRUpdate } from 'pinia';
 import { ref, computed } from 'vue';
 import type { Product, Member, Promotion } from 'src/Models';
 import { useMemberStore } from 'src/stores/member-store';
+import { usePromotionStore } from 'src/stores/promotionStore';
+import { useProductStore } from 'src/stores/product-store';
 
 interface ProductItem {
   id: number;
   product: Product;
   amount: number;
+  isFree?: boolean; //  เพิ่ม
+  promoId?: number; //  เพิ่ม
 }
 
 export const usePosStore = defineStore('pos', () => {
   const memberStore = useMemberStore();
+  const promotionStore = usePromotionStore(); //เพิ่ม
+  const productStore = useProductStore(); //เพิ่ม
+  /////////////////////////////////////////////////////////////////โช
+  function hasBuyItems(buyIds: (number | null)[]) {
+    return buyIds
+      .filter((id): id is number => id !== null)
+      .every((id) =>
+        productItems.value.some((it) => it.product.id === id && !it.isFree && it.amount > 0),
+      );
+  }
+  function clearFreeItemsByPromo(promoId: number) {
+    productItems.value = productItems.value.filter((it) => !(it.isFree && it.promoId === promoId));
+  }
+  function applyBuyXGetYPromotions() {
+    const promos = promotionStore.promotions.filter((p) => p.active && p.type === 'BUY_X_GET_Y');
+
+    promos.forEach((promo) => {
+      // ลบของแถมเก่าก่อน
+      clearFreeItemsByPromo(promo.id);
+
+      // ถ้าซื้อไม่ครบ → ไม่แถม
+      if (!hasBuyItems(promo.buyProductIds)) return;
+
+      // เพิ่มของแถม
+      promo.freeProductIds.forEach((freeId) => {
+        const product = productStore.products.find((p) => p.id === freeId);
+        if (!product) return;
+
+        productItems.value.push({
+          id: lastProductItemId.value++,
+          product: { ...product, price: 0 },
+          amount: 1,
+          isFree: true,
+          promoId: promo.id,
+        });
+      });
+    });
+  }
+  /////////////////////////////////////////////////////////////////โช
 
   const productItems = ref<ProductItem[]>([]);
   const lastProductItemId = ref(1);
@@ -63,6 +106,7 @@ export const usePosStore = defineStore('pos', () => {
 
       productItems.value.push({ id: lastProductItemId.value++, product: variant, amount: 1 });
     }
+    applyBuyXGetYPromotions();
   }
 
   function selectProduct(product: Product) {
@@ -90,6 +134,7 @@ export const usePosStore = defineStore('pos', () => {
   function increase(itemId: number) {
     const it = productItems.value.find((x) => x.id === itemId);
     if (it) it.amount++;
+    applyBuyXGetYPromotions();
   }
 
   function decrease(itemId: number) {
@@ -97,10 +142,12 @@ export const usePosStore = defineStore('pos', () => {
     if (!it) return;
     if (it.amount > 1) it.amount--;
     else removeItem(itemId);
+    applyBuyXGetYPromotions();
   }
 
   function removeItem(itemId: number) {
     productItems.value = productItems.value.filter((it) => it.id !== itemId);
+    applyBuyXGetYPromotions();
   }
 
   function clearCart() {

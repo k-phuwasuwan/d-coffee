@@ -190,10 +190,15 @@ const pos = usePosStore();
 const promotionStore = usePromotionStore()
 
 function applyPromotion(p: Promotion) {
+  discount.value = 0
+  selectedPromotion.value = null
+
   selectedPromotion.value = p
 
   if (p.type === 'PERCENT_DISCOUNT') {
-    discount.value = Math.floor(sumPrice * (p.percent ?? 0) / 100)
+    discount.value = Math.floor(
+      pos.sumPrice * (p.percent ?? 0) / 100
+    )
   }
 
   showPromoDialog.value = false
