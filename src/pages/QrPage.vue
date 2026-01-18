@@ -4,16 +4,17 @@
       <div class="row no-wrap body">
         <div class=" col left-col">
           <q-card>
-            <q-card-section class="row q-pa-sm" style="width: 100%; height: 450px; gap: 8px;">
-              <q-img :src="url" style="height: 400px; max-width: 400px; margin: auto;"></q-img>
+            <q-card-section class="row q-pa-sm" style="width: 100%; height: 435px; gap: 8px;">
+              <q-img :src="url" style="height: 400px; width: 400px; margin: auto;"></q-img>
             </q-card-section>
 
             <q-separator />
 
-            <q-card-section style="margin-bottom: 2px;">
+            <q-card-section>
               <div style="width: 100%;" class="keypad-grid">
-                <q-btn tabindex="-1" class="key wide coupon" label="คูปอง" @click="showPromoDialog = true" />
-                <q-btn tabindex="-1" class="key wide use-point" label="ใช้แต้ม" />
+                <q-btn tabindex="-1" class="key wide coupon" label="โปรโมชั่น" @click="showPromoDialog = true" />
+                <q-btn tabindex="-1" class="key wide use-point" label="ใช้แต้ม" :disable="!member"
+                  @click="showUsePointDialog = true" />
                 <q-btn tabindex="-1" unelevated class="key widest enter" @click="checkout()">
                   <div class="enter-content">
                     <q-icon name="done" />
@@ -67,33 +68,29 @@
                     โปรโมชั่น: {{ selectedPromotion.name }}
                   </div>
                 </div>
-                <div class="text-h3"> {{ formatCurrency(sumPrice - discount) }}</div>
+                <div class="text-h3"> {{ formatCurrency(total) }}</div>
               </div>
 
             </q-card-section>
           </q-card>
-
-
-
-          <q-dialog v-model="showPromoDialog">
-            <q-card style="min-width: 300px">
-              <q-card-section class="text-h6">
-                เลือกโปรโมชั่น
-              </q-card-section>
-
-              <q-list bordered>
-                <q-item v-for="p in promotionStore.promotions.filter(p => p.active)" :key="p.id" clickable
-                  @click="applyPromotion(p)">
-                  <q-item-section>{{ p.name }}</q-item-section>
-                </q-item>
-              </q-list>
-            </q-card>
-          </q-dialog>
-
-
-
         </div>
       </div>
+
+      <!-- โปรโมชั่น -->
+      <q-dialog v-model="showPromoDialog">
+        <q-card style="min-width: 300px">
+          <q-card-section class="text-h6">
+            เลือกโปรโมชั่น
+          </q-card-section>
+
+          <q-list bordered>
+            <q-item v-for="p in promotionStore.promotions.filter(p => p.active)" :key="p.id" clickable
+              @click="applyPromotion(p)">
+              <q-item-section>{{ p.name }}</q-item-section>
+            </q-item>
+          </q-list>
+        </q-card>
+      </q-dialog>
 
       <!-- ใบเสร็จ -->
       <q-dialog v-model="showReport" persistent>
@@ -154,10 +151,18 @@
               <div>ทอน</div>
               <div>{{ formatCurrency(reportSummary.change) }}</div>
             </div>
+            <div class="row items-center justify-between text-h6 text-bold">
+              <div>ได้รับแต้ม</div>
+              <div>{{ (reportSummary.gainingPoint ?? 0) }} แต้ม</div>
+            </div>
 
             <div class="print-only text-center q-mt-xl">
               <div class="q-mt-xl border-top q-pt-sm">ลงชื่อผู้รับเงิน</div>
             </div>
+
+            <q-separator spaced />
+
+
           </q-card-section>
 
           <q-card-actions align="center" class="no-print q-pb-lg">
@@ -165,6 +170,71 @@
               class="q-px-lg" />
             <q-btn flat color="primary" label="ปิด" v-close-popup @click="closeReport" />
           </q-card-actions>
+
+          <q-separator spaced />
+
+
+        </q-card>
+      </q-dialog>
+
+      <!-- ใช้แต้ม -->
+      <q-dialog v-model="showUsePointDialog">
+        <q-card style="min-width: 400px">
+          <q-card-section>
+            <div class="text-h5">ข้อมูลสมาชิก</div>
+          </q-card-section>
+
+          <q-separator />
+
+          <q-card-section>
+            <div class="text-h5"> ชื่อ : {{ member?.name }}</div>
+            <div class="text-h5"> แต้มคงเหลือ : {{ member?.point }}</div>
+          </q-card-section>
+
+          <q-separator />
+
+          <q-card-section>
+            <div class="text-h5">ใช้แต้มลดได้ {{ usablePoint }} บาท</div>
+            <div class="row">
+              <div class="text-h5 col-6">ต้องการใช้แต้มลด</div>
+              <div class="text-h5 col" style="text-align: center;">{{ displayPoint }}</div>
+              <div class="text-h5 col-1" style="left: 1000px;">บาท</div>
+            </div>
+          </q-card-section>
+          <q-separator />
+
+          <q-card-section class="row q-pa-sm" style="width: 100%;">
+            <div style="width: 100%;" class="keypad-grid point">
+              <q-btn tabindex="-1" unelevated class="key member" @click="insertPoint('1')">1</q-btn>
+              <q-btn tabindex="-1" unelevated class="key member" @click="insertPoint('2')">2</q-btn>
+              <q-btn tabindex="-1" unelevated class="key member" @click="insertPoint('3')">3</q-btn>
+
+              <q-btn tabindex="-1" unelevated class="key member" @click="insertPoint('4')">4</q-btn>
+              <q-btn tabindex="-1" unelevated class="key member" @click="insertPoint('5')">5</q-btn>
+              <q-btn tabindex="-1" unelevated class="key member" @click="insertPoint('6')">6</q-btn>
+
+              <q-btn tabindex="-1" unelevated class="key member" @click="insertPoint('7')">7</q-btn>
+              <q-btn tabindex="-1" unelevated class="key member" @click="insertPoint('8')">8</q-btn>
+              <q-btn tabindex="-1" unelevated class="key member" @click="insertPoint('9')">9</q-btn>
+
+              <q-btn tabindex="-1" unelevated class="key member" @click="insertPoint('X')">
+                <q-icon name="clear" />
+              </q-btn>
+              <q-btn tabindex="-1" unelevated class="key member" @click="insertPoint('0')">0</q-btn>
+
+              <q-btn tabindex="-1" unelevated class="key member key--accent" @click="insertPoint('-')">
+                <q-icon name="backspace" />
+              </q-btn>
+
+              <q-btn tabindex="-1" unelevated class="key wide three enter" @click="usePoint()">
+                <div class="enter-content">
+                  <q-icon name="done" />
+                  <span> Enter</span>
+                </div>
+              </q-btn>
+
+            </div>
+          </q-card-section>
         </q-card>
       </q-dialog>
 
@@ -174,51 +244,61 @@
   </q-page>
 </template>
 
-<script setup lang="ts">
-import { useCheckoutStore } from 'src/stores/checkout-store';
+<script setup lang="ts">import { useCheckoutStore } from 'src/stores/checkout-store';
 import { useRouter } from 'vue-router';
 import { usePromotionStore } from 'src/stores/promotionStore'
 import type { Promotion } from 'src/Models'
-import { computed, ref } from 'vue';
 import { usePosStore } from 'src/stores/pos-store';
+import { useQuasar } from 'quasar';
+import { computed, ref } from 'vue';
 
-const showPromoDialog = ref(false)
-const selectedPromotion = ref<Promotion | null>(null)
-const url = ('qr.jpg')
-const pos = usePosStore();
-
-const promotionStore = usePromotionStore()
-
-function applyPromotion(p: Promotion) {
-  discount.value = 0
-  selectedPromotion.value = null
-
-  selectedPromotion.value = p
-
-  if (p.type === 'PERCENT_DISCOUNT') {
-    discount.value = Math.floor(
-      pos.sumPrice * (p.percent ?? 0) / 100
-    )
-  }
-
-  showPromoDialog.value = false
-}
-
-const checkoutStore = useCheckoutStore();
+const $q = useQuasar();
 const router = useRouter();
+const pos = usePosStore();
+const checkoutStore = useCheckoutStore();
+const promotionStore = usePromotionStore();
+
 const items = checkoutStore.productItems;
 const member = checkoutStore.curMember;
-const totalItems = checkoutStore.totalItems;
-const sumPrice = checkoutStore.sumPrice;
-const memberName = computed(() => member?.name ?? '');
-const discount = ref(0);
 
-const total = computed(() => (sumPrice - discount.value));
+const totalItems = computed(() => checkoutStore.totalItems);
+const sumPrice = computed(() => checkoutStore.sumPrice);
+const memberName = computed(() => member?.name ?? '');
+const usablePoint = computed(() => {
+  const pointValue = (member!.point || 0) / 100;
+
+  if (pointValue > total.value) {
+    return Math.floor(total.value);
+  } else {
+    return Math.floor(pointValue);
+  }
+});
+const total = computed(() =>
+  Math.max(sumPrice.value - discount.value, 0)
+)
+const earningPoint = computed(() => {
+  if (member) {
+    return Math.max((sumPrice.value - discount.value) / 5);
+  }
+  else {
+    return 0;
+  }
+});
+
+const showPromoDialog = ref(false)
+const showUsePointDialog = ref(false)
+const selectedPromotion = ref<Promotion | null>(null)
+
+const discount = ref(0);
+const url = ('qr.jpg');
+
+const displayPoint = ref('');
+const points = ref(0.0);
 
 const showReport = ref(false);
 const reportId = ref('');
 const reportDate = ref('');
-const currentUser = ref(pos.curMember ?? 'พนักงาน');
+const currentUser = ref(pos.memberName ?? ' ');
 const reportItems = ref<Array<{ name: string; amount: number; unit: string; total: number }>>([]);
 const reportSummary = ref<{
   subTotal: number
@@ -226,12 +306,14 @@ const reportSummary = ref<{
   totalAmount: number
   cashReceived: number
   change: number
+  gainingPoint?: number
 }>({
   subTotal: 0,
   discount: 0,
   totalAmount: 0,
   cashReceived: 0,
   change: 0,
+  gainingPoint: 0,
 })
 
 function formatCurrency(n: number) {
@@ -240,6 +322,61 @@ function formatCurrency(n: number) {
     currency: 'THB',
     maximumFractionDigits: 2,
   });
+}
+
+function checkout() {
+  if (member) {
+    member.point += earningPoint.value
+  }
+
+  prepareReportSnapshot(total.value);
+
+  pos.clearCart?.();
+  checkoutStore.clearCheckout?.();
+
+  showReport.value = true;
+}
+
+function insertPoint(s: string) {
+  if (s == 'X') {
+    displayPoint.value = ''
+    points.value = 0
+    return
+  }
+
+  if (s == '.' && displayPoint.value.length < 1) {
+    return
+  }
+
+  if (displayPoint.value.includes('.') && s == '.') {
+    return
+  }
+
+  if (s === '-') {
+    displayPoint.value = displayPoint.value.slice(0, -1);
+    points.value = parseFloat(displayPoint.value || '0');
+    return;
+  }
+
+  if (displayPoint.value.length >= 10) {
+    return;
+  }
+
+  displayPoint.value += s
+  points.value = parseFloat(displayPoint.value || '0')
+}
+
+function usePoint() {
+  if (usablePoint.value >= points.value) {
+    discount.value += points.value
+    member!.point -= (points.value * 100)
+    showUsePointDialog.value = false
+    return
+  }
+
+  $q.notify({ message: 'แต้มไม่เพียงพอ', color: 'red-5', position: 'top', });
+  return;
+
 }
 
 function prepareReportSnapshot(cashGiven = 0) {
@@ -264,20 +401,12 @@ function prepareReportSnapshot(cashGiven = 0) {
     totalAmount: totalAfterDiscount,
     cashReceived: cashGiven,
     change: change > 0 ? change : 0,
+    gainingPoint: earningPoint.value
   }
 
   reportId.value = String(Date.now())
   reportDate.value = new Date().toLocaleString('th-TH', { hour12: false })
-  currentUser.value = pos.curMember ?? 'พนักงาน'
-}
-
-function checkout() {
-  prepareReportSnapshot(total.value);
-
-  pos.clearCart?.();
-  checkoutStore.clearCheckout?.();
-
-  showReport.value = true;
+  currentUser.value = pos.curMember?.name ?? ''
 }
 
 function printReport() {
@@ -292,6 +421,20 @@ async function closeReport() {
   await router.push('/pos_page')
 }
 
+function applyPromotion(p: Promotion) {
+  discount.value = 0
+  selectedPromotion.value = null
+
+  selectedPromotion.value = p
+
+  if (p.type === 'PERCENT_DISCOUNT') {
+    discount.value += Math.floor(
+      sumPrice.value * (p.percent ?? 0) / 100
+    )
+  }
+
+  showPromoDialog.value = false
+}
 </script>
 
 <style scoped>
@@ -359,10 +502,29 @@ async function closeReport() {
   border-radius: 10px;
 }
 
+.keypad-grid.point {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  align-items: stretch;
+  padding: 8px;
+  box-sizing: border-box;
+  border-radius: 10px;
+}
+
 .key {
   background: linear-gradient(180deg, #f8f9ff, #e5e5e5);
   width: 100%;
   height: 102px;
+  font-size: 30px;
+  border-radius: 12px;
+}
+
+.key.member {
+  background: linear-gradient(180deg, #f8f9ff, #e5e5e5);
+  width: 100%;
+  height: 99px;
   font-size: 30px;
   border-radius: 12px;
 }
@@ -374,6 +536,10 @@ async function closeReport() {
 
 .key.wide {
   grid-column: span 2;
+}
+
+.key.wide.three {
+  grid-column: span 3;
 }
 
 .key.widest {
