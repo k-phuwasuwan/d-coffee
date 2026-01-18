@@ -1,5 +1,7 @@
 import { defineStore } from 'pinia'
 
+export type WorkingStatus = 'Working' | 'Terminated'
+
 export type SalaryRow = {
   id: number
   name: string
@@ -9,15 +11,15 @@ export type SalaryRow = {
   paid: boolean
   paydate: string
   paidAmount: number
-  status: 'Working' | 'Terminated'
+  status: WorkingStatus
 }
 
-interface User {
+export type User = {
   id: number
   name: string
   role: string
   salary: number
-  status: 'Working' | 'Terminated'
+  status: WorkingStatus
 }
 
 export const useSalaryStore = defineStore('salary', {
@@ -27,26 +29,25 @@ export const useSalaryStore = defineStore('salary', {
 
   actions: {
     init(users: User[]) {
-  if (!this.salaries.length) {
-    this.salaries = users.map(u => ({
-      id: u.id,
-      name: u.name,
-      role: u.role,
-      baseSalary: u.salary,
-      ot: Math.floor(Math.random() * 3000),
-      paid: false,
-      paydate: '',
-      paidAmount: 0,
-      status: u.status
-    }))
-  } else {
-    users.forEach(u => {
-      const row = this.salaries.find(r => r.id === u.id)
-      if (row) row.status = u.status
-    })
-  }
-}
-,
+      if (!this.salaries.length) {
+        this.salaries = users.map(u => ({
+          id: u.id,
+          name: u.name,
+          role: u.role,
+          baseSalary: u.salary,
+          ot: Math.floor(Math.random() * 3000),
+          paid: false,
+          paydate: '',
+          paidAmount: 0,
+          status: u.status
+        }))
+      } else {
+        users.forEach(u => {
+          const row = this.salaries.find(r => r.id === u.id)
+          if (row) row.status = u.status
+        })
+      }
+    },
 
     paySalary(id: number) {
       const row = this.salaries.find(r => r.id === id)
@@ -58,10 +59,9 @@ export const useSalaryStore = defineStore('salary', {
       row.ot = 0
     },
 
-    updateStatus(id: number, status: 'Working' | 'Terminated') {
+    updateStatus(id: number, status: WorkingStatus) {
       const row = this.salaries.find(r => r.id === id)
-      if (!row) return
-      row.status = status
+      if (row) row.status = status
     }
   },
 

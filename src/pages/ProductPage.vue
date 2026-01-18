@@ -1,7 +1,7 @@
 <template>
   <q-page class="q-pa-md bg-soft-gray" style="background-color: #e2cfac">
     <div>
-      <q-input v-model="search" outlined dense placeholder="ค้นหาสินค้า..." class="search-bar">
+      <q-input v-model="search" rounded outlined dense placeholder="ค้นหาสินค้า..." class="search-bar">
         <template #prepend>
           <q-icon name="search" />
         </template>
@@ -186,8 +186,9 @@ function closeDialog() {
 .search-bar {
   max-width: 800px;
   margin: 0 auto 10px;
-  background: white;
+  /* background: white; */
 }
+
 
 .bg-soft-gray {
   background-color: #f5f5f5;
@@ -198,5 +199,11 @@ function closeDialog() {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+
+:deep(.q-field--outlined .q-field__control::before) {
+  border-color: #6f4e37;
+  background-color: white;
+  border-width: 2px;
 }
 </style>

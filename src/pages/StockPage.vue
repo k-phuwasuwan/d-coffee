@@ -86,7 +86,7 @@
     <!-- ตาราง -->
     <q-table dense :columns="columns" :rows="filteredRows" :filter="stockStore.filter" table-header-class="bg-primary"
       :filter-method="stockStore.filterByName" v-model:pagination="stockStore.pagination" :rows-per-page-options="[0]"
-      style="height: 450px;" :row-class="getRowClass">
+      style="height: 585px;" :row-class="getRowClass">
       <template v-slot:body-cell-status="props">
         <q-td :props="props">
           <q-icon v-if="props.row.qty <= (props.row.total * 0.3) && props.row.qty !== 0" name="warning" color="orange"
