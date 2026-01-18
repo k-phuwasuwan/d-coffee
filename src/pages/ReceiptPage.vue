@@ -131,8 +131,8 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { useRecieptStore } from 'src/stores/recieptStore'; // ตรวจสอบ path ให้ตรงกับที่สร้าง
-import type { Reciept } from 'src/Models'; // ตรวจสอบ path
+import { useRecieptStore } from 'src/stores/recieptStore';
+import type { Reciept } from 'src/Models';
 import type { QTableColumn } from 'quasar';
 
 const router = useRouter();
