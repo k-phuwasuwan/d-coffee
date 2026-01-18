@@ -63,7 +63,7 @@
                   <div v-for="item in pos.productItems" :key="item.id" class="cart-row row items-center q-pa-sm">
                     <div class="col">
                       <div class="text-h6">{{ item.product.name }} <span v-if="item.product.size">— {{ item.product.size
-                          }}</span></div>
+                      }}</span></div>
                       <div class="text-h7">ราคา: {{ formatCurrency(item.product.price) }}</div>
                     </div>
 
@@ -292,6 +292,7 @@ import { useProductStore } from 'src/stores/product-store';
 import { useCheckoutStore } from 'src/stores/checkout-store';
 import { usePosStore } from 'src/stores/pos-store';
 import { useRouter } from 'vue-router';
+
 
 const productStore = useProductStore();
 const pos = usePosStore();
