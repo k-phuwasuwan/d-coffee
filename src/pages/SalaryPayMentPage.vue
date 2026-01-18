@@ -59,7 +59,9 @@
 
           <div v-if="paymentMethod === 'bank'">
             <q-input v-model.number="bankAccount" label="Bank Account" type="number" outlined />
-            <q-input v-model.number="transferAmount" type="number" label="Amount" outlined class="q-mt-sm" />
+            <q-input v-model.number="transferAmount" type="number" label="Amount" outlined class="q-mt-sm" readonly
+              input-class="amount-strong" />
+
           </div>
         </q-card-section>
 
@@ -188,7 +190,7 @@
               <q-td align="center">
                 <div class="receipt-actions">
                   <q-btn icon="visibility" flat round size="sm" color="brown" @click="openReceipt(props.row)" />
-                  <q-btn icon="print" flat round size="sm" color="brown" @click="printReceipt(props.row)" />
+                  <q-btn icon="print" flat round size="sm" color="brown" @click="printFromRow(props.row)" />
                 </div>
               </q-td>
             </template>
@@ -349,11 +351,22 @@ function printCurrentReceipt() {
   }, 200)
 }
 
+function printFromRow(row: SalaryRow) {
+  selectedRow.value = row
+
+  receiptDialog.value = true
+
+  setTimeout(() => {
+    window.print()
+  }, 300)
+}
+
+
 
 function openPayDialog(row: SalaryRow) {
   const otHours = attendanceStore.getOtHoursByUser(row.id, '2026-01')
   salaryStore.updateOT(row.id, otHours)
-
+  transferAmount.value = netSalary(row)
   selectedRow.value = row
   confirmDialog.value = true
 }
@@ -381,19 +394,6 @@ function openAllReceipt() {
   }
   allReceiptDialog.value = true
 }
-
-function printReceipt(row?: SalaryRow) {
-  if (row) {
-    selectedRow.value = row
-  }
-
-  if (!selectedRow.value) return
-
-  setTimeout(() => {
-    window.print()
-  }, 200)
-}
-
 
 </script>
 
@@ -465,14 +465,16 @@ function printReceipt(row?: SalaryRow) {
   font-weight: 500;
 }
 
-.q-table thead tr {
-  background-color: #efebe9;
+:deep(.q-table thead tr) {
+  background-color: #6f4e37;
+  /* น้ำตาล */
 }
 
-.q-table thead th {
+:deep(.q-table thead th) {
+  color: white;
   font-weight: 600;
-  color: #4e342e;
 }
+
 
 .q-table tbody tr:hover {
   background-color: #f5eee6;
@@ -493,12 +495,12 @@ function printReceipt(row?: SalaryRow) {
 }
 
 .all-receipt-card .q-table thead tr {
-  background-color: #efebe9;
+  background-color: #6f4e37;
 }
 
 .all-receipt-card .q-table thead th {
+  color: white;
   font-weight: 600;
-  color: #4e342e;
 }
 
 .all-receipt-card .q-table tbody tr:hover {
@@ -516,5 +518,10 @@ function printReceipt(row?: SalaryRow) {
   font-size: 18px;
   font-weight: 600;
   color: #4e342e;
+}
+
+.amount-strong {
+  font-weight: 700;
+  font-size: 17px;
 }
 </style>
