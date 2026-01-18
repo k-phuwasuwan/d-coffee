@@ -136,16 +136,16 @@ export interface RecieptItem {
 }
 
 export interface Reciept {
-  id: string;             
-  date: string;           
-  items: RecieptItem[];      
-  subTotal: number;       
-  discount: number;       
-  totalAmount: number;    
-  paymentMethod: 'cash' | 'qr'; 
-  cashReceived?: number;  
-  change?: number;        
-  memberId?: number | null; 
-  memberName?: string;   
-  cashier: string;        
+  id: string;
+  date: string;
+  items: RecieptItem[];
+  subTotal: number;
+  discount: number;
+  totalAmount: number;
+  paymentMethod: 'cash' | 'qr';
+  cashReceived?: number;
+  change?: number;
+  memberId?: number | null;
+  memberName?: string;
+  cashier: string;
 }

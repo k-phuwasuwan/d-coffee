@@ -2,7 +2,7 @@ import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { type ExpenseReport } from 'src/Models';
 
-export const useAttendanceStore = defineStore('expenseReport', () => {
+export const useExpenseStore = defineStore('expenseReport', () => {
   const ExpenseReportList = ref<ExpenseReport[]>([
     {
       id: 1,

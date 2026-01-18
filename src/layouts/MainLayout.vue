@@ -158,7 +158,7 @@ const linksList: EssentialLinkProps[] = [
   {
     title: 'ประวัติการขาย',
     caption: 'ประวัติการขายและใบเสร็จ',
-    icon: 'sell',
+    icon: 'receipt_long',
     link: '/receipt_page',
     roles: ['Supervisor', 'Manager']
   },
@@ -168,6 +168,14 @@ const linksList: EssentialLinkProps[] = [
     caption: 'บันทึกการซื้อวัตถุดิบของร้าน',
     icon: 'shopping_bag',
     link: '/buy_page',
+    roles: ['Supervisor', 'Manager']
+  },
+
+  {
+    title: 'ประวัติค่าใช้จ่าย',
+    caption: 'ประวัติค่าใช้จ่ายของร้าน',
+    icon: 'account_balance_wallet',
+    link: '/expense_page',
     roles: ['Supervisor', 'Manager']
   },
 ];
