@@ -63,7 +63,7 @@
                   <div v-for="item in pos.productItems" :key="item.id" class="cart-row row items-center q-pa-sm">
                     <div class="col">
                       <div class="text-h6">{{ item.product.name }} <span v-if="item.product.size">— {{ item.product.size
-                      }}</span></div>
+                          }}</span></div>
                       <div class="text-h7">ราคา: {{ formatCurrency(item.product.price) }}</div>
                     </div>
 
@@ -125,41 +125,44 @@
 
           <q-card-section class="row items-center q-pa-md justify-between" style="min-height: 300px">
             <div style="margin:0 auto;">
-              <table border="1" style="min-height: 250px; min-width: 250px;">
-                <tr>
-                  <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="1"
-                      @click="pos.insertPhoneNumber('1')" /></td>
-                  <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="2"
-                      @click="pos.insertPhoneNumber('2')" /></td>
-                  <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="3"
-                      @click="pos.insertPhoneNumber('3')" /></td>
-                </tr>
-                <tr>
-                  <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="4"
-                      @click="pos.insertPhoneNumber('4')" /></td>
-                  <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="5"
-                      @click="pos.insertPhoneNumber('5')" /></td>
-                  <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="6"
-                      @click="pos.insertPhoneNumber('6')" /></td>
-                </tr>
-                <tr>
-                  <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="7"
-                      @click="pos.insertPhoneNumber('7')" /></td>
-                  <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="8"
-                      @click="pos.insertPhoneNumber('8')" /></td>
-                  <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="9"
-                      @click="pos.insertPhoneNumber('9')" /></td>
-                </tr>
-                <tr>
-                  <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="X"
-                      @click="pos.insertPhoneNumber('x')" /></td>
-                  <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="0"
-                      @click="pos.insertPhoneNumber('0')" />
-                  </td>
-                  <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="<"
-                      @click="pos.insertPhoneNumber('-')" /></td>
-                </tr>
-              </table>
+              <tbody>
+                <table border="1" style="min-height: 250px; min-width: 250px;">
+                  <tr>
+                    <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="1"
+                        @click="pos.insertPhoneNumber('1')" /></td>
+                    <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="2"
+                        @click="pos.insertPhoneNumber('2')" /></td>
+                    <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="3"
+                        @click="pos.insertPhoneNumber('3')" /></td>
+                  </tr>
+                  <tr>
+                    <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="4"
+                        @click="pos.insertPhoneNumber('4')" /></td>
+                    <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="5"
+                        @click="pos.insertPhoneNumber('5')" /></td>
+                    <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="6"
+                        @click="pos.insertPhoneNumber('6')" /></td>
+                  </tr>
+                  <tr>
+                    <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="7"
+                        @click="pos.insertPhoneNumber('7')" /></td>
+                    <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="8"
+                        @click="pos.insertPhoneNumber('8')" /></td>
+                    <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="9"
+                        @click="pos.insertPhoneNumber('9')" /></td>
+                  </tr>
+                  <tr>
+                    <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="X"
+                        @click="pos.insertPhoneNumber('x')" /></td>
+                    <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="0"
+                        @click="pos.insertPhoneNumber('0')" />
+                    </td>
+                    <td><q-btn class="numpad key" color="white" text-color="black" tabindex="-1" label="<"
+                        @click="pos.insertPhoneNumber('-')" /></td>
+                  </tr>
+                </table>
+              </tbody>
+
             </div>
           </q-card-section>
 
