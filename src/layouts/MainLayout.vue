@@ -12,7 +12,7 @@
               <img :src="userAvatar">
             </q-avatar>
           </q-item-section>
-          <q-item-section><q-item-label>{{ authStore.user?.email || 'Guest' }}</q-item-label>
+          <q-item-section><q-item-label>{{ authStore.user?.name || 'Guest' }}</q-item-label>
             <q-item-label caption class="text-white">
               {{ authStore.user?.role }}
             </q-item-label></q-item-section>
