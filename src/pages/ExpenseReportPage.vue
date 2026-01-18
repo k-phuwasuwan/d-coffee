@@ -273,7 +273,10 @@ const addExpense = () => {
 
   const newItem = {
     id: Date.now(),
-    ...formData.value
+    date: formData.value.date,
+    category: formData.value.category,
+    description: formData.value.description,
+    amount: formData.value.amount
   };
 
   buyInStore.addOtherExpense(newItem);
@@ -337,7 +340,7 @@ const combinedExpenses = computed(() => {
       })),
     ...buyInStore.otherExpenses.map(item => ({
       id: `other-${item.id}`,
-      date: date.formatDate(item.date, 'DD/MM/YYYY'),
+      date: item.date || date.formatDate(new Date(), 'DD/MM/YYYY'),
       description: item.description,
       amount: item.amount,
       category: item.category,
