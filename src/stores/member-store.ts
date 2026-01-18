@@ -121,7 +121,6 @@ export const useMemberStore = defineStore('member', () => {
       members.value[index] = { ...m };
     }
   }
-
   function deleteMember(m: Member) {
     const index = members.value.findIndex((item) => item.id === m.id);
     if (index !== -1) {

@@ -63,7 +63,7 @@
                   <div v-for="item in pos.productItems" :key="item.id" class="cart-row row items-center q-pa-sm">
                     <div class="col">
                       <div class="text-h6">{{ item.product.name }} <span v-if="item.product.size">— {{ item.product.size
-                      }}</span></div>
+                          }}</span></div>
                       <div class="text-h7">ราคา: {{ formatCurrency(item.product.price) }}</div>
                     </div>
 
@@ -109,7 +109,7 @@
                 <q-btn class="right-col-btn key" label="พักบิล" color="primary" @click="storeBill" />
                 <q-btn class="right-col-btn key" :label="pos.txtBill" color="primary" @click="recallBill" />
                 <q-btn class="right-col-btn key" label="สมัครสมาชิก" color="primary"
-                  @click="router.push({ path: '/member_page' })" />
+                  @click="showMemberSubscribe = true" />
               </div>
             </q-card-section>
           </q-card>
@@ -281,6 +281,24 @@
       </q-dialog>
     </div>
   </q-page>
+
+  <q-dialog v-model="showMemberSubscribe">
+    <q-card style="min-width: 500px">
+      <q-card-section class="bg-brown-9 text-white">
+        <div class="text-h6">สมัครสมาชิก</div>
+      </q-card-section>
+      <q-card-section class="q-pt-none">
+        <q-input filled style="padding-top:5px ;" color="brown-9" v-model="Mname" label="ชื่อสมาชิก :" lazy-rules
+          :rules="[val => val && val.length > 0 || 'โปรดใส่ชื่อสมาชิก*']" />
+        <q-input filled color="brown-9" v-model="tel" label="เบอร์โทร* :" :rules="[val => !!val || 'จำเป็นต้องกรอก',
+        val => /^0[0-9]{9}$/.test(val) || 'รูปแบบเบอร์โทรไม่ถูกต้อง']" mask="##########" />
+      </q-card-section>
+      <q-card-actions align="right">
+        <q-btn style="color:firebrick;" flat label="Cancel" @click="onReset" />
+        <q-btn class="bg-brown-9 text-white" label="Subscribe!" @click="subscribe" />
+      </q-card-actions>
+    </q-card>
+  </q-dialog>
 </template>
 
 
@@ -292,6 +310,7 @@ import { useProductStore } from 'src/stores/product-store';
 import { useCheckoutStore } from 'src/stores/checkout-store';
 import { usePosStore } from 'src/stores/pos-store';
 import { useRouter } from 'vue-router';
+import { useMemberStore } from 'src/stores/member-store';
 
 
 const productStore = useProductStore();
@@ -299,13 +318,19 @@ const pos = usePosStore();
 const checkoutStore = useCheckoutStore();
 const $q = useQuasar();
 const router = useRouter();
+const memberStore = useMemberStore();
 
 const search = ref('');
+const id = ref(0);
+const tel = ref('');
+const point = ref(0);
+const Mname = ref('');
 const filterCategory = ref<'All' | 'Coffee' | 'Beverage' | 'Bakery'>('All');
 
 const showCheckoutDialogCash = ref(false);
 const showCheckoutDialogQR = ref(false);
 const showEmptyCartDialog = ref(false);
+const showMemberSubscribe = ref(false);
 const showFindMemberDialog = ref(false);
 
 const products = computed(() => productStore.products);
@@ -357,6 +382,24 @@ function confirmMember() {
   }
   showFindMemberDialog.value = false;
 }
+
+function getToday() {
+  return new Date().toISOString().slice(0, 10)
+}
+
+function onReset() {
+  id.value = 0;
+  Mname.value = '';
+  tel.value = '';
+  showMemberSubscribe.value = false;
+}
+
+function subscribe() {
+  memberStore.addMember({ id: id.value, name: Mname.value, phone: tel.value, point: point.value, register: getToday() })
+  onReset();
+  $q.notify({ type: 'positive', message: 'บันทึกสำเร็จ', position: 'top' });
+}
+
 
 function cancelFindMember() {
   showFindMemberDialog.value = false;
