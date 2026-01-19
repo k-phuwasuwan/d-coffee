@@ -1,107 +1,118 @@
 <template>
-  <q-page padding style="background-color: #e2cfac">
-    <q-card class="page-header q-mb-md">
-      <div>
-        <div class="page-title">จัดการกะงาน</div>
-        <div class="page-subtitle">จัดการกะงานพนักงาน</div>
-      </div>
-      <q-space />
-      <q-card class="table-card">
-        <q-card-section class="q-pa-none table-wrapper">
-          <q-table :columns="columns" :rows="userStore.users" row-key="id" class="coffee-table">
-            <template v-slot:body-cell-status="{ row }">
-              <q-td align="center" class="q-gutter-x-sm">
-                <q-badge :color="row.status === 'Working' ? 'positive' : 'grey-7'"
-                  class="q-px-md q-py-xs text-weight-bold">
-                  {{ row.status }}
-                </q-badge>
-              </q-td>
-            </template>
-            <template v-slot:body-cell-operation="{ row }">
-              <q-td align="center" class="q-gutter-x-sm">
-                <q-btn flat round color="primary" icon="edit_calendar" @click="edit(row)">
-                  <q-tooltip>จัดตารางงานปกติ</q-tooltip>
-                </q-btn>
+  <q-page padding style="background-color: #f5f0e1">
 
-                <q-btn flat round color="orange-9" icon="more_time" @click="openOTDialog(row)">
-                  <q-tooltip>เพิ่มโอที (OT)</q-tooltip>
-                </q-btn>
-              </q-td>
-            </template>
-          </q-table>
-        </q-card-section>
-      </q-card>
+    <div class="q-mb-lg bg-white q-pa-md rounded-borders shadow-1 text-brown-10">
+      <div class="row items-center justify-between">
+        <div class="col-12 col-md-5">
+          <div class="text-h5 text-weight-bold text-brown-9 q-mb-xs row items-center">
+            <q-icon name="article" class="q-mr-sm" /> จัดการกะงาน
+          </div>
+          <div class="text-caption text-brown-5">จัดการกะงานพนักงานในร้าน D-Coffee</div>
+        </div>
+      </div>
+    </div>
+
+    <q-card class="shadow-2 rounded-borders">
+      <q-card-section class="q-pa-none table-wrapper">
+        <q-table :columns="columns" :rows="userStore.users" row-key="id" class="coffee-table" flat>
+
+          <template v-slot:body-cell-status="{ row }">
+            <q-td align="center">
+              <q-chip :color="row.status === 'Working' ? 'green-2' : 'red-1'"
+                :text-color="row.status === 'Working' ? 'green-9' : 'red-9'" class="text-weight-bold q-px-md">
+                {{ row.status }}
+              </q-chip>
+            </q-td>
+          </template>
+
+          <template v-slot:body-cell-operation="{ row }">
+            <q-td align="center" class="q-gutter-x-sm">
+              <q-btn flat round color="brown-8" icon="edit_calendar" @click="edit(row)">
+                <q-tooltip class="bg-brown-9">จัดตารางงานปกติ</q-tooltip>
+              </q-btn>
+
+              <q-btn flat round color="orange-9" icon="more_time" @click="openOTDialog(row)">
+                <q-tooltip class="bg-orange-9">เพิ่มโอที (OT)</q-tooltip>
+              </q-btn>
+            </q-td>
+          </template>
+        </q-table>
+      </q-card-section>
     </q-card>
+
   </q-page>
-  <!------------dialog-------------- -->
+
   <q-dialog v-model="dialog" persistent>
-    <q-card style="min-width: 650px">
-      <q-card-section class="bg-primary text-white row items-center">
-        <div class="text-h6">จัดตารางงานรายเดือน: {{ name }}</div>
+    <q-card style="min-width: 700px" class="rounded-borders">
+      <q-card-section class="bg-brown-9 text-orange-1 row items-center">
+        <div class="text-h6"><q-icon name="calendar_month" class="q-mr-sm" />ตารางงาน: {{ name }}</div>
         <q-space />
         <q-btn icon="close" flat round dense v-close-popup />
       </q-card-section>
 
       <q-card-section class="q-pt-md">
-        <div class="row q-col-gutter-md">
+        <div class="row q-col-gutter-lg">
           <div class="col-12 col-md-7">
-            <div class="text-subtitle2 q-mb-xs text-grey-8">เลือกวันที่ทำงาน</div>
+            <div class="text-subtitle2 q-mb-xs text-brown-8">เลือกวันที่ทำงาน</div>
             <q-date :model-value="highlightedDates"
               @update:model-value="(val, reason, details) => handleDateClick(reason, details)" multiple
-              mask="YYYY-MM-DD" minimal flat bordered :events="existingDates" event-color="teal" class="full-width" />
+              mask="YYYY-MM-DD" minimal flat bordered :events="existingDates" event-color="brown-5" color="brown"
+              class="full-width shadow-1" />
           </div>
 
           <div class="col-12 col-md-5">
-            <div class="text-subtitle2 q-mb-sm text-grey-8">1. เลือกกะที่จะลง</div>
-            <q-list bordered separator class="rounded-borders">
+            <div class="text-subtitle2 q-mb-sm text-brown-8">1. เลือกกะที่จะลง</div>
+            <q-list bordered separator class="rounded-borders overflow-hidden">
               <q-item tag="label" v-ripple :class="{ 'bg-orange-1': selectedShift === 'morning' }">
                 <q-item-section avatar>
-                  <q-radio v-model="selectedShift" val="morning" color="orange" />
+                  <q-radio v-model="selectedShift" val="morning" color="orange-8" />
                 </q-item-section>
                 <q-item-section>
-                  <q-item-label>กะเช้า</q-item-label>
-                  <q-item-label caption>07:00 - 16:00</q-item-label>
+                  <q-item-label class="text-brown-9 text-weight-bold">กะเช้า (Morning)</q-item-label>
+                  <q-item-label caption class="text-brown-5">07:00 - 16:00</q-item-label>
                 </q-item-section>
+                <q-item-section side><q-icon name="wb_sunny" color="orange-5" /></q-item-section>
               </q-item>
 
-              <q-item tag="label" v-ripple :class="{ 'bg-indigo-1': selectedShift === 'evening' }">
+              <q-item tag="label" v-ripple :class="{ 'bg-blue-grey-1': selectedShift === 'evening' }">
                 <q-item-section avatar>
-                  <q-radio v-model="selectedShift" val="evening" color="indigo" />
+                  <q-radio v-model="selectedShift" val="evening" color="blue-grey-8" />
                 </q-item-section>
                 <q-item-section>
-                  <q-item-label>กะเย็น</q-item-label>
-                  <q-item-label caption>15:00 - 22:00</q-item-label>
+                  <q-item-label class="text-brown-9 text-weight-bold">กะเย็น (Evening)</q-item-label>
+                  <q-item-label caption class="text-brown-5">15:00 - 22:00</q-item-label>
                 </q-item-section>
+                <q-item-section side><q-icon name="dark_mode" color="blue-grey-5" /></q-item-section>
               </q-item>
-
-
             </q-list>
 
-            <div class="q-mt-md">
-              <div class="text-subtitle2 q-mb-xs text-grey-8">2. ตรวจสอบรายการที่เลือก:</div>
-              <q-scroll-area style="height: 200px;" class="bg-grey-1 rounded-borders q-pa-sm shadow-1">
-                <div v-if="selectedSelections.length === 0" class="text-center text-grey q-pa-md">
+            <div class="q-mt-lg">
+              <div class="text-subtitle2 q-mb-xs text-brown-8">2. ตรวจสอบรายการ:</div>
+              <q-scroll-area style="height: 200px;" class="bg-grey-1 rounded-borders q-pa-sm">
+                <div v-if="selectedSelections.length === 0" class="text-center text-grey-5 q-pa-md column flex-center"
+                  style="height: 100%">
+                  <q-icon name="event_busy" size="md" class="q-mb-sm" />
                   ยังไม่ได้เลือกวันในปฏิทิน
                 </div>
                 <q-list dense separator v-else>
                   <q-item v-for="item in sortedSelections" :key="item.date">
                     <q-item-section>
-                      <q-item-label class="text-weight-bold text-caption">{{ item.date }}</q-item-label>
-                      <q-item-label caption v-if="getOldShiftDetail(item.date)" class="text-teal">
-                        เดิม: {{ getOldShiftDetail(item.date) }}
+                      <q-item-label class="text-weight-bold text-brown-9">{{ item.date }}</q-item-label>
+                      <q-item-label caption v-if="getOldShiftDetail(item.date)" class="text-orange-9">
+                        *เดิม: {{ getOldShiftDetail(item.date) }}
                       </q-item-label>
                     </q-item-section>
                     <q-item-section side>
-                      <q-badge :color="item.shift === 'morning' ? 'orange' : 'indigo'">
+                      <q-badge :color="item.shift === 'morning' ? 'orange-8' : 'blue-grey-7'">
                         {{ item.shift === 'morning' ? 'กะเช้า' : 'กะเย็น' }}
-                        <span v-if="daycount > 0"> (+OT {{ daycount }} ชม.)</span>
                       </q-badge>
                     </q-item-section>
                   </q-item>
                 </q-list>
               </q-scroll-area>
 
-              <div class="bg-blue-grey-1 text-blue-grey-9 q-pa-sm text-center rounded-borders q-mt-sm text-weight-bold">
+              <div
+                class="bg-brown-1 text-brown-9 q-pa-sm text-center rounded-borders q-mt-sm text-weight-bold border-brown">
                 เลือกทั้งหมด {{ selectedSelections.length }} วัน
               </div>
             </div>
@@ -109,65 +120,62 @@
         </div>
       </q-card-section>
 
-      <q-separator />
+      <q-separator color="grey-3" />
 
-      <q-card-actions align="right" class="q-pa-md">
+      <q-card-actions align="right" class="q-pa-md bg-grey-1">
         <q-btn flat label="ยกเลิก" color="grey-7" v-close-popup />
         <q-space />
-        <q-btn outline label="ลบตารางงานที่เลือก" color="negative" icon="delete"
-          :disable="selectedSelections.length === 0" @click="deleteMonthlyAttendance" />
-        <q-btn unelevated label="บันทึกตารางงาน" color="primary" icon="save" :disable="selectedSelections.length === 0"
+        <q-btn outline label="ลบตารางงาน" color="red-4" icon="delete" :disable="selectedSelections.length === 0"
+          @click="deleteMonthlyAttendance" />
+        <q-btn unelevated label="บันทึกตารางงาน" color="brown-8" icon="save" :disable="selectedSelections.length === 0"
           @click="executeSave" />
       </q-card-actions>
     </q-card>
   </q-dialog>
 
-  <!-- -----------------dialog OT-------------->
-
   <q-dialog v-model="otDialog" persistent>
-    <q-card style="min-width: 400px">
+    <q-card style="min-width: 400px" class="rounded-borders">
       <q-card-section class="bg-orange-9 text-white row items-center">
-        <div class="text-h6">เพิ่มโอที (OT): {{ name }}</div>
+        <div class="text-h6"><q-icon name="more_time" class="q-mr-sm" />เพิ่มโอที (OT)</div>
         <q-space />
         <q-btn icon="close" flat round dense v-close-popup />
       </q-card-section>
 
       <q-card-section class="q-pa-md">
-        <div class="text-subtitle2 q-mb-sm text-grey-8">
-          <q-icon name="info" color="orange-9" /> เลือกได้เฉพาะวันที่มีตารางงานปกติ
+        <div class="text-subtitle2 q-mb-sm text-brown-8">
+          <q-icon name="info" color="orange-9" /> เลือกได้เฉพาะวันที่มีตารางงาน
         </div>
 
         <q-date v-model="otDate" mask="YYYY-MM-DD" minimal flat bordered :events="existingDates" event-color="orange-9"
-          :options="isInExistingDates" class="full-width" />
+          color="orange-9" :options="isInExistingDates" class="full-width" />
 
-        <div class="q-mt-md q-pa-sm rounded-borders shadow-1 transition-all"
-          :class="otDate ? 'bg-orange-1 border-orange' : 'bg-grey-2'" style="border: 1px solid transparent">
+        <div class="q-mt-md q-pa-sm rounded-borders transition-all" :class="otDate ? 'bg-orange-1' : 'bg-grey-2'">
           <div v-if="otDate" class="row items-center">
             <q-icon name="event_available" color="orange-9" size="sm" class="q-mr-sm" />
             <div>
-              <div class="text-weight-bold text-orange-9">วันที่เลือก: {{ otDate }}</div>
-              <div class="text-caption text-grey-9">ตารางงานหลัก: {{ getOldShiftDetail(otDate) }}</div>
+              <div class="text-weight-bold text-brown-9">วันที่เลือก: {{ otDate }}</div>
+              <div class="text-caption text-brown-6">ตารางงานหลัก: {{ getOldShiftDetail(otDate) }}</div>
             </div>
           </div>
-          <div v-else class="text-center text-grey-7 italic q-pa-xs">
-            กรุณาคลิกเลือกวันที่มี "จุดสีส้ม" บนปฏิทิน
+          <div v-else class="text-center text-grey-6 italic q-pa-xs">
+            กรุณาคลิกเลือกวันที่มีจุดสีในปฏิทิน
           </div>
         </div>
 
-        <q-separator class="q-my-md" />
+        <q-separator class="q-my-md" color="grey-3" />
 
         <div class="row items-center justify-between">
-          <div class="text-subtitle1 text-weight-bold">ชั่วโมง OT (0-4 ชม.)</div>
-          <div class="row items-center q-gutter-x-md">
-            <q-btn outline round size="sm" color="brown-5" icon="remove" @click="decreaseCount"
-              :disable="daycount <= 0" />
-            <div class="text-h5 text-weight-bold">{{ daycount }}</div>
-            <q-btn outline round size="sm" color="brown-5" icon="add" @click="increaseCount" :disable="daycount >= 4" />
+          <div class="text-subtitle1 text-weight-bold text-brown-9">จำนวน OT (ชม.)</div>
+          <div class="row items-center q-gutter-x-md bg-grey-2 q-px-sm rounded-borders">
+            <q-btn flat round size="sm" color="brown-8" icon="remove" @click="decreaseCount" :disable="daycount <= 0" />
+            <div class="text-h5 text-weight-bold text-brown-10" style="min-width: 30px; text-align: center;">{{ daycount
+            }}</div>
+            <q-btn flat round size="sm" color="brown-8" icon="add" @click="increaseCount" :disable="daycount >= 4" />
           </div>
         </div>
       </q-card-section>
 
-      <q-card-actions align="right" class="q-pa-md">
+      <q-card-actions align="right" class="q-pa-md bg-grey-1">
         <q-btn flat label="ยกเลิก" color="grey" v-close-popup />
         <q-btn unelevated color="orange-9" label="บันทึกโอที" icon="save" @click="saveOnlyOT" :disable="!otDate" />
       </q-card-actions>
@@ -210,7 +218,7 @@ const columns: QTableColumn[] = [
   { name: 'telephone', label: 'เบอร์โทรศัพท์', field: 'telephone', align: 'center' },
   { name: 'role', label: 'ตำแหน่ง', field: 'role', align: 'center' },
   { name: 'status', label: 'สถานะ', field: 'status', align: 'center' },
-  { name: 'operation', label: 'ตารางงาน / OT', field: 'operation', align: 'center' }
+  { name: 'operation', label: 'จัดการ', field: 'operation', align: 'center' }
 ];
 
 const SHIFT_DETAILS = {
@@ -285,7 +293,7 @@ function executeSave() {
     };
   });
   attendanceStore.addMultiple(attendanceData);
-  $q.notify({ message: 'จัดตารางงานปกติเรียบร้อย', color: 'primary' });
+  $q.notify({ message: 'จัดตารางงานปกติเรียบร้อย', color: 'brown-9', icon: 'check_circle' });
   dialog.value = false;
 }
 
@@ -296,7 +304,8 @@ function deleteMonthlyAttendance() {
     title: 'ยืนยันการลบ',
     message: `คุณต้องการลบตารางงานของ ${name.value} ตามจำนวนวันที่เลือกไว้ (${selectedSelections.value.length} วัน) ใช่หรือไม่?`,
     cancel: true,
-    persistent: true
+    persistent: true,
+    color: 'brown' // Dialog button color
   }).onOk(() => {
     selectedSelections.value.forEach(item => {
       attendanceStore.removeAttendance(id.value, item.date);
@@ -314,7 +323,6 @@ function deleteMonthlyAttendance() {
 }
 
 const daycount = ref(0);
-
 
 // ------------funtion OT--------------
 
@@ -387,48 +395,21 @@ function decreaseCount() {
 
 
 <style scoped>
-/*Med*/
-.page-header {
-  background: linear-gradient(180deg,
-      #fffaf5,
-      #f3e7d7);
-  border-radius: 18px;
-  padding: 18px 22px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-}
-
-.page-title {
-  font-size: 30px;
-  font-weight: 700;
-  color: #4b2e1f;
-  letter-spacing: 0.3px;
-}
-
-.page-subtitle {
-  font-size: 25px;
-  color: #8a6d55;
-  margin-top: 2px;
-}
-
-.table-card {
-  border-radius: 18px;
-  overflow: hidden;
-  background: #fffdf9;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
-}
-
-.table-wrapper {
-  border-radius: 18px;
-  overflow: hidden;
-}
-
 :deep(.coffee-table thead th) {
   color: #fffaf5;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 14px;
-  border: none;
-  top: 0;
-  z-index: 2;
-  background-color: #6f4e37;
+  background-color: #4b3621;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+:deep(.coffee-table tbody td) {
+  border-bottom: 1px solid #efebe9;
+  /* color: #5d4037; */
+}
+
+.border-brown {
+  border: 1px dashed #8d6e63;
 }
 </style>

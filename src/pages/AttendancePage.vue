@@ -1,5 +1,23 @@
 <template>
-  <div class="q-pa-md">
+
+
+  <!-- start box menu -->
+  <div class="q-mb-lg bg-white q-pa-md rounded-borders shadow-1">
+    <!-- start box  text user name , search bar , add button -->
+    <div class="row items-center q-mb-md justify-between">
+      <!-- start text user name -->
+      <div class="col-12 col-md-5">
+        <div class="text-h6 text-primary q-mb-xs">ตารางกะงาน</div>
+        <div class="text-caption text-grey-7">จัดการตารางกะงานพนักงานในร้าน D-Coffee</div>
+
+        <q-separator class="q-mb-md" /> <!-- ------------------------------------------ -->
+
+
+      </div>
+      <!-- end text user name  -->
+
+    </div>
+
     <div class="row items-center q-gutter-sm q-mb-lg">
       <q-btn flat round icon="chevron_left" @click="prevMonth" />
       <div class="text-h6 text-capitalize">{{ currentMonthYear }}</div>
@@ -18,6 +36,11 @@
       </div>
     </div>
 
+    <!-- end box user name , search bar , add button -->
+  </div>
+
+
+  <div class="q-pa-md">
     <div class="calendar-grid">
       <div v-for="day in daysOfWeek" :key="day" class="text-center text-weight-bold q-pb-sm text-grey-7">
         {{ day }}
@@ -60,7 +83,7 @@
           <div class="text-body2">วันที่: {{ selectedShift?.date }}</div>
           <div class="text-body2">ช่วงเวลา: {{ selectedShift?.shiftName }}</div>
           <div class="text-body2">เวลาทำงาน: {{ selectedShift?.startTime }}/{{ getBaseEndTime(selectedShift?.shiftName)
-          }}
+            }}
             น.
           </div>
 

@@ -578,9 +578,11 @@ function onReset() {
 <style scoped>
 /* .hover-effect {
   transition: background-color 0.3s;
+
 }
 
 .hover-effect:hover {
   background-color: #f5f5f5 !important;
-/* } */
+
+} */
 </style>
