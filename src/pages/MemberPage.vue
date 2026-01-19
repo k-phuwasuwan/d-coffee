@@ -19,7 +19,7 @@
         <q-card-section class="q-pa-none table-wrapper">
           <q-table class="coffee-table" :columns="columns" :rows="memberStore.members" :filter="filter"
             ::filter-method="filterMembers" v-model:pagination="pagination" :rows-per-page-options="[0]"
-            style="height: 450px" flat :cell-style="{ padding: '12px 16px' }" />
+            style="height: 600px" flat :cell-style="{ padding: '12px 16px' }" />
         </q-card-section>
       </q-card>
     </q-card>

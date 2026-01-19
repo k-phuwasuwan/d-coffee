@@ -12,7 +12,7 @@
 
           <div class="row q-gutter-md q-mt-lg">
             <q-btn color="brown-7" size="lg" rounded label="Order Now!" @click="$router.push('/pos_page')" />
-            <q-btn color="brown-7" size="lg" rounded label="ดูภาพรวมวันนี้" />
+            <!-- <q-btn color="brown-7" size="lg" rounded label="ดูภาพรวมวันนี้" /> -->
             <!-- <div class="text1">ระบบPOSโดย Complier Group</div> -->
           </div>
 
@@ -49,7 +49,7 @@
 }
 
 .hero-left {
-  padding: 40px;
+  padding: 100px;
 }
 
 .hero-title {
@@ -77,7 +77,7 @@
 
 /* พื้นหลัง */
 .hero-image {
-  width: 100%;
+  width: 1200px;
   height: 100%;
   background-image: url('/Homepage_image.png');
   background-size: cover;

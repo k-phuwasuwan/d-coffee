@@ -1,5 +1,5 @@
 <template>
-  <q-page padding>
+  <q-page padding style="background-color: #e2cfac">
     <!-- แถบบน -->
     <div class="q-mb-lg bg-white q-pa-md rounded-borders shadow-1">
       <div class="row items-center q-mb-md justify-between">
