@@ -189,49 +189,17 @@ const recieptStore = useRecieptStore();
 const filter = ref('');
 const showReceiptDialog = ref(false);
 const selectedreciept = ref<Reciept | null>(null);
+
+// ตัวแปรสำหรับ Filter
 const dateFilterMode = ref('all');
-const customDateRange = ref();
-
-
+const customDateRange = ref(); // เก็บค่าจาก q-date
 
 const columns: QTableColumn[] = [
-
-  {
-    name: 'id',
-    label: 'เลขที่ใบเสร็จ',
-    field: 'id',
-    align: 'left',
-    sortable: true
-  },
-
-  {
-    name: 'date',
-    label: 'วันที่ / เวลา',
-    field: 'date',
-    align: 'left',
-    sortable: true
-  },
-
-  {
-    name: 'memberName',
-    label: 'สมาชิก',
-    field: (row: Reciept) => row.memberName || 'ทั่วไป',
-    align: 'left'
-  },
-  {
-    name: 'paymentMethod',
-    label: 'การชำระเงิน',
-    field: 'paymentMethod',
-    align: 'center'
-  },
-  {
-    name: 'totalAmount',
-    label: 'ยอดสุทธิ',
-    field: 'totalAmount',
-    align: 'right',
-    sortable: true,
-    format: (val: number) => formatCurrency(val)
-  },
+  { name: 'id', label: 'เลขที่ใบเสร็จ', field: 'id', align: 'left', sortable: true },
+  { name: 'date', label: 'วันที่ / เวลา', field: 'date', align: 'left', sortable: true },
+  { name: 'memberName', label: 'สมาชิก', field: (row: Reciept) => row.memberName || 'ทั่วไป', align: 'left' },
+  { name: 'paymentMethod', label: 'การชำระเงิน', field: 'paymentMethod', align: 'center' },
+  { name: 'totalAmount', label: 'ยอดสุทธิ', field: 'totalAmount', align: 'right', sortable: true, format: (val: number) => formatCurrency(val) },
   { name: 'actions', label: 'ดูข้อมูล', field: 'actions', align: 'center' },
 ];
 
@@ -252,20 +220,38 @@ function printReceipt() {
   window.print();
 }
 
-function parseReceiptDate(raw: string): Date | null {
-  // กรณีมีเวลา
-  let d = date.extractDate(raw, 'DD/MM/YYYY HH:mm');
-  if (d) return d;
+function parseThaiDate(dateStr: string): Date | null {
+  if (!dateStr) return null;
 
-  // กรณีมีวินาที
-  d = date.extractDate(raw, 'DD/MM/YYYY HH:mm:ss');
-  if (d) return d;
+  try {
+    const [dPart, tPart] = dateStr.split(' ');
 
-  // กรณีมีแค่วัน
-  d = date.extractDate(raw, 'DD/MM/YYYY');
-  if (d) return d;
+    if (!dPart) return null;
+    const parts = dPart.split('/');
+    if (parts.length < 3) return null;
+    const day = parseInt(parts[0]!, 10);
+    const month = parseInt(parts[1]!, 10) - 1;
+    let year = parseInt(parts[2]!, 10);
+    if (year > 2400) {
+      year -= 543;
+    }
+    let hour = 0, min = 0, sec = 0;
+    if (tPart) {
+      const tParts = tPart.split(':');
+      if (tParts.length >= 2) {
+        hour = parseInt(tParts[0]!, 10);
+        min = parseInt(tParts[1]!, 10);
+        if (tParts[2]) {
+          sec = parseInt(tParts[2], 10);
+        }
+      }
+    }
 
-  return null;
+    return new Date(year, month, day, hour, min, sec);
+  } catch (e) {
+    console.error("Error parsing date:", dateStr, e);
+    return null;
+  }
 }
 
 const filteredReceipts = computed(() => {
@@ -277,12 +263,11 @@ const filteredReceipts = computed(() => {
   }
 
   return recieptStore.reciepts.filter(r => {
-    if (!r.date) return false;
-
-    const rDate = parseReceiptDate(r.date);
+    const rDate = parseThaiDate(r.date);
     if (!rDate) return false;
 
     if (mode === 'today') {
+
       return date.isSameDate(rDate, now, 'day');
     }
 
@@ -291,23 +276,31 @@ const filteredReceipts = computed(() => {
     }
 
     if (mode === 'custom' && customDateRange.value) {
-
       if (typeof customDateRange.value === 'string') {
-        const selected = date.extractDate(customDateRange.value, 'DD/MM/YYYY');
-        return date.isSameDate(rDate, selected, 'day');
+        const selectedDate = parseThaiDate(customDateRange.value);
+        if (!selectedDate) return false;
+
+        return date.isSameDate(rDate, selectedDate, 'day');
       }
 
       if (typeof customDateRange.value === 'object') {
-        const from = date.extractDate(customDateRange.value.from, 'DD/MM/YYYY');
-        const to = date.extractDate(customDateRange.value.to, 'DD/MM/YYYY');
+        const fromStr = customDateRange.value.from;
+        const toStr = customDateRange.value.to;
 
-        from.setHours(0, 0, 0, 0);
-        to.setHours(23, 59, 59, 999);
+        if (!fromStr || !toStr) return false;
 
-        return date.isBetweenDates(rDate, from, to, {
+        const fromDate = parseThaiDate(fromStr);
+        const toDate = parseThaiDate(toStr);
+
+        if (!fromDate || !toDate) return false;
+
+        fromDate.setHours(0, 0, 0, 0);
+        toDate.setHours(23, 59, 59, 999);
+
+        return date.isBetweenDates(rDate, fromDate, toDate, {
           inclusiveFrom: true,
           inclusiveTo: true,
-          onlyDate: true
+          onlyDate: false
         });
       }
     }
@@ -315,7 +308,6 @@ const filteredReceipts = computed(() => {
     return true;
   });
 });
-
 
 const filteredTotal = computed(() => {
   return filteredReceipts.value.reduce((sum, item) => sum + item.subTotal, 0);
@@ -327,41 +319,38 @@ const filterOptions = [
   { label: 'เดือนนี้', value: 'month' },
   { label: 'กำหนดเอง', value: 'custom' }
 ];
-
 </script>
 
 <style scoped>
-/* Styling สำหรับ Print (เหมือนหน้าเดิม) */
 @media print {
   .no-print {
     display: none !important;
   }
 
-  .q-page,
-  .container,
-  .q-table__container {
-    background: white !important;
+  body>* {
     visibility: hidden;
-    height: 0;
   }
 
-  .q-dialog {
+  .q-dialog,
+  .q-dialog__inner,
+  .q-card {
     visibility: visible !important;
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+    background: white !important;
   }
 
   .printable-area {
     visibility: visible !important;
-    width: 100%;
-    position: absolute;
-    left: 0;
-    top: 0;
-    padding: 0;
-    margin: 0;
+    width: 100% !important;
+    padding: 0 !important;
   }
 
   .print-only {
