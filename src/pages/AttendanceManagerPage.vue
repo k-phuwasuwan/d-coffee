@@ -214,11 +214,11 @@ interface Selection {
 const selectedSelections = ref<Selection[]>([]);
 
 const columns: QTableColumn[] = [
-  { name: 'name', label: 'ชื่อพนักงาน', field: 'name', align: 'left', sortable: true },
+  { name: 'name', label: 'ชื่อพนักงาน', field: 'name', align: 'center', sortable: true },
   { name: 'telephone', label: 'เบอร์โทรศัพท์', field: 'telephone', align: 'center' },
   { name: 'role', label: 'ตำแหน่ง', field: 'role', align: 'center' },
   { name: 'status', label: 'สถานะ', field: 'status', align: 'center' },
-  { name: 'operation', label: 'จัดการ', field: 'operation', align: 'center' }
+  { name: 'operation', label: '', field: 'operation', align: 'center' }
 ];
 
 const SHIFT_DETAILS = {
