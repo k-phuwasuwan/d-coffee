@@ -7,17 +7,56 @@
         <q-btn color="brown-9" icon="arrow_back" label="กลับหน้า POS" @click="router.push('/pos_page')" unelevated />
       </div>
 
+      <div class="col-12 col-md-4">
+        <q-card flat class="bg-brown-9 text-white shadow-2 overflow-hidden">
+          <q-card-section class="q-pa-md">
+            <div class="text-subtitle2 opacity-70">รายจ่ายรวมทั้งหมด (ตามการกรอง)</div>
+            <div class="text-h4 text-bold">{{ formatCurrency(filteredTotal) }} ฿</div>
+          </q-card-section>
+          <q-icon name="payments" size="100px" class="absolute-right q-mr-n-lg q-mt-n-sm opacity-20" />
+        </q-card>
+      </div>
+
+      <div class="col-12 col-md-8">
+        <q-card flat class="shadow-1 full-height row items-center q-pa-md">
+          <div class="row items-center q-gutter-md full-width">
+            <q-select filled dense v-model="dateFilterMode" :options="filterOptions" label="ช่วงเวลาการแสดงผล"
+              style="min-width: 200px" emit-value map-options color="brown-7" />
+
+            <q-btn v-if="dateFilterMode === 'custom'" icon="calendar_month" outline color="brown-7"
+              label="เลือกช่วงวันที่">
+              <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+                <q-date v-model="customDateRange" range mask="DD/MM/YYYY" color="brown-7">
+                  <div class="row items-center justify-end q-gutter-sm">
+                    <q-btn label="ล้าง" color="grey" flat v-close-popup @click="customDateRange = null" />
+                    <q-btn label="ตกลง" color="brown-7" flat v-close-popup />
+                  </div>
+                </q-date>
+              </q-popup-proxy>
+              <q-badge v-if="customDateRange" floating color="red" rounded />
+            </q-btn>
+
+            <div v-if="dateFilterMode === 'custom' && customDateRange" class="text-caption text-grey-8">
+              <q-icon name="info" color="blue" />
+              {{ typeof customDateRange === 'string' ? customDateRange : `${customDateRange.from} -
+              ${customDateRange.to}` }}
+            </div>
+          </div>
+        </q-card>
+      </div>
+
+      <div class="col-12 col-md-5 text-right row justify-end q-gutter-sm ">
+        <q-input outlined dense rounded v-model="filter" placeholder="ค้นหา (เลขบิล, สมาชิก)..."
+          style="min-width: 200px;">
+          <template v-slot:prepend><q-icon name="search" /></template>
+        </q-input>
+      </div>
+
       <q-card flat bordered class="shadow-2">
-        <q-table :rows="recieptStore.reciepts" :columns="columns" row-key="id" :filter="filter"
+        <q-table :rows="filteredReceipts" :columns="columns" row-key="id" :filter="filter"
           no-data-label="ยังไม่มีรายการขาย" :pagination="{ rowsPerPage: 10 }"
           table-header-class="bg-brown-5 text-white">
-          <template v-slot:top-right>
-            <q-input borderless dense debounce="300" v-model="filter" placeholder="ค้นหา (เลขบิล, สมาชิก)">
-              <template v-slot:append>
-                <q-icon name="search" />
-              </template>
-            </q-input>
-          </template>
+
 
           <template v-slot:body-cell-paymentMethod="props">
             <q-td :props="props">
@@ -103,8 +142,17 @@
                 <div>ทอน</div>
                 <div>{{ formatCurrency(selectedreciept.change || 0) }}</div>
               </div>
+              <div class="row items-center justify-between text-h6">
+                <div>ได้รับแต้ม</div>
+                <div>{{ (selectedreciept.point ?? 0) }} แต้ม</div>
+              </div>
             </template>
+
             <template v-else>
+              <div class="row items-center justify-between text-h6">
+                <div>ได้รับแต้ม</div>
+                <div>{{ (selectedreciept.point ?? 0) }} แต้ม</div>
+              </div>
               <div class="row items-center justify-center q-mt-sm">
                 <q-chip outline color="primary" icon="qr_code_2">ชำระด้วย QR Code</q-chip>
               </div>
@@ -129,17 +177,22 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useRecieptStore } from 'src/stores/recieptStore';
 import type { Reciept } from 'src/Models';
 import type { QTableColumn } from 'quasar';
+import { date } from 'quasar';
 
 const router = useRouter();
 const recieptStore = useRecieptStore();
 const filter = ref('');
 const showReceiptDialog = ref(false);
 const selectedreciept = ref<Reciept | null>(null);
+const dateFilterMode = ref('all');
+const customDateRange = ref();
+
+
 
 const columns: QTableColumn[] = [
 
@@ -198,6 +251,83 @@ function openReceipt(reciept: Reciept) {
 function printReceipt() {
   window.print();
 }
+
+function parseReceiptDate(raw: string): Date | null {
+  // กรณีมีเวลา
+  let d = date.extractDate(raw, 'DD/MM/YYYY HH:mm');
+  if (d) return d;
+
+  // กรณีมีวินาที
+  d = date.extractDate(raw, 'DD/MM/YYYY HH:mm:ss');
+  if (d) return d;
+
+  // กรณีมีแค่วัน
+  d = date.extractDate(raw, 'DD/MM/YYYY');
+  if (d) return d;
+
+  return null;
+}
+
+const filteredReceipts = computed(() => {
+  const mode = dateFilterMode.value;
+  const now = new Date();
+
+  if (mode === 'all') {
+    return recieptStore.reciepts;
+  }
+
+  return recieptStore.reciepts.filter(r => {
+    if (!r.date) return false;
+
+    const rDate = parseReceiptDate(r.date);
+    if (!rDate) return false;
+
+    if (mode === 'today') {
+      return date.isSameDate(rDate, now, 'day');
+    }
+
+    if (mode === 'month') {
+      return date.isSameDate(rDate, now, 'month');
+    }
+
+    if (mode === 'custom' && customDateRange.value) {
+
+      if (typeof customDateRange.value === 'string') {
+        const selected = date.extractDate(customDateRange.value, 'DD/MM/YYYY');
+        return date.isSameDate(rDate, selected, 'day');
+      }
+
+      if (typeof customDateRange.value === 'object') {
+        const from = date.extractDate(customDateRange.value.from, 'DD/MM/YYYY');
+        const to = date.extractDate(customDateRange.value.to, 'DD/MM/YYYY');
+
+        from.setHours(0, 0, 0, 0);
+        to.setHours(23, 59, 59, 999);
+
+        return date.isBetweenDates(rDate, from, to, {
+          inclusiveFrom: true,
+          inclusiveTo: true,
+          onlyDate: true
+        });
+      }
+    }
+
+    return true;
+  });
+});
+
+
+const filteredTotal = computed(() => {
+  return filteredReceipts.value.reduce((sum, item) => sum + item.subTotal, 0);
+});
+
+const filterOptions = [
+  { label: 'แสดงทั้งหมด', value: 'all' },
+  { label: 'วันนี้', value: 'today' },
+  { label: 'เดือนนี้', value: 'month' },
+  { label: 'กำหนดเอง', value: 'custom' }
+];
+
 </script>
 
 <style scoped>
@@ -207,7 +337,6 @@ function printReceipt() {
     display: none !important;
   }
 
-  /* ซ่อน Background ของหน้าเว็บหลัก เวลาพิมพ์ */
   .q-page,
   .container,
   .q-table__container {
@@ -216,7 +345,6 @@ function printReceipt() {
     height: 0;
   }
 
-  /* บังคับให้ Dialog แสดงผลตอนพิมพ์ */
   .q-dialog {
     visibility: visible !important;
     position: absolute;

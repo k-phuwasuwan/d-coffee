@@ -139,9 +139,11 @@ export interface Reciept {
   id: string;
   date: string;
   items: RecieptItem[];
+  promotion?: number;
   subTotal: number;
   discount: number;
   totalAmount: number;
+  point: number;
   paymentMethod: 'cash' | 'qr';
   cashReceived?: number;
   change?: number;

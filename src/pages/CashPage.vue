@@ -430,9 +430,11 @@ function checkout() {
       totalPrice: item.product.price * item.amount,
       size: item.product.size || '-'
     })),
+    promotion: reportSummary.value.discount || 0,
     subTotal: reportSummary.value.subTotal,
     discount: reportSummary.value.discount,
     totalAmount: reportSummary.value.totalAmount,
+    point: reportSummary.value.gainingPoint ?? 0,
     paymentMethod: 'cash',
     cashReceived: reportSummary.value.cashReceived,
     change: reportSummary.value.change,
