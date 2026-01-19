@@ -87,7 +87,7 @@ const linksList: EssentialLinkProps[] = [
   {
     title: 'ตารางกะงาน',
     caption: 'ตารางเวลาพนักงาน',
-    icon: 'article',
+    icon: 'event_note',
     link: '/attendance_page',
     roles: ['Supervisor', 'Manager', 'Employee']
   },

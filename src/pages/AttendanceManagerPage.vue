@@ -1,13 +1,16 @@
 <template>
-  <q-page padding style="background-color: #f5f0e1">
+  <q-page padding class="bg-brown-1">
 
     <div class="q-mb-lg bg-white q-pa-md rounded-borders shadow-1 text-brown-10">
       <div class="row items-center justify-between">
         <div class="col-12 col-md-5">
           <div class="text-h5 text-weight-bold text-brown-9 q-mb-xs row items-center">
-            <q-icon name="article" class="q-mr-sm" /> จัดการกะงาน
+            <q-icon name="article" class="q-mr-md text-brown-8" />
+            <div>
+              จัดการกะงาน
+              <div class="text-caption text-brown-5">จัดการกะงานพนักงานในร้าน D-Coffee</div>
+            </div>
           </div>
-          <div class="text-caption text-brown-5">จัดการกะงานพนักงานในร้าน D-Coffee</div>
         </div>
       </div>
     </div>
@@ -44,7 +47,7 @@
 
   <q-dialog v-model="dialog" persistent>
     <q-card style="min-width: 700px" class="rounded-borders">
-      <q-card-section class="bg-brown-9 text-orange-1 row items-center">
+      <q-card-section class="bg-brown-9 text-white row items-center">
         <div class="text-h6"><q-icon name="calendar_month" class="q-mr-sm" />ตารางงาน: {{ name }}</div>
         <q-space />
         <q-btn icon="close" flat round dense v-close-popup />
@@ -122,8 +125,8 @@
 
       <q-separator color="grey-3" />
 
-      <q-card-actions align="right" class="q-pa-md bg-grey-1">
-        <q-btn flat label="ยกเลิก" color="grey-7" v-close-popup />
+      <q-card-actions align="left" class="q-pa-md bg-grey-1">
+          <q-btn flat label="ปิดหน้าต่าง" color="brown-8" v-close-popup />
         <q-space />
         <q-btn outline label="ลบตารางงาน" color="red-4" icon="delete" :disable="selectedSelections.length === 0"
           @click="deleteMonthlyAttendance" />
@@ -135,7 +138,7 @@
 
   <q-dialog v-model="otDialog" persistent>
     <q-card style="min-width: 400px" class="rounded-borders">
-      <q-card-section class="bg-orange-9 text-white row items-center">
+      <q-card-section class="bg-brown-9 text-white row items-center">
         <div class="text-h6"><q-icon name="more_time" class="q-mr-sm" />เพิ่มโอที (OT)</div>
         <q-space />
         <q-btn icon="close" flat round dense v-close-popup />
@@ -176,8 +179,8 @@
       </q-card-section>
 
       <q-card-actions align="right" class="q-pa-md bg-grey-1">
-        <q-btn flat label="ยกเลิก" color="grey" v-close-popup />
-        <q-btn unelevated color="orange-9" label="บันทึกโอที" icon="save" @click="saveOnlyOT" :disable="!otDate" />
+          <q-btn flat label="ปิดหน้าต่าง" color="brown-8" v-close-popup />
+        <q-btn unelevated color="brown-9" label="บันทึกโอที" icon="save" @click="saveOnlyOT" :disable="!otDate" />
       </q-card-actions>
     </q-card>
   </q-dialog>

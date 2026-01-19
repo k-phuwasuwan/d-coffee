@@ -1,106 +1,167 @@
 <template>
+  <q-page padding class="bg-brown-1">
 
-
-  <!-- start box menu -->
-  <div class="q-mb-lg bg-white q-pa-md rounded-borders shadow-1">
-    <!-- start box  text user name , search bar , add button -->
-    <div class="row items-center q-mb-md justify-between">
-      <!-- start text user name -->
-      <div class="col-12 col-md-5">
-        <div class="text-h6 text-primary q-mb-xs">ตารางกะงาน</div>
-        <div class="text-caption text-grey-7">จัดการตารางกะงานพนักงานในร้าน D-Coffee</div>
-
-        <q-separator class="q-mb-md" /> <!-- ------------------------------------------ -->
-
-
-      </div>
-      <!-- end text user name  -->
-
-    </div>
-
-    <div class="row items-center q-gutter-sm q-mb-lg">
-      <q-btn flat round icon="chevron_left" @click="prevMonth" />
-      <div class="text-h6 text-capitalize">{{ currentMonthYear }}</div>
-      <q-btn flat round icon="chevron_right" @click="nextMonth" />
-      <q-space />
-      <div class="row q-gutter-x-lg text-subtitle1 gt-xs">
-        <div class="row items-center">
-          <q-badge is-dot color="primary" class="q-mr-sm" style="width: 12px; height: 12px;" />
-          <span class="text-weight-medium">กะเช้า (07:00 - 16:00 น.)</span>
-        </div>
-
-        <div class="row items-center">
-          <q-badge is-dot color="orange" class="q-mr-sm" style="width: 12px; height: 12px;" />
-          <span class="text-weight-medium">กะเย็น (15:00 - 22:00 น.)</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- end box user name , search bar , add button -->
-  </div>
-
-
-  <div class="q-pa-md">
-    <div class="calendar-grid">
-      <div v-for="day in daysOfWeek" :key="day" class="text-center text-weight-bold q-pb-sm text-grey-7">
-        {{ day }}
-      </div>
-
-      <q-card flat bordered v-for="(dateObj, index) in calendarDays" :key="index" class="calendar-day"
-        :class="{ 'bg-grey-2': !dateObj.currentMonth }">
-        <div class="q-pa-xs text-right text-caption"
-          :class="dateObj.isToday ? 'text-blue text-weight-bolder' : 'text-grey-7'">
-          {{ dateObj.dayNumber }}
-        </div>
-
-        <div class="q-gutter-y-xs q-pa-xs">
-          <div v-for="shift in getShiftsForDate(dateObj.fullDate)" :key="shift.userId + shift.date">
-            <q-badge :color="getShiftColor(shift.shiftName)" class="full-width cursor-pointer q-py-xs"
-              @click="openShiftDetail(shift)">
-              <div class="ellipsis text-weight-medium">{{ getMemberName(shift.userId) }}
-                <q-badge v-if="shift.ot > 0" color="white" text-color="black" size="xs" class="q-ml-xs text-bold">
-                  OT {{ shift.ot }} ชม.
-                </q-badge>
-              </div>
-            </q-badge>
+    <div class="q-mb-md bg-white q-pa-md rounded-borders shadow-2 text-brown-10">
+      <div class="row items-center justify-between">
+        <div class="col-12 col-md-5">
+          <div class="text-h5 text-weight-bold row items-center">
+            <q-icon name="event_note" class="q-mr-md text-brown-8" />
+            <div>
+              ตารางกะงาน
+              <div class="text-caption text-grey-7 text-weight-regular">จัดการตารางกะงานพนักงานร้าน D-Coffee</div>
+            </div>
           </div>
         </div>
-      </q-card>
+      </div>
     </div>
 
-    <q-dialog v-model="showDialog">
-      <q-card style="min-width: 300px" v-if="selectedShift">
-        <q-card-section class="bg-primary text-white row items-center">
-          <div class="text-h6">รายละเอียดการทำงาน</div>
+    <q-card class="shadow-2 rounded-borders bg-white q-mb-md">
+      <!-- start  calendar title -->
+      <q-card-section>
+        <div class="row items-center justify-between q-gutter-y-sm">
+
+          <div class="row items-center bg-brown-7 rounded-borders q-pa-xs">
+            <q-btn flat round color="white" icon="chevron_left" @click="prevMonth" />
+            <div class="text-h6 text-capitalize text-white q-px-md text-weight-bold"
+              style="min-width: 180px; text-align: center;">
+              {{ currentMonthYear }}
+            </div>
+            <q-btn flat round color="white" icon="chevron_right" @click="nextMonth" />
+          </div>
+
+          <div class="row q-gutter-x-lg text-subtitle2 gt-xs">
+            <div class="row items-center bg-orange-1 q-px-sm q-py-xs rounded-borders text-orange-9">
+              <q-badge rounded color="orange-6" class="q-mr-sm shadow-1" />
+              <span>กะเช้า (07:00 - 16:00)</span>
+            </div>
+
+            <div class="row items-center bg-light-blue-1 q-px-sm q-py-xs rounded-borders text-brown-9">
+              <q-badge rounded color="light-blue-9" class="q-mr-sm shadow-1" />
+              <span>กะเย็น (15:00 - 22:00)</span>
+            </div>
+          </div>
+        </div>
+      </q-card-section>
+      <!-- end  calendar title -->
+
+      <q-separator color="grey-3" />
+
+      <q-card-section class="q-pa-md">
+        <div class="calendar-grid">
+          <div v-for="day in daysOfWeek" :key="day"
+            class="text-center text-weight-bold q-pb-sm text-white bg-brown-7 rounded-borders q-py-xs">
+            {{ day }}
+          </div>
+
+          <!-- start day in calendar -->
+          <div v-for="(dateObj, index) in calendarDays" :key="index"
+            class="calendar-day relative-position transition-generic" :class="{
+              'bg-grey-1 text-grey-5': !dateObj.currentMonth,
+              'bg-white text-brown-9': dateObj.currentMonth
+            }">
+            <!-- end day in calendar -->
+
+            <!-- start number to day -->
+            <div class="row justify-end q-pa-xs">
+              <div class="text-caption text-weight-bold q-pa-xs rounded-borders"
+                :class="dateObj.isToday ? 'bg-orange-9 text-white shadow-1' : ''"
+                style="min-width: 24px; text-align: center;">
+                {{ dateObj.dayNumber }}
+              </div>
+            </div>
+            <!-- end number to day -->
+
+            <!-- start  -->
+            <div class="q-gutter-y-xs q-px-xs scroll" style="max-height: 85px;">
+              <div v-for="shift in getShiftsForDate(dateObj.fullDate)" :key="shift.userId + shift.date">
+                <q-badge :color="getShiftColor(shift.shiftName)"
+                  class="full-width cursor-pointer q-py-xs shadow-1 hover-scale" @click="openShiftDetail(shift)">
+                  <div class="row items-center no-wrap full-width">
+                    <q-icon :name="shift.shiftName === 'กะเช้า' ? 'wb_sunny' : 'dark_mode'" size="xs" class="q-mr-xs" />
+                    <div class="ellipsis text-weight-medium col">{{ getMemberName(shift.userId) }}</div>
+                    <q-badge v-if="shift.ot > 0" color="white" text-color="red-9" size="xs"
+                      class="q-ml-xs text-bold shadow-sm">
+                      +{{ shift.ot }}
+                    </q-badge>
+                  </div>
+                </q-badge>
+              </div>
+            </div>
+            <!-- end  -->
+          </div>
+        </div>
+      </q-card-section>
+    </q-card>
+
+    <q-dialog v-model="showDialog" transition-show="scale" transition-hide="scale">
+      <q-card style="min-width: 350px" class="rounded-borders" v-if="selectedShift">
+        <q-card-section class="bg-brown-9 text-white row items-center">
+          <div class="text-h6">รายละเอียดงาน</div>
           <q-space />
-          <!-- <q-btn icon="close" flat round dense v-close-popup /> -->
+          <q-btn icon="close" flat round dense v-close-popup text-color="white" />
         </q-card-section>
 
         <q-card-section class="q-pt-md">
-          <div class="text-subtitle1 text-weight-bold text-primary">
+          <div class="text-h6 text-weight-bold text-brown-9 q-mb-xs row items-center">
             {{ getMemberName(selectedShift?.userId ?? 0) }}
           </div>
-          <div class="text-body2">วันที่: {{ selectedShift?.date }}</div>
-          <div class="text-body2">ช่วงเวลา: {{ selectedShift?.shiftName }}</div>
-          <div class="text-body2">เวลาทำงาน: {{ selectedShift?.startTime }}/{{ getBaseEndTime(selectedShift?.shiftName)
-            }}
-            น.
+
+          <q-list dense>
+            <q-item class="q-px-none">
+              <q-item-section avatar><q-icon name="event" color="brown-5" /></q-item-section>
+              <q-item-section>
+                <q-item-label caption>วันที่</q-item-label>
+                <q-item-label class="text-body1">{{ selectedShift?.date }}</q-item-label>
+              </q-item-section>
+            </q-item>
+
+            <q-item class="q-px-none">
+              <q-item-section avatar>
+                <q-icon :name="selectedShift?.shiftName === 'กะเช้า' ? 'wb_sunny' : 'dark_mode'"
+                  :color="selectedShift?.shiftName === 'กะเช้า' ? 'orange-5' : 'light-blue-9'" />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label caption>ช่วงเวลา</q-item-label>
+                <q-item-label class="text-body1">{{ selectedShift?.shiftName }}</q-item-label>
+              </q-item-section>
+            </q-item>
+
+            <q-item class="q-px-none">
+              <q-item-section avatar><q-icon name="schedule" color="brown-5" /></q-item-section>
+              <q-item-section>
+                <q-item-label caption>เวลาทำงานปกติ</q-item-label>
+                <q-item-label class="text-body1">
+                  {{ selectedShift?.startTime }} - {{ getBaseEndTime(selectedShift?.shiftName) }} น.
+                </q-item-label>
+              </q-item-section>
+            </q-item>
+          </q-list>
+
+          <q-separator class="q-my-md" />
+
+          <div v-if="selectedShift && selectedShift.ot > 0" class="q-pa-md bg-orange-1 rounded-borders border-orange">
+            <div class="row items-center justify-between">
+              <div class="text-orange-9 text-weight-bold">OT เพิ่มเติม</div>
+              <div class="text-h6 text-orange-10">+{{ selectedShift.ot }} ชม.</div>
+            </div>
+            <div class="text-subtitle2 text-brown-8 q-mt-sm text-right">
+              เลิกงานจริง: <span class="text-weight-bolder">{{ calculateFinalTime(selectedShift.shiftName,
+                selectedShift.ot) }} น.</span>
+            </div>
           </div>
 
-          <div v-if="selectedShift && selectedShift.ot > 0" class="q-mt-md q-pa-sm bg-orange-1 rounded-borders">
-            <div class="text-orange-10 text-weight-bold">OT เพิ่มเติม: {{ selectedShift.ot }} ชม.</div>
-            <div class="text-h6 text-orange-10">สรุปเลิกงาน: {{ calculateFinalTime(selectedShift.shiftName,
-              selectedShift.ot) }} น.</div>
+          <div v-else class="text-center q-pa-sm bg-grey-2 rounded-borders text-grey-7">
+            ไม่มีรายการ OT ในวันนี้
           </div>
-          <div v-else class="text-body2 q-mt-md text-grey">เลิกงานเวลาปกติ: {{ selectedShift?.endTime }} น.</div>
+
         </q-card-section>
 
-        <q-card-actions align="right">
-          <q-btn flat label="ปิดหน้าต่าง" color="primary" v-close-popup />
+        <q-card-actions align="right" class="bg-grey-1">
+          <q-btn flat label="ปิดหน้าต่าง" color="brown-8" v-close-popup />
         </q-card-actions>
       </q-card>
     </q-dialog>
-  </div>
+  </q-page>
 </template>
 
 <script setup lang="ts">
@@ -110,7 +171,6 @@ import { useAttendanceStore } from 'src/stores/attendanceStore';
 import { useUserStore } from 'src/stores/user-store';
 import { type Attendance } from 'src/Models';
 
-// const $q = useQuasar();
 const attendanceStore = useAttendanceStore();
 const userStore = useUserStore();
 
@@ -120,7 +180,6 @@ const selectedShift = ref<Attendance | null>(null);
 
 const daysOfWeek = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
 
-// ดึงชื่อพนักงานจาก UserStore
 const getMemberName = (userId: number) => {
   return userStore.users.find(u => u.id === userId)?.name || 'Unknown';
 };
@@ -136,7 +195,7 @@ const getShiftsForDate = (dayStr: string) => {
 };
 
 const getShiftColor = (shiftName: string) => {
-  return shiftName === 'กะเช้า' ? 'primary' : 'orange';
+  return shiftName === 'กะเช้า' ? 'orange-6' : 'light-blue-9';
 };
 
 const currentMonthYear = computed(() => date.formatDate(currentDate.value, 'MMMM YYYY'));
@@ -168,16 +227,14 @@ const openShiftDetail = (shift: Attendance) => {
 };
 
 const calculateFinalTime = (shiftName: string | undefined, ot: number) => {
-  // 1. กำหนดเวลาเลิกงานพื้นฐานเป็นตัวเลข
+
   let baseHour = 0;
   if (shiftName === 'กะเช้า') baseHour = 16;
   else if (shiftName === 'กะเย็น') baseHour = 22;
   else return '--:--';
 
-  // 2. นำเวลาพื้นฐาน + OT และใช้ % 24 เพื่อจัดการกรณีเกินเที่ยงคืน
   const finalHour = (baseHour + ot) % 24;
 
-  // 3. จัดรูปแบบให้เป็น 01:00 หรือ 18:00
   return `${String(finalHour).padStart(2, '0')}:00`;
 };
 
@@ -189,33 +246,25 @@ const prevMonth = () => { currentDate.value = date.subtractFromDate(currentDate.
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
+  gap: 1px;
+  background-color: #e0e0e0;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  overflow: hidden;
 }
 
 .calendar-day {
   min-height: 120px;
+  background-color: white;
+  display: flex;
+  flex-direction: column;
 }
 
-/*Med*/
-.page-header {
-  background: linear-gradient(180deg,
-      #fffaf5,
-      #f3e7d7);
-  border-radius: 18px;
-  /* padding: 18px 22px; */
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+.hover-scale:hover {
+  transform: scale(1.02);
 }
 
-.page-title {
-  font-size: 30px;
-  font-weight: 700;
-  color: #4b2e1f;
-  letter-spacing: 0.3px;
-}
-
-.page-subtitle {
-  font-size: 25px;
-  color: #8a6d55;
-  margin-top: 2px;
+.border-orange {
+  border: 1px solid #ffcc80;
 }
 </style>
