@@ -50,7 +50,6 @@ const emit = defineEmits<{
   border-radius: 16px;
   background: transparent;
   overflow: visible;
-
   box-shadow: 0 6px 18px rgba(50, 40, 30, 0.06);
   transition: transform .18s ease, box-shadow .18s ease;
   cursor: pointer;
@@ -86,7 +85,7 @@ const emit = defineEmits<{
 }
 
 .color {
-  background: #f8beaf;
+  background: #fffaf5;
 }
 
 .product-img {
@@ -126,5 +125,14 @@ const emit = defineEmits<{
   color: white;
   font-weight: bold;
   z-index: 2;
+}
+
+.product-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  border-radius: 20px;
+  z-index: 0;
 }
 </style>

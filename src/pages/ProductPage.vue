@@ -65,7 +65,8 @@
           </div>
           <div> <q-card-actions align="center">
               <q-btn flat label="close" v-close-popup @click="closeDialog" />
-            </q-card-actions></div>
+            </q-card-actions>
+          </div>
 
 
 
@@ -178,7 +179,7 @@ function closeDialog() {
 }
 
 .category-item.active {
-  background: #f8beaf;
+  background: #6f4e37;
   color: white;
   font-weight: 500;
 }
@@ -190,9 +191,7 @@ function closeDialog() {
 }
 
 
-.bg-soft-gray {
-  background-color: #f5f5f5;
-}
+
 
 .page-root {
   height: 100vh;
