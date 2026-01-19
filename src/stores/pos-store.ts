@@ -29,19 +29,25 @@ export const usePosStore = defineStore('pos', () => {
     productItems.value = productItems.value.filter((it) => !(it.isFree && it.promoId === promoId));
   }
   function applyBuyXGetYPromotions() {
-    const promos = promotionStore.promotions.filter((p) => p.active && p.type === 'BUY_X_GET_Y');
+    const promos = promotionStore.promotions.filter(
+      (p) => p.active && p.type === 'BUY_X_GET_Y',
+    );
 
     promos.forEach((promo) => {
       // ลบของแถมเก่าก่อน
       clearFreeItemsByPromo(promo.id);
 
-      // ถ้าซื้อไม่ครบ → ไม่แถม
+      // ซื้อไม่ครบ → ไม่แถม
       if (!hasBuyItems(promo.buyProductIds)) return;
 
       // เพิ่มของแถม
       promo.freeProductIds.forEach((freeId) => {
         const product = productStore.products.find((p) => p.id === freeId);
         if (!product) return;
+
+        // ⭐ ถ้าผู้ใช้เคยลบของแถมนี้ → ไม่เพิ่ม
+        const key = `${promo.id}-${freeId}`;
+        if (rejectedFreeItems.value.has(key)) return;
 
         productItems.value.push({
           id: lastProductItemId.value++,
@@ -53,7 +59,8 @@ export const usePosStore = defineStore('pos', () => {
       });
     });
   }
-  /////////////////////////////////////////////////////////////////โช
+
+  /////////////////////////////////////////////////////////////////โช kenมาแก้อีกทีla
 
   const productItems = ref<ProductItem[]>([]);
   const lastProductItemId = ref(1);
@@ -69,6 +76,7 @@ export const usePosStore = defineStore('pos', () => {
   const showSizeDialog = ref(false);
   const discount = ref(0);
   const appliedPromotion = ref<Promotion | null>(null);
+  const rejectedFreeItems = ref<Set<string>>(new Set());
 
   const totalItems = computed(() => {
     return productItems.value.reduce((acc, it) => acc + it.amount, 0);
@@ -106,8 +114,12 @@ export const usePosStore = defineStore('pos', () => {
 
       productItems.value.push({ id: lastProductItemId.value++, product: variant, amount: 1 });
     }
+
+    // ⭐ เพิ่ม 2 บรรทัดนี้
+    rejectedFreeItems.value.clear();
     applyBuyXGetYPromotions();
   }
+
 
   function selectProduct(product: Product) {
     if (product.prices) {
@@ -121,19 +133,25 @@ export const usePosStore = defineStore('pos', () => {
 
   function chooseSizeAndAdd(sizeKey: 'S' | 'M' | 'L') {
     if (!selectedProduct.value) return;
+
     const price = selectedProduct.value.prices
       ? selectedProduct.value.prices[sizeKey]
       : selectedProduct.value.price;
+
     const label = sizeKey === 'S' ? 'Small' : sizeKey === 'M' ? 'Medium' : 'Large';
+
     addToCart(selectedProduct.value, label, price);
+
     showSizeDialog.value = false;
     selectedProduct.value = null;
     selectedSize.value = null;
   }
 
+
   function increase(itemId: number) {
     const it = productItems.value.find((x) => x.id === itemId);
     if (it) it.amount++;
+    rejectedFreeItems.value.clear();
     applyBuyXGetYPromotions();
   }
 
@@ -142,12 +160,21 @@ export const usePosStore = defineStore('pos', () => {
     if (!it) return;
     if (it.amount > 1) it.amount--;
     else removeItem(itemId);
+    rejectedFreeItems.value.clear();
     applyBuyXGetYPromotions();
   }
 
   function removeItem(itemId: number) {
+    const item = productItems.value.find((it) => it.id === itemId);
+    if (!item) return;
+
+    // ⭐ ถ้าเป็นของแถม → จำว่าผู้ใช้ไม่เอาชิ้นนี้
+    if (item.isFree && item.promoId) {
+      const key = `${item.promoId}-${item.product.id}`;
+      rejectedFreeItems.value.add(key);
+    }
+
     productItems.value = productItems.value.filter((it) => it.id !== itemId);
-    applyBuyXGetYPromotions();
   }
 
   function clearCart() {
