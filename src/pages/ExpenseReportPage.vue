@@ -84,9 +84,9 @@
 
         <template v-slot:body-cell-bill="props">
           <q-td :props="props" align="center">
-            <q-btn v-if="props.row.category === 'วัตถุดิบ' || props.row.category === 'เงินเดือน'" flat round
-              color="brown-7" icon="visibility" size="sm" @click="viewOrderDetails(props.row.id, props.row.category)">
-              <q-tooltip>ดูรายละเอียดบิล</q-tooltip>
+            <q-btn flat round color="brown-7" icon="visibility" size="sm"
+              @click="viewOrderDetails(props.row.id, props.row.category)">
+              <q-tooltip>ดูรายละเอียดบิล/หลักฐาน</q-tooltip>
             </q-btn>
           </q-td>
         </template>
@@ -120,6 +120,19 @@
 
           <q-select outlined v-model="formData.category" :options="['ค่าน้ำ', 'ค่าไฟ', 'ค่าเช่า', 'อื่นๆ']"
             label="หมวดหมู่รายจ่าย" color="brown-7" />
+
+          <q-file outlined v-model="imageFile" label="แนบหลักฐาน / ใบเสร็จ" accept=".jpg, image/*" color="brown-7"
+            @update:model-value="handleImageUpload">
+            <template v-slot:prepend>
+              <q-icon name="attach_file" />
+            </template>
+          </q-file>
+
+          <div v-if="imagePreview" class="q-mt-md text-center">
+            <q-img :src="imagePreview" style="max-width: 200px; border-radius: 8px;" />
+            <q-btn flat color="red" icon="delete" label="ลบรูป" @click="clearImage" size="sm" />
+          </div>
+
           <q-input outlined v-model="formData.description" label="รายละเอียด / หมายเหตุ" color="brown-7" />
           <q-input outlined v-model.number="formData.amount" type="number" label="จำนวนเงินสุทธิ" suffix="฿"
             color="brown-7" class="text-h6" />
@@ -237,16 +250,45 @@
         </q-card-actions>
       </q-card>
     </q-dialog>
+
+    <!-- dialog image -->
+
+    <q-dialog v-model="showImageDialog">
+      <q-card style="width: 500px; max-width: 90vw;">
+        <q-card-section class="row items-center q-pb-none">
+          <div class="text-h6">หลักฐานรายจ่าย</div>
+          <q-space />
+          <q-btn icon="close" flat round dense v-close-popup />
+        </q-card-section>
+
+        <q-card-section class="text-center">
+          <q-img :src="selectedImageUrl" class="rounded-borders" spinner-color="brown-7" />
+        </q-card-section>
+
+        <q-card-actions align="right">
+          <q-btn flat label="ปิด" color="primary" v-close-popup />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
+
   </q-page>
 </template>
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { useBuyinInStore } from 'src/stores/buyingIngrediantStore';
-import { type QTableColumn } from 'quasar';
+import { useQuasar, type QTableColumn } from 'quasar';
 import { date } from 'quasar';
 import type { BuyIngrediantHistory } from 'src/Models';
 import { type SalaryRow, useSalaryStore } from 'src/stores/salaryStore';
+const $q = useQuasar();
+
+// dialog bill image
+const showImageDialog = ref(false);
+const selectedImageUrl = ref('');
+// image funtion
+const imageFile = ref<File | null>(null);
+const imagePreview = ref<string | null>(null);
 
 const showDialog = ref(false);
 
@@ -260,6 +302,23 @@ const columns: QTableColumn[] = [
   { name: 'bill', label: 'บิล', field: 'bill', align: 'center' },
 ];
 
+// image funtoin
+
+const handleImageUpload = (file: File) => {
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      imagePreview.value = e.target?.result as string;
+    };
+    reader.readAsDataURL(file);
+  }
+};
+
+const clearImage = () => {
+  imageFile.value = null;
+  imagePreview.value = null;
+};
+
 // ----dialog----
 const formData = ref({
   date: new Date().toLocaleDateString('th-TH'), // วันที่ปัจจุบัน
@@ -269,20 +328,28 @@ const formData = ref({
 });
 
 const addExpense = () => {
-  if (formData.value.amount <= 0 || !formData.value.description) return;
+  if (formData.value.amount <= 0 || !formData.value.description) {
+    $q.notify({ message: 'กรุณากรอกข้อมูลให้ครบถ้วน', color: 'negative', position: 'top' });
+    return;
+  }
+  if (!imagePreview.value && !imageFile.value) {
+    $q.notify({ message: 'กรุณาแนบหลักฐาน', color: 'negative', position: 'top' });
+    return;
+  }
 
   const newItem = {
     id: Date.now(),
     date: formData.value.date,
     category: formData.value.category,
     description: formData.value.description,
-    amount: formData.value.amount
+    amount: formData.value.amount,
+    image: imagePreview.value ?? ''
   };
-
   buyInStore.addOtherExpense(newItem);
 
   showDialog.value = false;
   resetForm();
+  clearImage();
 };
 
 const resetForm = () => {
@@ -411,6 +478,18 @@ const viewOrderDetails = (combinedId: string | number, category: string) => {
       showSalaryBillDialog.value = true; // เปิด Dialog บิลเงินเดือน
     }
   }
+  else {
+    // สำหรับหมวด ค่าน้ำ ค่าไฟ อื่นๆ
+    const otherId = Number(idStr.replace('other-', ''));
+    const found = buyInStore.otherExpenses.find(item => item.id === otherId);
+    if (found && found.image) {
+      selectedImageUrl.value = found.image;
+      showImageDialog.value = true;
+    } else {
+      // แจ้งเตือนกรณีไม่มีรูป
+      $q.notify({ message: 'ไม่มีหลักฐานรูปภาพประกอบ', color: 'negative' });
+    }
+  }
 };
 
 const formatDateTh = (d: string) => {
@@ -418,10 +497,7 @@ const formatDateTh = (d: string) => {
   return new Date(d).toLocaleString('th-TH');
 };
 
-
-
 const printReport = () => window.print();
-
 
 </script>
 

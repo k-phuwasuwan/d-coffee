@@ -9,6 +9,7 @@ export interface OtherExpense {
   category: string;
   description: string;
   amount: number;
+  image?: string;
 }
 
 export const useBuyinInStore = defineStore('purchase', {
@@ -31,7 +32,14 @@ export const useBuyinInStore = defineStore('purchase', {
       status: 'สำเร็จ',
       buyerName: 'Pun'
     },] as BuyIngrediantHistory[],
-    otherExpenses: [] as OtherExpense[],
+    otherExpenses: [{
+      id: 1,
+      date: '20/05/2026',
+      category: 'ค่าน้ำ',
+      description: 'ค่าน้ำรอบเดือน พฤษภาคม 2569',
+      amount: 200,
+      image: 'expenseBill1.png'
+    }] as OtherExpense[],
   }),
 
 
