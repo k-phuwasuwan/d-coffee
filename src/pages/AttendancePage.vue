@@ -1,7 +1,7 @@
 <template>
-  <q-page padding class="bg-brown-1">
+  <q-page padding class="bg-page">
 
-    <div class="q-mb-md bg-white q-pa-md rounded-borders shadow-2 text-brown-10">
+    <div class="q-mb-md q-pa-md page-header">
       <div class="row items-center justify-between">
         <div class="col-12 col-md-5">
           <div class="text-h5 text-weight-bold row items-center">
@@ -9,13 +9,16 @@
             <div>
               จัดการกะงาน
               <div class="text-caption text-grey-7 text-weight-regular">จัดการตารางกะงานพนักงานร้าน D-Coffee</div>
+            <div class="page-title">
+              ตารางกะงาน
+              <div class="page-description">จัดการตารางกะงานพนักงานร้าน D-Coffee</div>
             </div>
           </div>
         </div>
       </div>
     </div>
 
-    <q-card class="shadow-2 rounded-borders bg-white q-mb-md">
+    <q-card class="shadow-2 q-mb-md calendar " >
       <!-- start  calendar title -->
       <q-card-section>
         <div class="row items-center justify-between q-gutter-y-sm">
@@ -243,6 +246,34 @@ const prevMonth = () => { currentDate.value = date.subtractFromDate(currentDate.
 </script>
 
 <style scoped>
+
+.bg-page {
+  background-color: #e2cfac;
+}
+
+.page-header {
+  background: #f8f1e7;
+  border-radius: 16px;
+  padding: 16px 20px;
+}
+
+.page-title {
+  font-size: 22px;
+  font-weight: 600;
+  color: #4e342e;
+}
+
+.page-description {
+  font-size: 14px;
+  color: #7b5e57;
+}
+
+.calendar {
+  margin-top: 16px;
+  border-radius: 16px;
+  background: #fffaf3;
+}
+
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
