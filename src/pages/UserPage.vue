@@ -195,7 +195,7 @@
     <!-- end dialog add user -->
 
     <!-- start table -->
-    <q-table flat bordered style="border-radius: 18px; overflow: hidden; "
+    <q-table flat bordered style="border-radius: 18px; overflow: hidden;"
       table-header-style="background-color: #6f4e37; color: white;"
       :columns="columns" :rows="filteredUsers" :filter="stockStore.filter"
       :filter-method="stockStore.filterByName"
