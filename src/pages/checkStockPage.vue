@@ -42,9 +42,9 @@
         <!-- รายการเบิกใช้งาน -->
         <div class="col-12 col-md-6">
           <q-card class="cart-card shadow-2" flat bordered style="border-radius: 18px;">
-            <q-card-section class="row items-center justify-between bg-grey-1">
-              <div class="text-h5 text-brown-7 text-bold">รายการเบิกใช้งาน</div>
-              <q-btn size="sm" dense flat round icon="delete_sweep" color="grey-7" @click="clearAll"
+            <q-card-section class="row items-center justify-between bg-brown-7">
+              <div class="text-h5 text-white text-bold">รายการเบิกใช้งาน</div>
+              <q-btn size="sm" dense flat round icon="delete_sweep" color="white" @click="clearAll"
                 title="ล้างทั้งหมด" />
             </q-card-section>
 
@@ -119,7 +119,7 @@
         </q-card>
 
         <q-table :rows="stockStore.history" :columns="historyColumns" row-key="id" flat bordered
-          table-header-class="bg-primary text-white shadow-2" class="coffee-table">
+          table-header-class="bg-primary text-white shadow-2" class="coffee-table" style="border-radius: 18px;">
           <template v-slot:body="props">
             <q-tr :props="props">
               <q-td v-for="col in props.cols" :key="col.name" :props="props">
@@ -174,7 +174,7 @@
     <!-- ใบเสร็จ -->
     <q-dialog v-model="showReport" persistent>
       <q-card style="width: 450px; border-radius: 18px;">
-        <q-card-section class="bg-primary text-white row items-center no-print">
+        <q-card-section class="bg-brown-7 text-white row items-center no-print">
           <div class="text-h6 ">บันทึกสำเร็จ</div>
           <q-space />
           <q-btn icon="close" flat round dense v-close-popup />
@@ -211,7 +211,7 @@
         </q-card-section>
 
         <q-card-actions align="center" class="no-print q-pb-lg">
-          <q-btn unelevated color="primary" icon="print" label="พิมพ์ใบเบิก" @click="printReport" class="q-px-lg" />
+          <q-btn unelevated color="brown-7" icon="print" label="พิมพ์ใบเบิก" @click="printReport" class="q-px-lg" />
           <q-btn flat color="primary" label="ปิดหน้าต่าง" v-close-popup />
         </q-card-actions>
       </q-card>
