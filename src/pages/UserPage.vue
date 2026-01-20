@@ -1,28 +1,32 @@
 <template>
   <!-- start page -->
-  <q-page padding>
+  <q-page padding style="background-color: #e2cfac">
     <!-- start box menu -->
-    <div class="q-mb-lg bg-white q-pa-md rounded-borders shadow-1">
+    <div class="q-mb-lg bg-white q-pa-md rounded-borders shadow-1 page-header">
       <!-- start box  text user name , search bar , add button -->
       <div class="row items-center q-mb-md justify-between">
         <!-- start text user name -->
         <div class="col-12 col-md-5">
-          <div class="text-h6 text-primary q-mb-xs">รายชื่อพนักงาน</div>
-          <div class="text-caption text-grey-7">จัดการข้อมูลพนักงานในร้าน D-Coffee</div>
+          <div class="row items-center">
+            <q-icon name="assignment_ind" size="30px" class="q-mr-md text-brown-8" />
+            <div>
+              <div class="page-title">รายชื่อพนักงาน</div>
+              <div class="page-subtitle">จัดการข้อมูลพนักงานในร้าน D-Coffee</div>
+            </div>
+          </div>
         </div>
         <!-- end text user name  -->
 
         <!-- start box search bar , add button -->
         <div class="col-12 col-md-5 text-right row justify-end q-gutter-sm">
           <!-- start search bar -->
-          <q-input outlined dense rounded v-model="stockStore.filter" placeholder="ค้นหาชื่อ..."
-            style="min-width: 200px;">
+          <q-input outlined dense rounded style="min-width: 200px;" color="brown-7" v-model="stockStore.filter" placeholder="ค้นหาชื่อพนักงาน">
             <template v-slot:prepend><q-icon name="search" /></template>
           </q-input>
           <!-- end search bar -->
 
           <!-- start add button -->
-          <q-btn color="primary" icon="add" label="เพิ่มพนักงาน" unelevated rounded @click="dialog = true" />
+          <q-btn class="bg-brown-6" color="primary" icon="add" label="เพิ่มพนักงาน" unelevated rounded @click="dialog = true" />
           <!-- end add button -->
         </div>
         <!-- end box search bar , add button -->
@@ -37,7 +41,7 @@
         <div class="col-12 col-md-auto">
           <q-icon name="filter_alt" color="" class="q-mr-sm" size="xs" />
           <span class="text-grey-7 q-mr-sm text-caption text-weight-bold">ตำแหน่ง : </span>
-          <q-btn-toggle v-model="filterRole" rounded unelevated toggle-color="primary" color="grey-3"
+          <q-btn-toggle v-model="filterRole" rounded unelevated toggle-color="brown-6" color="grey-3"
             text-color="grey-8" :options="[
               { label: 'ทั้งหมด', value: null },
               { label: 'Manager', value: 'Manager' },
@@ -50,7 +54,7 @@
         <!-- start box status -->
         <div class="col-12 col-md-auto">
           <span class="text-grey-7 q-mr-sm text-caption text-weight-bold">สถานะ : </span>
-          <q-btn-toggle v-model="filterStatus" rounded unelevated toggle-color="primary" color="grey-3"
+          <q-btn-toggle v-model="filterStatus" rounded unelevated toggle-color="brown-6" color="grey-3"
             text-color="grey-8" :options="[
               { label: 'ทั้งหมด', value: null },
               { label: 'Working', value: 'Working' },
@@ -191,16 +195,18 @@
     <!-- end dialog add user -->
 
     <!-- start table -->
-    <q-table dense :columns="columns" :rows="filteredUsers" :filter="stockStore.filter"
-      table-header-class="bg-primary text-white" :filter-method="stockStore.filterByName"
-      v-model:pagination="stockStore.pagination" :rows-per-page-options="[0]" style="height: 450px;" row-key="id">
+    <q-table flat bordered style="border-radius: 18px; overflow: hidden; "
+      table-header-style="background-color: #6f4e37; color: white;"
+      :columns="columns" :rows="filteredUsers" :filter="stockStore.filter"
+      :filter-method="stockStore.filterByName"
+      v-model:pagination="stockStore.pagination" :rows-per-page-options="[0]" row-key="id">
 
       <!-- start template dropdown -->
       <template v-slot:body="props">
         <!-- start tr table -->
         <!-- class="hover-effect" เผื่อไว้ใช้เปลี่ยนสีตารางตอนชี้ -->
         <q-tr :props="props">
-          <q-td v-for="col in props.cols" :key="col.name" :props="props">
+          <q-td v-for="col in props.cols" :key="col.name" :props="props" class="text-black">
             <!-- start operation dropdown , condition -->
             <template v-if="col.name === 'expand'">
               <q-btn dense round flat :icon="expanded.has(props.row.id) ? 'keyboard_arrow_up' : 'keyboard_arrow_down'"
@@ -227,7 +233,7 @@
         <!-- start dropdown table -->
         <q-tr v-if="expanded.has(props.row.id)" :props="props">
           <!-- start td table -->
-          <q-td :colspan="columns.length" class="bg-grey-2">
+          <q-td :colspan="columns.length" class="bg-grey-3">
             <!-- start class dropdown table -->
             <!-- <div class="row q-pa-sm item-start q-gutter-md"> -->
             <div class="row q-pa-sm justify-center q-gutter-md">
@@ -273,13 +279,13 @@
                   <!-- start box status (detail) -->
                   <div>
                     <strong>Role : </strong>
-                    <q-chip size="sm" color="blue-2">{{ props.row.role }}</q-chip>
+                    <q-chip size="sm" class="text-weight-bold" color="blue-2" text-color="blue-9">{{ props.row.role }}</q-chip>
                   </div>
                   <div>
                     <strong>Status : </strong>
                     <!-- start chip status -->
-                    <q-chip size="sm" :color="props.row.status === 'Working' ? 'positive' : 'negative'"
-                      text-color="white">
+                    <q-chip size="sm" :color="props.row.status === 'Working' ? 'green-2' : 'red-1'"
+                      :text-color="props.row.status === 'Working' ? 'green-9' : 'red-9'" class="text-weight-bold">
                       {{ props.row.status }}
                     </q-chip>
                     <!-- end chip status -->
@@ -585,4 +591,22 @@ function onReset() {
   background-color: #f5f5f5 !important;
 
 } */
+
+.page-header {
+  background: #f8f1e7;
+  border-radius: 16px;
+  padding: 16px 20px;
+}
+
+.page-title {
+  font-size: 26px;
+  font-weight: 700;
+  color: #4b2e1f;
+}
+
+.page-subtitle {
+  font-size: 14px;
+  color: #8a6d55;
+  margin-top: 2px;
+}
 </style>

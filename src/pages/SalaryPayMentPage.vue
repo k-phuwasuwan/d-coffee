@@ -482,6 +482,10 @@ function openAllReceipt() {
   margin-top: 16px;
   border-radius: 18px;
   background: #fffaf3;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #fffdf9;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
 }
 
 .table-wrapper {

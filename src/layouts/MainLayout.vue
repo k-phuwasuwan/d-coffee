@@ -200,7 +200,7 @@ const userAvatar = computed(() => {
   if (user && user.avatar && user.avatar !== '#') {
     return user.avatar;
   }
-  return 'https://cdn.quasar.dev/img/boy-avatar.png';
+  return 'https://cdn.quasar.dev/img/boy-avatar.jpg';
 });
 
 

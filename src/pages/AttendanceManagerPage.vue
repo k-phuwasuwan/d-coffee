@@ -7,7 +7,7 @@
         <q-icon name="calendar_month" size="32px" class="header-icon q-mr-md" />
 
         <div>
-          <div class="page-title">ตารางกะงาน</div>
+          <div class="page-title">จัดการกะงาน</div>
           <div class="page-subtitle">
             จัดการตารางกะงานพนักงานในร้าน D-Coffee
           </div>
