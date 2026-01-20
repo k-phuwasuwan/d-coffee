@@ -1,61 +1,77 @@
 <template>
-  <q-page padding class="bg-grey-2">
-    <div class="row q-col-gutter-md q-mb-lg">
-      <div class="col-12">
-        <div class="row items-center q-mb-sm">
-          <q-icon name="analytics" size="md" color="brown-7" class="q-mr-sm" />
-          <div class="text-h5 text-bold text-brown-9">รายงานสรุปรายจ่าย</div>
-          <q-space />
-          <q-btn unelevated rounded color="brown-7" icon="add" label="เพิ่มรายการรายจ่าย" @click="showDialog = true"
-            class="q-px-md" />
+  <q-page padding class="bg-page">
+    <q-card flat class="page-header q-mb-lg shadow-2">
+
+      <div class="row items-center q-mb-md">
+        <q-icon name="analytics" size="md" class="q-mr-sm" style="color:#6f4e37" />
+
+        <div class="page-title">
+          รายงานสรุปรายจ่าย</div>
+        <q-space />
+        <q-btn unelevated rounded icon="add" label="เพิ่มรายการรายจ่าย" @click="showDialog = true"
+          class="btn-primary" />
+      </div>
+
+      <q-separator class="q-mb-lg" />
+
+      <div class="row q-col-gutter-md">
+
+        <div class="col-12 col-md-5">
+          <q-card flat class="summary-card text-white overflow-hidden">
+            <q-card-section>
+              <div class="text-subtitle2 opacity-70">
+                รายจ่ายรวมทั้งหมด (ตามการกรอง)
+              </div>
+              <div class="text-h4 text-bold">
+                {{ filteredTotal.toLocaleString() }} ฿
+              </div>
+            </q-card-section>
+
+            <q-icon name="payments" size="96px" class="absolute-right q-mr-n-lg q-mt-n-sm" style="opacity:0.2" />
+          </q-card>
         </div>
-      </div>
 
-      <div class="col-12 col-md-4">
-        <q-card flat class="bg-brown-9 text-white shadow-2 overflow-hidden">
-          <q-card-section class="q-pa-md">
-            <div class="text-subtitle2 opacity-70">รายจ่ายรวมทั้งหมด (ตามการกรอง)</div>
-            <div class="text-h4 text-bold">{{ filteredTotal.toLocaleString() }} ฿</div>
-          </q-card-section>
-          <q-icon name="payments" size="100px" class="absolute-right q-mr-n-lg q-mt-n-sm opacity-20" />
-        </q-card>
-      </div>
+        <div class="col-12 col-md-7">
+          <q-card flat class="row items-center q-pa-md filter-card">
 
-      <div class="col-12 col-md-8">
-        <q-card flat class="shadow-1 full-height row items-center q-pa-md">
-          <div class="row items-center q-gutter-md full-width">
-            <q-select filled dense v-model="dateFilterMode" :options="filterOptions" label="ช่วงเวลาการแสดงผล"
-              style="min-width: 200px" emit-value map-options color="brown-7" />
+            <div class="row items-center q-gutter-md full-width">
 
-            <q-btn v-if="dateFilterMode === 'custom'" icon="calendar_month" outline color="brown-7"
-              label="เลือกช่วงวันที่">
-              <q-popup-proxy cover transition-show="scale" transition-hide="scale">
-                <q-date v-model="customDateRange" range mask="DD/MM/YYYY" color="brown-7">
-                  <div class="row items-center justify-end q-gutter-sm">
-                    <q-btn label="ล้าง" color="grey" flat v-close-popup @click="customDateRange = null" />
-                    <q-btn label="ตกลง" color="brown-7" flat v-close-popup />
-                  </div>
-                </q-date>
-              </q-popup-proxy>
-              <q-badge v-if="customDateRange" floating color="red" rounded />
-            </q-btn>
+              <q-select filled dense v-model="dateFilterMode" :options="filterOptions" label="ช่วงเวลาการแสดงผล"
+                emit-value map-options class="brown-select" style="min-width:200px" />
 
-            <div v-if="dateFilterMode === 'custom' && customDateRange" class="text-caption text-grey-8">
-              <q-icon name="info" color="blue" />
-              {{ typeof customDateRange === 'string' ? customDateRange : `${customDateRange.from} -
-              ${customDateRange.to}` }}
+
+              <q-btn v-if="dateFilterMode === 'custom'" icon="calendar_month" outline label="เลือกช่วงวันที่"
+                color="brown-7">
+                <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+                  <q-date v-model="customDateRange" range color="brown-7">
+                    <div class="row justify-end q-gutter-sm">
+                      <q-btn flat label="ล้าง" color="grey" v-close-popup @click="customDateRange = null" />
+                      <q-btn flat label="ตกลง" color="brown-7" v-close-popup />
+                    </div>
+                  </q-date>
+                </q-popup-proxy>
+              </q-btn>
+
+              <div v-if="dateFilterMode === 'custom' && customDateRange" class="text-caption text-grey-7">
+                {{ typeof customDateRange === 'string'
+                  ? customDateRange
+                  : `${customDateRange.from} - ${customDateRange.to}` }}
+              </div>
+
             </div>
-          </div>
-        </q-card>
-      </div>
-    </div>
+          </q-card>
+        </div>
 
-    <q-card flat class="shadow-2 border-radius-lg overflow-hidden">
+      </div>
+    </q-card>
+
+
+    <q-card flat class="table-card shadow-2 overflow-hidden">
       <q-table :rows="combinedExpenses" :columns="columns" row-key="id" flat :pagination="{ rowsPerPage: 10 }"
         binary-state-sort>
         <template v-slot:header="props">
-          <q-tr :props="props" class="bg-brown-1">
-            <q-th v-for="col in props.cols" :key="col.name" :props="props" class="text-bold text-brown-9">
+          <q-tr :props="props" class="table-header">
+            <q-th v-for="col in props.cols" :key="col.name" :props="props">
               {{ col.label }}
             </q-th>
           </q-tr>
@@ -84,7 +100,7 @@
 
         <template v-slot:body-cell-bill="props">
           <q-td :props="props" align="center">
-            <q-btn flat round color="brown-7" icon="visibility" size="sm"
+            <q-btn flat round icon="visibility" size="sm" class="btn-primary"
               @click="viewOrderDetails(props.row.id, props.row.category)">
               <q-tooltip>ดูรายละเอียดบิล/หลักฐาน</q-tooltip>
             </q-btn>
@@ -97,7 +113,7 @@
 
     <q-dialog v-model="showDialog" transition-show="rotate" transition-hide="rotate">
       <q-card style="min-width: 400px; border-radius: 15px;">
-        <q-card-section class="bg-brown-7 text-white row items-center q-pb-md">
+        <q-card-section class="dialog-header row items-center q-pb-md">
           <div class="text-h6">บันทึกรายจ่ายใหม่</div>
           <q-space />
           <q-btn icon="close" flat round dense v-close-popup />
@@ -502,46 +518,106 @@ const printReport = () => window.print();
 </script>
 
 <style scoped>
-.opacity-70 {
-  opacity: 0.7;
+.bg-page {
+  background-color: #e2cfac;
 }
 
-.opacity-20 {
-  opacity: 0.2;
-}
 
-.border-radius-lg {
+.page-header {
+  background: #f8f1e7;
   border-radius: 16px;
+  padding: 16px 20px;
+}
+
+.page-title {
+  font-size: 22px;
+  font-weight: 600;
+  color: #4e342e;
+}
+
+.page-description {
+  font-size: 14px;
+  color: #7b5e57;
+}
+
+
+.btn-primary {
+  background-color: #6f4e37;
+  color: white;
+}
+
+.btn-primary:hover {
+  background-color: #5d3f2d;
+}
+
+
+.summary-card {
+  background-color: #6f4e37;
+  border-radius: 16px;
+  min-height: 100px;
+}
+
+.summary-card .text-subtitle2 {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+
+.filter-card {
+  background-color: #fffaf3;
+  border-radius: 16px;
+  min-height: 100px;
+}
+
+
+.table-card {
+  margin-top: 16px;
+  border-radius: 16px;
+  background: #fffaf3;
+}
+
+.table-header {
+  background-color: #6f4e37;
+}
+
+.table-header th {
+  color: white;
+  font-weight: 600;
 }
 
 :deep(.q-table__container) {
-  background-color: white;
+  background-color: transparent;
 }
 
 :deep(.q-table th) {
   font-size: 0.95rem;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.4px;
 }
 
 :deep(.q-table td) {
   font-size: 0.9rem;
 }
 
-.border-bottom {
-  border-bottom: 1px solid #eee;
+
+.dialog-header {
+  background-color: #6f4e37;
+  color: white;
 }
 
-.border-bottom {
-  border-bottom: 1px solid #eee;
-}
 
 .border-radius-lg {
   border-radius: 16px;
 }
 
+.opacity-70 {
+  opacity: 0.7;
+}
+
+.border-bottom {
+  border-bottom: 1px solid #eee;
+}
+
 
 @media print {
-
   body * {
     visibility: hidden;
   }
@@ -554,8 +630,7 @@ const printReport = () => window.print();
 
   .q-dialog__inner {
     position: absolute;
-    left: 0;
-    top: 0;
+    inset: 0;
     width: 100%;
     padding: 0 !important;
   }
@@ -580,5 +655,58 @@ const printReport = () => window.print();
     border-bottom: 1px dashed black !important;
     opacity: 1 !important;
   }
+}
+
+.brown-select :deep(.q-field__control) {
+  background-color: #6f4e37;
+  border-radius: 12px;
+}
+
+.brown-select :deep(.q-field__native),
+.brown-select :deep(.q-field__label) {
+  color: white;
+}
+
+.brown-select :deep(.q-select__dropdown-icon) {
+  color: white;
+}
+
+.brown-select :deep(.q-field__control:hover) {
+  background-color: #5d3f2d;
+}
+
+.brown-select :deep(.q-field--filled .q-field__control::before),
+.brown-select :deep(.q-field--filled .q-field__control::after) {
+  display: none;
+}
+
+.brown-select :deep(.q-menu) {
+  background-color: #fffaf3;
+  border-radius: 12px;
+}
+
+.brown-select :deep(.q-item) {
+  color: #4e342e;
+}
+
+.brown-select :deep(.q-item:hover),
+.brown-select :deep(.q-item--active) {
+  background-color: #e2cfac;
+}
+
+.brown-select-menu .q-item--active,
+.brown-select-menu .q-item.q-router-link--active,
+.brown-select-menu .q-item:focus,
+.brown-select-menu .q-item:active {
+  background-color: #4e342e !important;
+  color: white !important;
+}
+
+.brown-select-menu .q-item {
+  color: white;
+}
+
+.brown-select-menu .q-item:hover {
+  background-color: #5d3f2d;
 }
 </style>
