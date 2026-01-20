@@ -20,7 +20,7 @@
         <!-- start box search bar , add button -->
         <div class="col-12 col-md-5 text-right row justify-end q-gutter-sm">
           <!-- start search bar -->
-          <q-input outlined dense rounded style="min-width: 200px;" color="brown-7" v-model="stockStore.filter" placeholder="ค้นหาชื่อพนักงาน">
+          <q-input outlined dense rounded class="" style="min-width: 200px;" color="brown-7" v-model="stockStore.filter" placeholder="ค้นหาชื่อพนักงาน">
             <template v-slot:prepend><q-icon name="search" /></template>
           </q-input>
           <!-- end search bar -->
@@ -611,5 +611,11 @@ function onReset() {
   font-size: 14px;
   color: #8a6d55;
   margin-top: 2px;
+}
+
+:deep(.q-field--outlined .q-field__control::before) {
+  border-color: #6f4e37;
+  background-color: white;
+  border-width: 2px;
 }
 </style>
