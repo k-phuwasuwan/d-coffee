@@ -8,35 +8,42 @@
             จัดการและบันทึกรายการจ่ายเงินเดือนของพนักงาน
           </div>
         </div>
+
         <q-space />
+
         <q-btn icon="receipt_long" style="background-color:#6f4e37;color:white" label="เก็บบิลทั้งหมด"
           @click="openAllReceipt" />
       </div>
+    </q-card>
 
-      <q-card class="table-card">
-        <q-card-section class="q-pa-none table-wrapper">
-          <q-table :rows="salaryRows" :columns="columns" row-key="id" flat bordered class="fixe-table shadow-5">
-            <template v-slot:body-cell-status="props">
-              <q-td align="center">
-                <q-badge :color="props.row.paid ? 'green' : 'grey'">
-                  {{ props.row.paid ? 'ชำระแล้ว' : props.row.status }}
-                </q-badge>
-              </q-td>
-            </template>
+    <!-- ===== TABLE ===== -->
+    <q-card class="table-card">
+      <q-card-section class="q-pa-none table-wrapper">
+        <q-table :rows="salaryRows" :columns="columns" row-key="id" flat bordered class="fixe-table shadow-5">
 
-            <template v-slot:body-cell-action="props">
-              <q-td align="center">
-                <div class="action-buttons">
-                  <q-btn label="PAY" color="brown" size="sm"
-                    :disable="!isManager || props.row.paid || props.row.status !== 'Working'"
-                    @click="openPayDialog(props.row)" />
-                  <q-btn icon="article" flat size="sm" @click="openReceipt(props.row)" />
-                </div>
-              </q-td>
-            </template>
-          </q-table>
-        </q-card-section>
-      </q-card>
+          <!-- ===== STATUS ===== -->
+          <template v-slot:body-cell-status="props">
+            <q-td align="center">
+              <q-badge :color="props.row.paid ? 'green' : 'grey'">
+                {{ props.row.paid ? 'ชำระแล้ว' : props.row.status }}
+              </q-badge>
+            </q-td>
+          </template>
+
+          <!-- ===== ACTION ===== -->
+          <template v-slot:body-cell-action="props">
+            <q-td align="center" style="width:140px">
+              <div class="action-buttons">
+                <q-btn label="PAY" color="brown" size="sm"
+                  :disable="!isManager || props.row.paid || props.row.status !== 'Working'"
+                  @click="openPayDialog(props.row)" />
+                <q-btn icon="article" flat size="sm" @click="openReceipt(props.row)" />
+              </div>
+            </q-td>
+          </template>
+
+        </q-table>
+      </q-card-section>
     </q-card>
 
     <!-- ===== Dialog ชำระเงิน ===== -->
@@ -228,7 +235,6 @@ const payMonth = computed(() => {
   })
 })
 
-
 watch(
   () => userStore.users.map(u => ({
     id: u.id,
@@ -277,26 +283,30 @@ function netSalary(row: SalaryRow) {
 
 
 const columns: QTableColumn<SalaryRow>[] = [
-  { name: 'name', label: 'Name', field: 'name' },
-  { name: 'role', label: 'Role', field: 'role', align: 'center' },
+  { name: 'name', label: 'Name', field: 'name', align: 'left', style: 'width: 140px' },
+  { name: 'role', label: 'Role', field: 'role', align: 'center', style: 'width: 120px' },
+
   {
     name: 'baseSalary',
     label: 'Base Salary',
     field: 'baseSalary',
     align: 'right',
+    style: 'width: 140px',
     format: v => `฿ ${v.toLocaleString()}`
   },
   {
     name: 'otHours',
     label: 'OT (ชั่วโมง)',
     field: 'otHours',
-    align: 'center'
+    align: 'center',
+    style: 'width: 120px'
   },
   {
     name: 'otAmount',
     label: 'OT (บาท)',
     field: 'otAmount',
     align: 'right',
+    style: 'width: 120px',
     format: v => `฿ ${v.toLocaleString()}`
   },
   {
@@ -304,13 +314,32 @@ const columns: QTableColumn<SalaryRow>[] = [
     label: 'Net Salary',
     field: row => netSalary(row),
     align: 'right',
+    style: 'width: 140px',
     format: v => `฿ ${v.toLocaleString()}`
   },
-
-  { name: 'paydate', label: 'วันที่จ่าย', field: 'paydate', align: 'center' },
-  { name: 'status', label: 'Status', field: 'status', align: 'center' },
-  { name: 'action', label: 'Action', field: () => '' }
+  {
+    name: 'paydate',
+    label: 'วันที่จ่าย',
+    field: 'paydate',
+    align: 'center',
+    style: 'width: 120px'
+  },
+  {
+    name: 'status',
+    label: 'Status',
+    field: 'status',
+    align: 'center',
+    style: 'width: 120px'
+  },
+  {
+    name: 'action',
+    label: 'Action',
+    field: () => '',
+    align: 'center',
+    style: 'width: 140px'
+  }
 ]
+
 
 const receiptDialog = ref(false)
 const confirmDialog = ref(false)
@@ -461,8 +490,10 @@ function openAllReceipt() {
 .action-buttons {
   display: flex;
   justify-content: center;
+  align-items: center;
   gap: 6px;
 }
+
 
 .receipt-card {
   width: 360px;

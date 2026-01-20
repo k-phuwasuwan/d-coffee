@@ -1,30 +1,39 @@
 <template>
-  <q-page padding style="background-color: #e2cfac">
-    <q-card class="page-header q-mb-md">
-      <div>
-        <div class="page-title">สมาชิก</div>
-        <div class="page-subtitle">ข้อมูลสมาชิก</div>
-      </div>
-      <q-space />
+  <q-page padding class="bg-page">
 
-      <div class="top-section">
-        <q-input class="searchBar" rounded outlined v-model="filter" dense debounce="300"
-          placeholder="ค้นหาด้วยเบอร์โทรศัพท์">
+    <!-- HEADER -->
+    <q-card class="page-header q-mb-lg">
+      <div class="row items-center">
+
+        <div>
+          <div class="page-title">สมาชิก</div>
+          <div class="page-subtitle">ข้อมูลสมาชิก</div>
+        </div>
+
+        <q-space />
+
+        <q-input dense outlined rounded class="search-input" placeholder="ค้นหาด้วยเบอร์โทรศัพท์" v-model="filter">
           <template #prepend>
             <q-icon name="search" />
           </template>
         </q-input>
+
       </div>
-      <q-card class="table-card">
-        <q-card-section class="q-pa-none table-wrapper">
-          <q-table class="coffee-table" :columns="columns" :rows="memberStore.members" :filter="filter"
-            ::filter-method="filterMembers" v-model:pagination="pagination" :rows-per-page-options="[0]"
-            style="height: 600px" flat :cell-style="{ padding: '12px 16px' }" />
-        </q-card-section>
-      </q-card>
     </q-card>
+
+    <!-- TABLE -->
+    <q-card class="table-card">
+      <q-card-section class="q-pa-none table-wrapper">
+        <q-table class="coffee-table" :columns="columns" :rows="memberStore.members" :filter="filter"
+          :filter-method="filterMembers" v-model:pagination="pagination" :rows-per-page-options="[0]" flat
+          style="height: 600px" :cell-style="{ padding: '12px 16px' }" />
+      </q-card-section>
+    </q-card>
+
   </q-page>
 </template>
+
+
 
 <script setup lang="ts">
 import { ref } from 'vue';
@@ -57,13 +66,17 @@ const columns: QTableColumn[] = [
   },
 ]
 const memberStore = useMemberStore()
-function filterMembers(rows: Member[], terms: string) {
+function filterMembers(
+  rows: readonly Member[],
+  terms: string
+): readonly Member[] {
   if (!terms) return rows
 
   return rows.filter(m =>
     m.phone.includes(terms)
   )
 }
+
 
 const pagination = ref({
   sortBy: 'id',
@@ -76,25 +89,33 @@ const pagination = ref({
 </script>
 
 <style scoped>
-.top-section {
-  display: flex;
-  max-width: auto;
-  justify-content: left;
-  padding-top: 10px;
+.bg-page {
+  background-color: #e2cfac;
 }
 
-.searchBar {
-  width: 450px;
-  display: flex;
-  padding-bottom: 20px;
+.page-header {
+  padding: 18px 24px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fffaf5, #f3e7d7);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
 }
 
-.searchBar {
-  width: 450px;
-  border-radius: 999px;
+.page-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #4b2e1f;
 }
 
-/*พื้นหลังช่อง search*/
+.page-subtitle {
+  font-size: 14px;
+  color: #8a6d55;
+  margin-top: 2px;
+}
+
+.search-input {
+  width: 320px;
+}
+
 :deep(.q-field--outlined .q-field__control::before) {
   border-color: #6f4e37;
   background-color: white;
@@ -113,36 +134,11 @@ const pagination = ref({
   overflow: hidden;
 }
 
-/* ตาราง */
 :deep(.coffee-table thead th) {
   color: #fffaf5;
   font-weight: 600;
   font-size: 14px;
   border: none;
-  top: 0;
-  z-index: 2;
   background-color: #6f4e37;
-}
-
-.page-header {
-  background: linear-gradient(180deg,
-      #fffaf5,
-      #f3e7d7);
-  border-radius: 18px;
-  padding: 18px 22px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-}
-
-.page-title {
-  font-size: 30px;
-  font-weight: 700;
-  color: #4b2e1f;
-  letter-spacing: 0.3px;
-}
-
-.page-subtitle {
-  font-size: 25px;
-  color: #8a6d55;
-  margin-top: 2px;
 }
 </style>
