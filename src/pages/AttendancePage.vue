@@ -7,7 +7,7 @@
           <div class="text-h5 text-weight-bold row items-center">
             <q-icon name="event_note" class="q-mr-md text-brown-8" />
             <div>
-              ตารางกะงาน
+              จัดการกะงาน
               <div class="text-caption text-grey-7 text-weight-regular">จัดการตารางกะงานพนักงานร้าน D-Coffee</div>
             </div>
           </div>

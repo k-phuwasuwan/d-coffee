@@ -1,6 +1,18 @@
 <template>
-  <q-page padding>
+  <q-page padding class="bg-page">
     <q-scroll-area style="height: 755px">
+      <!-- HEADER -->
+      <q-card class="page-header q-mb-lg">
+        <div class="row items-center">
+          <q-icon name="inventory" size="40px" class="header-icon q-mr-md" />
+          <div>
+            <div class="page-title">ตรวจสอบคลังวัตถุดิบ</div>
+            <div class="page-subtitle">ตรวจสอบคลังวัตถุดิบและปริมาณวัตถุดิบคงเหลือ</div>
+          </div>
+          <q-space />
+        </div>
+      </q-card>
+
       <div class="row q-col-gutter-md">
         <div class="col-12 col-md-6">
           <q-input class="searchBar q-mb-md" rounded outlined v-model="filter" dense debounce="300"
@@ -11,9 +23,9 @@
           <div class="row q-col-gutter-md items-center q-mb-md">
             <div class="col-12 col-md-auto">
               <q-icon name="filter_alt" class="q-mr-sm" size="xs" />
-              <span class="text-grey-7 q-mr-sm text-caption text-weight-bold">สถานะสต็อก : </span>
-              <q-btn-toggle v-model="stockFilter" rounded unelevated toggle-color="primary" color="grey-3"
-                text-color="grey-8" :options="[
+              <span class="text-grey-10 q-mr-sm text-caption text-weight-bold">สถานะสต็อก : </span>
+              <q-btn-toggle v-model="stockFilter" rounded unelevated color="grey-3" text-color="grey-10"
+                toggle-color="brown-7" :options="[
                   { label: 'ทั้งหมด', value: 'all' },
                   { label: 'ใกล้หมดสต็อก', value: 'low' },
                   { label: 'หมดสต็อก', value: 'out' },
@@ -21,9 +33,9 @@
             </div>
 
             <div class="col-12 col-md-auto">
-              <span class="text-grey-7 q-mr-sm text-caption text-weight-bold">สถานะวันหมดอายุ : </span>
-              <q-btn-toggle v-model="expiryFilter" rounded unelevated toggle-color="primary" color="grey-3"
-                text-color="grey-8" :options="[
+              <span class="text-grey-10 q-mr-sm text-caption text-weight-bold">สถานะวันหมดอายุ : </span>
+              <q-btn-toggle v-model="expiryFilter" rounded unelevated color="grey-3" text-color="grey-10"
+                toggle-color="brown-7" :options="[
                   { label: 'ทั้งหมด', value: 'all' },
                   { label: 'ใกล้หมดอายุ', value: 'soon' },
                   { label: 'หมดอายุ', value: 'expired' },
@@ -34,62 +46,73 @@
               <q-btn v-if="filter || stockFilter !== 'all' || expiryFilter !== 'all'" flat dense color="negative"
                 icon="restart_alt" label="ล้างตัวกรอง" @click="resetFilters" size="sm" />
             </div>
+
           </div>
+          <q-card class="table-card">
+            <q-card-section class="q-pa-none table-wrapper">
+              <q-table title="โปรดเลือกวัตถุดิบที่จะสั่งซื้อ" :rows="filteredStocks" :columns="stockColumns"
+                row-key="id" @row-click="onAddToList" class="cursor-pointer coffee-table shadow-2 sticky-header-table"
+                v-model:pagination="pagination" :rows-per-page-options="[0]">
 
-          <q-table title="โปรดเลือกวัตถุดิบที่จะสั่งซื้อ" :rows="filteredStocks" :columns="stockColumns" row-key="id"
-            @row-click="onAddToList" class="cursor-pointer shadow-2 sticky-header-table" v-model:pagination="pagination"
-            :rows-per-page-options="[0]" table-header-class="bg-primary text-white">
+                <template v-slot:body-cell-qty="props">
+                  <q-td :props="props" class="text-right">
+                    <q-badge v-if="props.row.qty <= 0" color="negative" outline>Out of Stock</q-badge>
+                    <div v-else>
+                      <span class="text-bold text-subtitle1" :class="{ 'text-orange': isLowStock(props.row) }">
+                        {{ props.row.qty.toLocaleString() }}
+                      </span>
+                      <small class="q-ml-xs text-grey-7">{{ props.row.unit }}</small>
+                    </div>
+                  </q-td>
+                </template>
 
-            <template v-slot:body-cell-qty="props">
-              <q-td :props="props" class="text-right">
-                <q-badge v-if="props.row.qty <= 0" color="negative" outline>Out of Stock</q-badge>
-                <div v-else>
-                  <span class="text-bold text-subtitle1" :class="{ 'text-orange': isLowStock(props.row) }">
-                    {{ props.row.qty.toLocaleString() }}
-                  </span>
-                  <small class="q-ml-xs text-grey-7">{{ props.row.unit }}</small>
-                </div>
-              </q-td>
-            </template>
+                <template v-slot:body-cell-status="props">
+                  <q-td :props="props">
+                    <div class="row justify-end q-gutter-xs">
+                      <q-icon v-if="props.row.qty <= 0" name="production_quantity_limits" color="negative" size="sm">
+                        <q-tooltip>สินค้าหมด</q-tooltip>
+                      </q-icon>
 
-            <template v-slot:body-cell-status="props">
-              <q-td :props="props">
-                <div class="row justify-end q-gutter-xs">
-                  <q-icon v-if="props.row.qty <= 0" name="production_quantity_limits" color="negative" size="sm">
-                    <q-tooltip>สินค้าหมด</q-tooltip>
-                  </q-icon>
+                      <q-icon v-else-if="isLowStock(props.row)" name="warning" color="orange" size="sm">
+                        <q-tooltip>ของเหลือน้อย ({{ ((props.row.qty / props.row.total) * 100).toFixed(0)
+                        }}%)</q-tooltip>
+                      </q-icon>
 
-                  <q-icon v-else-if="isLowStock(props.row)" name="warning" color="orange" size="sm">
-                    <q-tooltip>ของเหลือน้อย ({{ ((props.row.qty / props.row.total) * 100).toFixed(0)
-                    }}%)</q-tooltip>
-                  </q-icon>
+                      <q-icon v-if="isExpired(props.row.exp)" name="event_busy" color="red" size="sm">
+                        <q-tooltip>หมดอายุแล้ว</q-tooltip>
+                      </q-icon>
 
-                  <q-icon v-if="isExpired(props.row.exp)" name="event_busy" color="red" size="sm">
-                    <q-tooltip>หมดอายุแล้ว</q-tooltip>
-                  </q-icon>
+                      <q-icon v-else-if="isNearExpiry(props.row.exp)" name="update" color="warning" size="sm">
+                        <q-tooltip>ใกล้หมดอายุ</q-tooltip>
+                      </q-icon>
 
-                  <q-icon v-else-if="isNearExpiry(props.row.exp)" name="update" color="warning" size="sm">
-                    <q-tooltip>ใกล้หมดอายุ</q-tooltip>
-                  </q-icon>
+                      <q-icon
+                        v-if="!isLowStock(props.row) && props.row.qty > 0 && !isExpired(props.row.exp) && !isNearExpiry(props.row.exp)"
+                        name="check_circle" color="positive" size="sm">
+                        <q-tooltip>ปกติ</q-tooltip>
+                      </q-icon>
+                    </div>
+                  </q-td>
+                </template>
+              </q-table>
+            </q-card-section>
+          </q-card>
 
-                  <q-icon
-                    v-if="!isLowStock(props.row) && props.row.qty > 0 && !isExpired(props.row.exp) && !isNearExpiry(props.row.exp)"
-                    name="check_circle" color="positive" size="sm">
-                    <q-tooltip>ปกติ</q-tooltip>
-                  </q-icon>
-                </div>
-              </q-td>
-            </template>
-          </q-table>
+
         </div>
 
+
+
+
         <div class="col-12 col-md-6">
-          <q-card class="shadow-2 border-primary full-height-card">
-            <q-card-section class="bg-primary text-white row items-center">
+          <q-card style="border-radius: 18px;" class="shadow-2 border-primary full-height-card">
+            <q-card-section class="bg-brown-7 text-white row items-center">
               <div class="text-h6">ใบเสร็จจัดซื้อวัตถุดิบ</div>
               <q-space />
-              <q-select v-model="orderStatus" :options="['กำลังจัดส่ง', 'สำเร็จ']" dark dense outlined label="สถานะ"
-                style="width: 150px" />
+              <div>
+                <q-select v-model="orderStatus" :options="['กำลังจัดส่ง', 'สำเร็จ']" dense outlined label="สถานะ"
+                  stack-label class="order-status-select" style="width:150px; background-color: white;" />
+              </div>
             </q-card-section>
 
             <q-card-section class="q-gutter-sm">
@@ -143,13 +166,13 @@
               </div>
               <q-separator class="q-my-sm" />
               <div class="row justify-between text-h6 text-bold text-primary">
-                <span>ยอดรวมสุทธิ:</span>
-                <span>฿{{ netTotal.toLocaleString() }}</span>
+                <span style="color: black;">ยอดรวมสุทธิ:</span>
+                <span style="color: black;">฿{{ netTotal.toLocaleString() }}</span>
               </div>
             </q-card-section>
 
             <q-card-actions class="q-pa-md">
-              <q-btn unelevated color="primary" label="ยืนยันการจัดซื้อ" class="full-width text-bold" size="lg"
+              <q-btn unelevated color="brown-7" label="ยืนยันการจัดซื้อ" class="full-width text-bold" size="lg"
                 :disabled="buyItems.length === 0 || !shopName" @click="handleConfirm" />
             </q-card-actions>
           </q-card>
@@ -157,70 +180,79 @@
       </div>
 
       <div class="col-12 q-mt-xl">
-        <div class="row items-center justify-between q-mb-md">
-          <div class="text-h5 text-bold flex items-center">
-            <q-icon name="history" class="q-mr-sm" /> ประวัติการสั่งซื้อล่าสุด
+        <q-card class="page-header q-mb-lg">
+          <div class="row items-center">
+            <q-icon name="history" size="40px" class="header-icon q-mr-md" />
+            <div>
+              <div class="page-title">ประวัติการสั่งซื้อล่าสุด</div>
+            </div>
+            <q-space />
+            <q-btn color="brown-7" icon="summarize" label="รายงานสรุปยอดรายวัน" @click="showSummaryReport = true" />
           </div>
-          <q-btn color="secondary" icon="summarize" label="รายงานสรุปยอดรายวัน" @click="showSummaryReport = true" />
-        </div>
+        </q-card>
 
-        <q-table :rows="buyStore.buyIngrediantHistory" :columns="historyColumns" row-key="id" flat bordered
-          :pagination="{ rowsPerPage: 5, sortBy: 'date', descending: true }"
-          table-header-class="bg-primary text-white shadow-2">
+        <q-card class="table-card">
+          <q-card-section class="q-pa-none table-wrapper">
+            <q-table style="border-radius: 18px;" class="coffee-table" :rows="buyStore.buyIngrediantHistory"
+              :columns="historyColumns" row-key="id" flat bordered
+              :pagination="{ rowsPerPage: 5, sortBy: 'date', descending: true }"
+              table-header-class="bg-brown-7 text-white shadow-2">
 
-          <template v-slot:body="props">
-            <q-tr :props="props">
-              <q-td v-for="col in props.cols" :key="col.name" :props="props">
-                <template v-if="col.name === 'status'">
-                  <q-badge :color="props.row.status === 'สำเร็จ' ? 'positive' :
-                    (props.row.status === 'ยกเลิก' ? 'negative' : 'warning')">
-                    {{ props.row.status }}
-                  </q-badge>
-                </template>
+              <template v-slot:body="props">
+                <q-tr :props="props">
+                  <q-td v-for="col in props.cols" :key="col.name" :props="props">
+                    <template v-if="col.name === 'status'">
+                      <q-badge :color="props.row.status === 'สำเร็จ' ? 'positive' :
+                        (props.row.status === 'ยกเลิก' ? 'negative' : 'warning')">
+                        {{ props.row.status }}
+                      </q-badge>
+                    </template>
 
-                <template v-else-if="col.name === 'operation'">
-                  <div class="row justify-center q-gutter-xs">
-                    <q-btn v-if="props.row.status === 'กำลังจัดส่ง'" flat round color="positive" icon="check_circle"
-                      @click.stop="receiveOrder(props.row)">
-                      <q-tooltip>ยืนยันรับของ</q-tooltip>
-                    </q-btn>
-                    <q-btn flat round color="primary" :icon="props.expand ? 'expand_less' : 'expand_more'"
-                      @click.stop="props.expand = !props.expand" />
-                    <q-btn v-if="props.row.status !== 'ยกเลิก'" flat round color="negative" icon="delete"
-                      @click.stop="cancelOrder(props.row)" />
-                    <q-btn flat round color="grey-7" icon="print" @click.stop="rePrintOrder(props.row)" />
-                  </div>
-                </template>
-                <template v-else>{{ col.value }}</template>
-              </q-td>
-            </q-tr>
+                    <template v-else-if="col.name === 'operation'">
+                      <div class="row justify-center q-gutter-xs">
+                        <q-btn v-if="props.row.status === 'กำลังจัดส่ง'" flat round color="positive" icon="check_circle"
+                          @click.stop="receiveOrder(props.row)">
+                          <q-tooltip>ยืนยันรับของ</q-tooltip>
+                        </q-btn>
+                        <q-btn flat round color="primary" :icon="props.expand ? 'expand_less' : 'expand_more'"
+                          @click.stop="props.expand = !props.expand" />
+                        <q-btn v-if="props.row.status !== 'ยกเลิก'" flat round color="negative" icon="delete"
+                          @click.stop="cancelOrder(props.row)" />
+                        <q-btn flat round color="grey-7" icon="print" @click.stop="rePrintOrder(props.row)" />
+                      </div>
+                    </template>
+                    <template v-else>{{ col.value }}</template>
+                  </q-td>
+                </q-tr>
 
-            <q-tr v-show="props.expand" :props="props">
-              <q-td colspan="100%" class="bg-grey-1">
-                <q-card flat bordered class="q-ma-sm">
-                  <q-card-section class="q-pa-sm">
-                    <div class="text-bold q-mb-xs">รายการสินค้า ({{ props.row.items.length }})</div>
-                    <div v-for="(item, idx) in props.row.items" :key="idx"
-                      class="row justify-between border-bottom q-py-xs">
-                      <span>{{ item.name }} (x{{ item.amount }})</span>
-                      <span>฿{{ item.total.toLocaleString() }}</span>
-                    </div>
-                    <div v-if="props.row.status === 'ยกเลิก'" class="text-negative q-mt-sm">
-                      * ยกเลิกเนื่องจาก: {{ props.row.cancelReason }}
-                    </div>
-                  </q-card-section>
-                </q-card>
-              </q-td>
-            </q-tr>
-          </template>
-        </q-table>
+                <q-tr v-show="props.expand" :props="props">
+                  <q-td colspan="100%" class="bg-grey-1">
+                    <q-card flat bordered class="q-ma-sm">
+                      <q-card-section class="q-pa-sm">
+                        <div class="text-bold q-mb-xs">รายการสินค้า ({{ props.row.items.length }})</div>
+                        <div v-for="(item, idx) in props.row.items" :key="idx"
+                          class="row justify-between border-bottom q-py-xs">
+                          <span>{{ item.name }} (x{{ item.amount }})</span>
+                          <span>฿{{ item.total.toLocaleString() }}</span>
+                        </div>
+                        <div v-if="props.row.status === 'ยกเลิก'" class="text-negative q-mt-sm">
+                          * ยกเลิกเนื่องจาก: {{ props.row.cancelReason }}
+                        </div>
+                      </q-card-section>
+                    </q-card>
+                  </q-td>
+                </q-tr>
+              </template>
+            </q-table>
+          </q-card-section>
+        </q-card>
       </div>
 
     </q-scroll-area>
 
     <q-dialog v-model="showReport" persistent>
       <q-card style="width: 480px; border-radius: 15px;">
-        <q-card-section class="bg-secondary text-white row items-center no-print">
+        <q-card-section class="bg-brown-7 text-white row items-center no-print">
           <div class="text-h6">บันทึกสำเร็จ</div>
           <q-space />
           <q-btn icon="close" flat round dense v-close-popup />
@@ -251,7 +283,7 @@
         </q-card-section>
 
         <q-card-actions align="center" class="no-print q-pb-lg">
-          <q-btn unelevated color="secondary" icon="print" label="พิมพ์" @click="printReport" />
+          <q-btn unelevated color="brown-7" icon="print" label="พิมพ์" @click="printReport" />
           <q-btn flat color="primary" label="ปิด" v-close-popup />
         </q-card-actions>
       </q-card>
@@ -259,7 +291,7 @@
 
     <q-dialog v-model="showSummaryReport" maximized transition-show="slide-up" transition-hide="slide-down">
       <q-card class="bg-grey-1">
-        <q-toolbar class="bg-secondary text-white no-print">
+        <q-toolbar class="bg-brown-7 text-white no-print">
           <q-toolbar-title>รายงานสรุปยอดจัดซื้อ</q-toolbar-title>
           <q-btn flat round dense icon="close" v-close-popup />
         </q-toolbar>
@@ -572,12 +604,6 @@ const historyColumns: QTableProps['columns'] = [
   /* Adjust as needed */
 }
 
-.sticky-header-table :deep(.q-table__top),
-.sticky-header-table :deep(.q-table__bottom),
-.sticky-header-table :deep(thead tr:first-child th) {
-  background-color: #fff;
-}
-
 .sticky-header-table :deep(thead tr:first-child th) {
   position: sticky;
   top: 0;
@@ -610,12 +636,16 @@ const historyColumns: QTableProps['columns'] = [
   background-color: #f2f2f2;
 }
 
+/* HEADER + FOOTER + STICKY TH */
 .sticky-header-table :deep(.q-table__top),
 .sticky-header-table :deep(.q-table__bottom),
+.sticky-header-table :deep(.q-table__top *),
+.sticky-header-table :deep(.q-table__bottom *),
 .sticky-header-table :deep(thead tr:first-child th) {
-  background-color: var(--q-primary);
-  color: white;
+  background-color: #6f4e37 !important;
+  color: white !important;
 }
+
 
 .sticky-header-table :deep(thead tr:first-child th) {
   position: sticky;
@@ -650,5 +680,101 @@ const historyColumns: QTableProps['columns'] = [
     padding: 0;
     width: 100%;
   }
+}
+
+/*Med*/
+.bg-page {
+  background-color: #e2cfac;
+}
+
+.coffee-table :deep(thead tr:first-child th) {
+  background-color: var(--q-brown-7);
+  color: white;
+}
+
+.page-header {
+  padding: 18px 24px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fffaf5, #f3e7d7);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.page-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #4b2e1f;
+}
+
+.page-subtitle {
+  font-size: 14px;
+  color: #8a6d55;
+  margin-top: 2px;
+}
+
+.search-input {
+  width: 320px;
+}
+
+/* :deep(.q-field--outlined .q-field__control::before) {
+  border-color: #6f4e37;
+  background-color: white;
+  border-width: 2px;
+} */
+.searchBar :deep(.q-field__control) {
+  background-color: white;
+}
+
+.searchBar :deep(.q-field__control::before) {
+  border-color: #6f4e37;
+  border-width: 2px;
+}
+
+.card-wrapper {
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.table-card {
+  border-radius: 18px;
+  overflow: hidden;
+  background: #fffdf9;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+}
+
+.table-wrapper {
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+:deep(.coffee-table thead th) {
+  color: #fffaf5;
+  font-weight: 600;
+  font-size: 14px;
+  border: none;
+  background-color:
+    #6f4e37;
+}
+
+.order-status-select :deep(.q-field__control),
+.order-status-select :deep(.q-field__native),
+.order-status-select :deep(.q-field__label),
+.order-status-select :deep(.q-select__dropdown-icon) {
+  color: black;
+  /* สีตัวอักษร */
+}
+
+
+.order-status-select :deep(.q-field__label) {
+  color: black !important;
+  opacity: 1 !important;
+}
+
+:deep(.q-select.q-field--outlined .q-field__control) {
+  background-color: transparent;
+}
+
+:deep(.q-select.q-field--outlined .q-field__control::before),
+:deep(.q-select.q-field--outlined .q-field__control::after) {
+  border-color: rgba(255, 255, 255, 0.5);
 }
 </style>
