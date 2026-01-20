@@ -63,7 +63,7 @@
                   <div v-for="item in pos.productItems" :key="item.id" class="cart-row row items-center q-pa-sm">
                     <div class="col">
                       <div class="text-h6">{{ item.product.name }} <span v-if="item.product.size">— {{ item.product.size
-                          }}</span></div>
+                      }}</span></div>
                       <div class="text-h7">ราคา: {{ formatCurrency(item.product.price) }}</div>
                     </div>
 
@@ -76,9 +76,6 @@
                       </div>
                       <q-btn dense flat round icon="delete" @click="pos.removeItem(item.id)" title="ลบ" />
                     </div>
-                    <q-badge v-if="item.isFree" color="green" class="q-ml-sm">
-                      แถม
-                    </q-badge>
                   </div>
                 </div>
               </q-scroll-area>
