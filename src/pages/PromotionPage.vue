@@ -12,64 +12,69 @@
           <q-btn style="padding-left: 10px;" color="brown" icon="add" label="เพิ่มโปรโมชัน" @click="openAddDialog" />
         </div>
       </div>
+      <q-card class="table-card">
+        <q-card-section class="q-pa-none table-wrapper">
+          <q-table flat bordered :rows="store.promotions" :columns="columns" row-key="id" class="promotion-table">
 
-      <q-table flat bordered :rows="store.promotions" :columns="columns" row-key="id" class="promotion-table">
+            <!-- ชื่อโปร -->
+            <template #body-cell-name="props">
+              <q-td :props="props">
+                <div class="text-weight-bold">{{ props.row.name }}</div>
+              </q-td>
+            </template>
 
-        <!-- ชื่อโปร -->
-        <template #body-cell-name="props">
-          <q-td :props="props">
-            <div class="text-weight-bold">{{ props.row.name }}</div>
-          </q-td>
-        </template>
+            <!-- วันที่ -->
+            <template #body-cell-date="props">
+              <q-td :props="props">
+                {{ props.row.startAt }} – {{ props.row.endAt }}
+              </q-td>
+            </template>
 
-        <!-- วันที่ -->
-        <template #body-cell-date="props">
-          <q-td :props="props">
-            {{ props.row.startAt }} – {{ props.row.endAt }}
-          </q-td>
-        </template>
+            <!-- รายละเอียด -->
+            <template #body-cell-detail="props">
+              <q-td :props="props">
+                <div v-if="props.row.type === 'PERCENT_DISCOUNT'">
+                  ลด {{ props.row.percent }} %
+                </div>
 
-        <!-- รายละเอียด -->
-        <template #body-cell-detail="props">
-          <q-td :props="props">
-            <div v-if="props.row.type === 'PERCENT_DISCOUNT'">
-              ลด {{ props.row.percent }} %
-            </div>
+                <div v-else>
+                  <div>
+                    <b>ซื้อ:</b>
+                    <span v-for="id in props.row.buyProductIds" :key="'b-' + id"
+                      style="margin-left:6px; margin-right:6px;">
+                      {{ getProductName(id) }}
+                    </span>
+                  </div>
 
-            <div v-else>
-              <div>
-                <b>ซื้อ:</b>
-                <span v-for="id in props.row.buyProductIds" :key="'b-' + id" style="margin-left:6px; margin-right:6px;">
-                  {{ getProductName(id) }}
-                </span>
-              </div>
+                  <div style="margin-top:4px;">
+                    <b>แถม:</b>
+                    <span v-for="id in props.row.freeProductIds" :key="'f-' + id"
+                      style="margin-left:6px; margin-right:6px;">
+                      {{ getProductName(id) }}
+                    </span>
+                  </div>
+                </div>
+              </q-td>
+            </template>
 
-              <div style="margin-top:4px;">
-                <b>แถม:</b>
-                <span v-for="id in props.row.freeProductIds" :key="'f-' + id"
-                  style="margin-left:6px; margin-right:6px;">
-                  {{ getProductName(id) }}
-                </span>
-              </div>
-            </div>
-          </q-td>
-        </template>
+            <!-- สถานะ -->
+            <template #body-cell-active="props">
+              <q-td :props="props">
+                <q-toggle :model-value="props.row.active" @update:model-value="store.togglePromotion(props.row.id)" />
+              </q-td>
+            </template>
 
-        <!-- สถานะ -->
-        <template #body-cell-active="props">
-          <q-td :props="props">
-            <q-toggle :model-value="props.row.active" @update:model-value="store.togglePromotion(props.row.id)" />
-          </q-td>
-        </template>
+            <!-- จัดการ -->
+            <template #body-cell-actions="props">
+              <q-td :props="props">
+                <q-btn flat dense icon="edit" color="primary" @click="editPromotion(props.row)" />
+                <q-btn flat dense icon="delete" color="red" @click="store.removePromotion(props.row.id)" />
+              </q-td>
+            </template>
+          </q-table>
+        </q-card-section>
+      </q-card>
 
-        <!-- จัดการ -->
-        <template #body-cell-actions="props">
-          <q-td :props="props">
-            <q-btn flat dense icon="edit" color="primary" @click="editPromotion(props.row)" />
-            <q-btn flat dense icon="delete" color="red" @click="store.removePromotion(props.row.id)" />
-          </q-td>
-        </template>
-      </q-table>
 
 
       <!-- DIALOG -->
@@ -332,5 +337,17 @@ const columns: QTableColumn<Promotion>[] = [
 :deep(.promotion-table thead th) {
   color: white;
   font-weight: 600;
+}
+
+.table-card {
+  border-radius: 18px;
+  overflow: hidden;
+  background: #fffdf9;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+}
+
+.table-wrapper {
+  border-radius: 18px;
+  overflow: hidden;
 }
 </style>

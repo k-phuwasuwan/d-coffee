@@ -1,6 +1,6 @@
 <template>
   <q-page padding class="bg-page">
-    <q-scroll-area style="height: 755px">
+    <q-scroll-area style="height: 800px">
       <!-- HEADER -->
       <q-card class="page-header q-mb-lg">
         <div class="row items-center">
@@ -776,5 +776,11 @@ const historyColumns: QTableProps['columns'] = [
 :deep(.q-select.q-field--outlined .q-field__control::before),
 :deep(.q-select.q-field--outlined .q-field__control::after) {
   border-color: rgba(255, 255, 255, 0.5);
+}
+
+.header-icon {
+  color: #6f4e37;
+  padding: 10px;
+  border-radius: 12px;
 }
 </style>

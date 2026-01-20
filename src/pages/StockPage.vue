@@ -486,6 +486,8 @@ function resetFilters() {
   color: #fffaf5;
   font-weight: 600;
   font-size: 14px;
+  padding-top: 10px;
+  padding-bottom: 10px;
   border: none;
   background-color:
     #6f4e37;

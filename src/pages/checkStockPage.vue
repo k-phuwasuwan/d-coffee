@@ -697,4 +697,10 @@ const rowClass = (row: StockDisplayItem) => (row.qty === 0 ? 'bg-red-1' : '');
   color: #8a6d55;
   margin-top: 2px;
 }
+
+.header-icon {
+  color: #6f4e37;
+  padding: 10px;
+  border-radius: 12px;
+}
 </style>
