@@ -28,9 +28,9 @@
           @click="onLogin" />
       </q-card-section>
 
-      <q-card-section class="text-center q-pt-none">
+      <!-- <q-card-section class="text-center q-pt-none">
         <div class="text-caption text-grey-6">© 2025 D_Coffee Management</div>
-      </q-card-section>
+      </q-card-section> -->
     </q-card>
 
     <q-page-sticky position="bottom-right" :offset="[18, 18]">
