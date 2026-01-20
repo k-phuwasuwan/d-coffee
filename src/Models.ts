@@ -133,6 +133,7 @@ export interface RecieptItem {
   pricePerUnit: number;
   totalPrice: number;
   size?: string;
+  image?: string;
 }
 
 export interface Reciept {

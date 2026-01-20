@@ -7,13 +7,13 @@ export const useRecieptStore = defineStore('reciept', () => {
     {
       id: '155122',
       date: '18/2/2569 21:19:34',
-      items: [{ id: 1, name: 'Khawpouns Milky', amount: 1, pricePerUnit: 1000, totalPrice: 1000 }],
-      subTotal: 1000,
+      items: [{ id: 1, name: 'Latte', amount: 1, pricePerUnit: 40, totalPrice: 40 }],
+      subTotal: 40,
       discount: 0,
-      totalAmount: 1000,
+      totalAmount: 40,
       point: 0,
       paymentMethod: 'cash',
-      cashReceived: 1000,
+      cashReceived: 40,
       cashier: 'pun',
     }
 
