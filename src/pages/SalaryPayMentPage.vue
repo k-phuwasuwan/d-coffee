@@ -20,7 +20,8 @@
     <!-- ===== TABLE ===== -->
     <q-card class="table-card">
       <q-card-section class="q-pa-none table-wrapper">
-        <q-table :rows="salaryRows" :columns="columns" row-key="id" flat class="fixe-table shadow-5">
+        <q-table :rows="salaryRows" :columns="columns" row-key="id" flat v-model:pagination="pagination"
+          :rows-per-page-options="[0]" class="fixe-table shadow-5">
 
           <!-- ===== STATUS ===== -->
           <template v-slot:body-cell-status="props">
@@ -227,6 +228,12 @@ const attendanceStore = useAttendanceStore()
 const $q = useQuasar()
 const userStore = useUserStore()
 const salaryStore = useSalaryStore()
+const pagination = ref({
+  sortBy: 'id',
+  descending: false,
+  page: 1,
+  rowsPerPage: 0
+})
 const payMonth = computed(() => {
   if (!selectedRow.value?.paydate) return '-'
   const d = new Date(selectedRow.value.paydate)
@@ -448,7 +455,7 @@ function openAllReceipt() {
 
 .page-header {
   background: #f8f1e7;
-  border-radius: 16px;
+  border-radius: 18px;
   padding: 16px 20px;
 }
 
@@ -470,12 +477,12 @@ function openAllReceipt() {
 
 .table-card {
   margin-top: 16px;
-  border-radius: 16px;
+  border-radius: 18px;
   background: #fffaf3;
 }
 
 .table-wrapper {
-  border-radius: 16px;
+  border-radius: 18px;
   overflow: hidden;
 }
 
@@ -500,7 +507,7 @@ function openAllReceipt() {
 
 .receipt-card {
   width: 360px;
-  border-radius: 16px;
+  border-radius: 18px;
 }
 
 .q-dialog__inner>.q-card {

@@ -1,35 +1,49 @@
 <template>
-  <q-page padding>
+  <q-page padding class="bg-page" style="padding-right: ;">
     <!-- ตารางวัตถุดิบ -->
-    <q-scroll-area style="height: 685px">
+    <q-scroll-area style="height: 800px">
+      <q-card class="page-header q-mb-lg">
+        <div class="row items-center">
+          <q-icon name="inventory" size="40px" class="header-icon q-mr-md" />
+          <div>
+            <div class="page-title">ตรวจสอบคลังวัตถุดิบ</div>
+            <div class="page-subtitle">ตรวจสอบคลังวัตถุดิบและปริมาณวัตถุดิบคงเหลือ</div>
+          </div>
+          <q-space />
+        </div>
+      </q-card>
       <div class="row q-col-gutter-md">
         <div class="col-12 col-md-6">
-          <q-input class="searchBar q-mb-md" rounded outlined v-model="filter" dense debounce="300"
+          <q-input class="search-input" rounded outlined v-model="filter" dense debounce="300"
             placeholder="ค้นหาชื่อวัตถุดิบ">
             <template #append><q-icon name="search" /></template>
           </q-input>
+          <q-card class="table-card">
+            <q-card-section class="q-pa-none table-wrapper">
+              <q-table :columns="columns" :rows="checkStocks" row-key="id" @row-click="onRowClick"
+                class="cursor-pointer shadow-2 coffee-table" :filter="filter" table-header-class="bg-primary text-white"
+                :row-class="rowClass" v-model:pagination="pagination" :rows-per-page-options="[0]"
+                style="height: 530px;">
 
-          <q-table :columns="columns" :rows="checkStocks" row-key="id" @row-click="onRowClick"
-            class="cursor-pointer shadow-2" :filter="filter" table-header-class="bg-primary text-white"
-            :row-class="rowClass" v-model:pagination="pagination" :rows-per-page-options="[0]" style="height: 530px;">
-
-            <template v-slot:body-cell-amount="props">
-              <q-td :props="props" class="text-right">
-                <q-badge v-if="props.row.qty === 0" color="negative" outline>Out of Stock</q-badge>
-                <div v-else>
-                  <span class="text-bold text-subtitle1">{{ props.row.qty.toFixed(2) }}</span>
-                  <small class="q-ml-xs text-grey-7">{{ getUnit(props.row.name) }}</small>
-                  <div class="text-caption text-grey-5">จากทั้งหมด {{ props.row.total }}</div>
-                </div>
-              </q-td>
-            </template>
-          </q-table>
+                <template v-slot:body-cell-amount="props">
+                  <q-td :props="props" class="text-right">
+                    <q-badge v-if="props.row.qty === 0" color="negative" outline>Out of Stock</q-badge>
+                    <div v-else>
+                      <span class="text-bold text-subtitle1">{{ props.row.qty.toFixed(2) }}</span>
+                      <small class="q-ml-xs text-grey-7">{{ getUnit(props.row.name) }}</small>
+                      <div class="text-caption text-grey-5">จากทั้งหมด {{ props.row.total }}</div>
+                    </div>
+                  </q-td>
+                </template>
+              </q-table>
+            </q-card-section>
+          </q-card>
         </div>
         <!-- รายการเบิกใช้งาน -->
         <div class="col-12 col-md-6">
-          <q-card class="cart-card shadow-2" flat bordered>
+          <q-card class="cart-card shadow-2" flat bordered style="border-radius: 18px;">
             <q-card-section class="row items-center justify-between bg-grey-1">
-              <div class="text-h5 text-primary text-bold">รายการเบิกใช้งาน</div>
+              <div class="text-h5 text-brown-7 text-bold">รายการเบิกใช้งาน</div>
               <q-btn size="sm" dense flat round icon="delete_sweep" color="grey-7" @click="clearAll"
                 title="ล้างทั้งหมด" />
             </q-card-section>
@@ -72,24 +86,40 @@
 
             <q-separator />
             <q-card-actions class="q-pa-md">
-              <q-btn unelevated color="primary" label="ยืนยันการบันทึก" class="full-width text-bold" size="lg"
-                :disabled="usageItems.length === 0" @click="confirmUsage" />
+              <q-btn unelevated style="background-color:#6f4e37;color:white" label="ยืนยันการบันทึก"
+                class="full-width text-bold" size="lg" :disabled="usageItems.length === 0" @click="confirmUsage" />
             </q-card-actions>
           </q-card>
         </div>
       </div>
 
+      <!-- <q-card class="page-header q-mb-lg">
+        <div class="row items-center">
+          <q-icon name="order_approve" size="40px" class="header-icon q-mr-md" />
+          <div>
+            <div class="page-title">ตรวจสอบคลังวัตถุดิบ</div>
+            <div class="page-subtitle">ตรวจสอบคลังวัตถุดิบและปริมาณวัตถุดิบคงเหลือ</div>
+          </div>
+          <q-space />
+        </div>
+      </q-card> -->
 
       <!-- ประวัติการเบิกวัตถุดิบ -->
       <div class="col-12 q-mt-xl">
-        <div class="row items-center justify-between q-mb-md">
-          <div class="text-h5 text-bold">ประวัติการเบิกวัตถุดิบ</div>
-          <q-btn color="secondary" icon="summarize" label="รายงานสรุปช่วงเวลา" @click="showSummaryReport = true"
-            padding="sm lg" />
-        </div>
+        <q-card class="page-header q-mb-lg">
+          <div class="row items-center justify-between q-mb-md">
+            <q-icon name="list" size="40px" class="header-icon q-mr-md" />
+            <div>
+              <div class="page-title">ประวัติการเบิกวัตถุดิบ</div>
+            </div>
+            <q-space />
+            <q-btn color="brown-7" icon="summarize" label="รายงานสรุปช่วงเวลา" @click="showSummaryReport = true"
+              padding="sm lg" />
+          </div>
+        </q-card>
 
         <q-table :rows="stockStore.history" :columns="historyColumns" row-key="id" flat bordered
-          table-header-class="bg-primary text-white shadow-2">
+          table-header-class="bg-primary text-white shadow-2" class="coffee-table">
           <template v-slot:body="props">
             <q-tr :props="props">
               <q-td v-for="col in props.cols" :key="col.name" :props="props">
@@ -143,9 +173,9 @@
 
     <!-- ใบเสร็จ -->
     <q-dialog v-model="showReport" persistent>
-      <q-card style="width: 450px; border-radius: 15px;">
+      <q-card style="width: 450px; border-radius: 18px;">
         <q-card-section class="bg-primary text-white row items-center no-print">
-          <div class="text-h6">บันทึกสำเร็จ</div>
+          <div class="text-h6 ">บันทึกสำเร็จ</div>
           <q-space />
           <q-btn icon="close" flat round dense v-close-popup />
         </q-card-section>
@@ -181,14 +211,14 @@
         </q-card-section>
 
         <q-card-actions align="center" class="no-print q-pb-lg">
-          <q-btn unelevated color="secondary" icon="print" label="พิมพ์ใบเบิก" @click="printReport" class="q-px-lg" />
+          <q-btn unelevated color="primary" icon="print" label="พิมพ์ใบเบิก" @click="printReport" class="q-px-lg" />
           <q-btn flat color="primary" label="ปิดหน้าต่าง" v-close-popup />
         </q-card-actions>
       </q-card>
     </q-dialog>
 
     <q-dialog v-model="showEditDialog" persistent>
-      <q-card style="min-width: 400px; border-radius: 12px;">
+      <q-card style="min-width: 400px; border-radius: 18px;">
         <q-card-section class="bg-warning text-white">
           <div class="text-h6">🛠 แก้ไขรายการประวัติ</div>
           <div class="text-caption">บิลเลขที่ #{{ editingRecord?.id }}</div>
@@ -213,7 +243,7 @@
 
     <q-dialog v-model="showSummaryReport" persistent @hide="resetSummaryReport">
       <q-card class="summary-report-card shadow-10">
-        <q-card-section class="bg-secondary text-white row items-center no-print">
+        <q-card-section class="bg-brown-7 text-white row items-center no-print">
           <div class="text-h6">สรุปรายงานการเบิก</div>
           <q-space />
           <q-btn icon="close" flat round dense v-close-popup />
@@ -281,7 +311,7 @@
 
         <q-card-actions align="right" class="no-print q-pa-md">
           <q-btn outline color="grey-7" label="ปิด" v-close-popup />
-          <q-btn color="secondary" icon="print" label="พิมพ์รายงาน" :disabled="!summaryItems.length"
+          <q-btn class="bg-brown-7" color="secondary" icon="print" label="พิมพ์รายงาน" :disabled="!summaryItems.length"
             @click="printSummaryReport" padding="sm lg" />
         </q-card-actions>
       </q-card>
@@ -539,7 +569,7 @@ const rowClass = (row: StockDisplayItem) => (row.qty === 0 ? 'bg-red-1' : '');
 
 <style scoped>
 .br-8 {
-  border-radius: 8px;
+  border-radius: 18px;
 }
 
 .border-bottom {
@@ -610,5 +640,61 @@ const rowClass = (row: StockDisplayItem) => (row.qty === 0 ? 'bg-red-1' : '');
 
 .summary-report-card {
   min-width: 750px;
+}
+
+/* Med */
+.bg-page {
+  background-color: #e2cfac;
+}
+
+.search-input {
+  width: 320px;
+  padding-bottom: 20px;
+}
+
+:deep(.q-field--outlined .q-field__control::before) {
+  border-color: #6f4e37;
+  background-color: white;
+  border-width: 2px;
+}
+
+.table-card {
+  border-radius: 18px;
+  overflow: hidden;
+  background: #fffdf9;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+}
+
+.table-wrapper {
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+:deep(.coffee-table thead th) {
+  color: #fffaf5;
+  font-weight: 600;
+  font-size: 14px;
+  border: none;
+  background-color:
+    #6f4e37;
+}
+
+.page-header {
+  padding: 18px 24px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fffaf5, #f3e7d7);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.page-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #4b2e1f;
+}
+
+.page-subtitle {
+  font-size: 14px;
+  color: #8a6d55;
+  margin-top: 2px;
 }
 </style>
