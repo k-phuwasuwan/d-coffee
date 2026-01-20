@@ -78,7 +78,7 @@
 
       <q-dialog v-model="showReceiptDialog" persistent>
         <q-card style="width: 450px; border-radius: 15px;">
-          <q-card-section class="bg-primary text-white row items-center no-print">
+          <q-card-section class="bg-brown-9 text-white row items-center no-print">
             <div class="text-h6">รายละเอียดใบเสร็จ</div>
             <q-space />
             <q-btn icon="close" flat round dense v-close-popup />
@@ -86,6 +86,8 @@
 
           <q-card-section class="q-pa-xl printable-area" v-if="selectedreciept">
             <div class="text-center">
+              <q-icon name="local_cafe" size="70px" class="q-mr-sm" />
+              <div class="text-h6 text-bold">D-Coffee</div>
               <div class="text-h4 text-bold">SALES RECEIPT</div>
               <div class="text-subtitle2 q-mt-xs">เลขที่อ้างอิง: #{{ selectedreciept.id }}</div>
               <div class="text-caption text-grey-7 q-mt-sm">
@@ -154,7 +156,7 @@
                 <div>{{ (selectedreciept.point ?? 0) }} แต้ม</div>
               </div>
               <div class="row items-center justify-center q-mt-sm">
-                <q-chip outline color="primary" icon="qr_code_2">ชำระด้วย QR Code</q-chip>
+                <q-chip outline color="black" icon="qr_code_2">ชำระด้วย QR Code</q-chip>
               </div>
             </template>
 
@@ -165,9 +167,8 @@
           </q-card-section>
 
           <q-card-actions align="center" class="no-print q-pb-lg">
-            <q-btn unelevated color="secondary" icon="print" label="พิมพ์ใบเสร็จ" @click="printReceipt"
-              class="q-px-lg" />
-            <q-btn flat color="primary" label="ปิด" v-close-popup />
+            <q-btn unelevated color="brown-6" icon="print" label="พิมพ์ใบเสร็จ" @click="printReceipt" class="q-px-lg" />
+            <q-btn flat color="black" label="ปิด" v-close-popup />
           </q-card-actions>
         </q-card>
       </q-dialog>
