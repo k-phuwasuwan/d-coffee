@@ -6,9 +6,6 @@
         <div class="col-12 col-md-5">
           <div class="text-h5 text-weight-bold row items-center">
             <q-icon name="event_note" class="q-mr-md text-brown-8" />
-            <div>
-              จัดการกะงาน
-              <div class="text-caption text-grey-7 text-weight-regular">จัดการตารางกะงานพนักงานร้าน D-Coffee</div>
             <div class="page-title">
               ตารางกะงาน
               <div class="page-description">จัดการตารางกะงานพนักงานร้าน D-Coffee</div>
@@ -18,7 +15,7 @@
       </div>
     </div>
 
-    <q-card class="shadow-2 q-mb-md calendar " >
+    <q-card class="shadow-2 q-mb-md calendar ">
       <!-- start  calendar title -->
       <q-card-section>
         <div class="row items-center justify-between q-gutter-y-sm">
@@ -52,7 +49,8 @@
       <q-card-section class="q-pa-md">
         <div class="calendar-grid">
           <div v-for="day in daysOfWeek" :key="day"
-            class="text-center text-weight-bold q-pb-sm text-white rounded-borders q-py-xs" style="background-color:#6f4e37;color:white">
+            class="text-center text-weight-bold q-pb-sm text-white rounded-borders q-py-xs"
+            style="background-color:#6f4e37;color:white">
             {{ day }}
           </div>
 
@@ -246,7 +244,6 @@ const prevMonth = () => { currentDate.value = date.subtractFromDate(currentDate.
 </script>
 
 <style scoped>
-
 .bg-page {
   background-color: #e2cfac;
 }
