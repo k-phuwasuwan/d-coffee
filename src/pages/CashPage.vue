@@ -76,8 +76,9 @@
                     <div class="row items-center no-wrap q-gutter-sm">
                       <div class="amount">{{ item.amount }}</div>
                       <div class="text-h5 q-ml-md">
-                        {{ formatCurrency(item.product.price * item.amount) }}
+                        {{ formatCurrency(item.isFree ? 0 : item.product.price * item.amount) }}
                       </div>
+
                     </div>
                   </div>
                 </div>
@@ -112,11 +113,19 @@
           </q-card-section>
 
           <q-list bordered>
-            <q-item v-for="p in promotionStore.promotions.filter(p => p.active)" :key="p.id" clickable
+            <q-item v-for="p in availablePromotions" :key="p.id" clickable :disable="selectedPromotion?.id === p.id"
               @click="applyPromotion(p)">
               <q-item-section>{{ p.name }}</q-item-section>
             </q-item>
+
+
+            <q-item v-if="availablePromotions.length === 0">
+              <q-item-section class="text-grey">
+                ยังไม่มีโปรโมชั่นที่ใช้ได้
+              </q-item-section>
+            </q-item>
           </q-list>
+
         </q-card>
       </q-dialog>
 
@@ -283,6 +292,8 @@ import type { Promotion, Reciept } from 'src/Models'
 import { usePosStore } from 'src/stores/pos-store';
 import { useRecieptStore } from 'src/stores/recieptStore';
 import { useAuthStore } from 'src/stores/authStore';
+import { useProductStore } from 'src/stores/product-store';
+
 
 const authStore = useAuthStore();
 const recieptStore = useRecieptStore();
@@ -290,20 +301,85 @@ const showPromoDialog = ref(false)
 const selectedPromotion = ref<Promotion | null>(null)
 const $q = useQuasar();
 
+const availablePromotions = computed(() => {
+  return promotionStore.promotions.filter(p => {
+    if (!p.active) return false
+
+    // โปร % แสดงได้เสมอ
+    if (p.type === 'PERCENT_DISCOUNT') return true
+
+    // โปรแถม แสดงได้เฉพาะเมื่อซื้อครบ
+    if (p.type === 'BUY_X_GET_Y') {
+      return hasBuyItems(
+        p.buyProductIds.filter((id): id is number => id !== null)
+      )
+    }
+
+    return false
+  })
+})
+
+
+function hasBuyItems(buyIds: number[]) {
+  return buyIds.every(id =>
+    checkoutStore.productItems.some(
+      it => it.product.id === id && it.amount > 0
+    )
+  );
+}
+
+
 function applyPromotion(p: Promotion) {
-  discount.value = 0
-  selectedPromotion.value = null
+
+  // ⛔ ถ้าโปรนี้ถูกเลือกอยู่แล้ว → ไม่ทำอะไร
+  if (selectedPromotion.value?.id === p.id) {
+    return
+  }
+
+  // 🧹 ล้างผลโปรเก่า
+  clearPromotionEffect()
 
   selectedPromotion.value = p
+  discount.value = 0
 
+  // 🔹 โปรลด %
   if (p.type === 'PERCENT_DISCOUNT') {
     discount.value = Math.floor(
       sumPrice.value * (p.percent ?? 0) / 100
     )
   }
 
+  // 🔹 โปรแถม
+  if (p.type === 'BUY_X_GET_Y') {
+    p.freeProductIds
+      .filter((id): id is number => id !== null)
+      .forEach(freeId => {
+
+        const product = useProductStore().products.find(pr => pr.id === freeId)
+        if (!product) return
+
+        checkoutStore.productItems.push({
+          id: Date.now() + freeId,
+          product,
+          amount: 1,
+          isFree: true
+        })
+      })
+  }
+
   showPromoDialog.value = false
 }
+function clearPromotionEffect() {
+  // ลบของแถมทั้งหมด
+  checkoutStore.productItems = checkoutStore.productItems.filter(
+    it => !it.isFree
+  )
+
+  // ล้างส่วนลด
+  discount.value = 0
+}
+
+
 
 const checkoutStore = useCheckoutStore();
 const promotionStore = usePromotionStore();
@@ -313,7 +389,9 @@ const pos = usePosStore();
 const items = checkoutStore.productItems;
 const member = checkoutStore.curMember;
 
-const totalItems = computed(() => checkoutStore.totalItems);
+const totalItems = computed(() =>
+  items.filter(i => !i.isFree).reduce((a, b) => a + b.amount, 0)
+)
 const sumPrice = computed(() => checkoutStore.sumPrice);
 const memberName = computed(() => member?.name ?? '');
 const currentUser = computed(() => authStore.user?.name || 'Admin');
@@ -425,12 +503,13 @@ function checkout() {
     date: reportDate.value,
     items: items.map(item => ({
       id: item.product.id,
-      name: item.product.name,
+      name: item.product.name + (item.isFree ? ' (แถม)' : ''),
       amount: item.amount,
-      pricePerUnit: item.product.price,
-      totalPrice: item.product.price * item.amount,
+      pricePerUnit: item.isFree ? 0 : item.product.price,
+      totalPrice: item.isFree ? 0 : item.product.price * item.amount,
       size: item.product.size || '-'
     })),
+
     promotion: reportSummary.value.discount || 0,
     subTotal: reportSummary.value.subTotal,
     discount: reportSummary.value.discount,
@@ -496,10 +575,13 @@ function usePoint() {
 
 function prepareReportSnapshot(cashGiven = 0) {
   const snapshot = items.map((it) => ({
-    name: it.product.name + (it.product.size ? ` (${it.product.size})` : ''),
+    name:
+      it.product.name +
+      (it.isFree ? ' (แถม)' : '') +
+      (it.product.size ? ` (${it.product.size})` : ''),
     amount: it.amount,
     unit: 'ชิ้น',
-    total: it.product.price * it.amount,
+    total: it.isFree ? 0 : it.product.price * it.amount,
   }))
 
 

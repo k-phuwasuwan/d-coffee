@@ -48,7 +48,7 @@
                     <div class="row items-center no-wrap q-gutter-sm">
                       <div class="amount">{{ item.amount }}</div>
                       <div class="text-h5 q-ml-md">
-                        {{ formatCurrency(item.product.price * item.amount) }}
+                        {{ formatCurrency(item.isFree ? 0 : item.product.price * item.amount) }}
                       </div>
                     </div>
                   </div>
@@ -84,10 +84,17 @@
           </q-card-section>
 
           <q-list bordered>
-            <q-item v-for="p in promotionStore.promotions.filter(p => p.active)" :key="p.id" clickable
+            <q-item v-for="p in availablePromotions" :key="p.id" clickable :disable="selectedPromotion?.id === p.id"
               @click="applyPromotion(p)">
               <q-item-section>{{ p.name }}</q-item-section>
             </q-item>
+
+            <q-item v-if="availablePromotions.length === 0">
+              <q-item-section class="text-grey">
+                ยังไม่มีโปรโมชั่นที่ใช้ได้
+              </q-item-section>
+            </q-item>
+
           </q-list>
         </q-card>
       </q-dialog>
@@ -255,6 +262,8 @@ import type { Reciept } from 'src/Models';
 import { useAuthStore } from 'src/stores/authStore';
 import { useQuasar } from 'quasar';
 import { computed, ref } from 'vue';
+import { useProductStore } from 'src/stores/product-store';
+
 
 const $q = useQuasar();
 const authStore = useAuthStore();
@@ -270,7 +279,12 @@ const items = checkoutStore.productItems;
 const member = checkoutStore.curMember;
 
 const totalItems = computed(() => checkoutStore.totalItems);
-const sumPrice = computed(() => checkoutStore.sumPrice);
+const sumPrice = computed(() =>
+  checkoutStore.productItems.reduce((sum, it) => {
+    if (it.isFree) return sum
+    return sum + it.product.price * it.amount
+  }, 0)
+)
 const memberName = computed(() => member?.name ?? '');
 const usablePoint = computed(() => {
   const pointValue = (member!.point || 0) / 100;
@@ -324,6 +338,38 @@ const reportSummary = ref<{
   change: 0,
   gainingPoint: 0,
 })
+const availablePromotions = computed(() => {
+  return promotionStore.promotions.filter(p => {
+    if (!p.active) return false
+
+    // โปร % ใช้ได้เสมอ
+    if (p.type === 'PERCENT_DISCOUNT') return true
+
+    // โปรแถม ต้องซื้อครบก่อน
+    if (p.type === 'BUY_X_GET_Y') {
+      return hasBuyItems(
+        p.buyProductIds.filter((id): id is number => id !== null)
+      )
+    }
+
+    return false
+  })
+})
+
+
+
+function hasBuyItems(buyIds: number[]) {
+  return buyIds.every(id =>
+    checkoutStore.productItems.some(
+      it =>
+        it.product.id === id &&
+        it.amount > 0 &&
+        !it.isFree
+    )
+  )
+}
+
+
 
 function formatCurrency(n: number) {
   return n.toLocaleString('th-TH', {
@@ -380,7 +426,7 @@ function prepareReportSnapshot(cashGiven = 0) {
     name: it.product.name + (it.product.size ? ` (${it.product.size})` : ''),
     amount: it.amount,
     unit: 'ชิ้น',
-    total: it.product.price * it.amount,
+    total: it.isFree ? 0 : it.product.price * it.amount,
   }))
 
 
@@ -454,19 +500,57 @@ async function closeReport() {
 }
 
 function applyPromotion(p: Promotion) {
-  discount.value = 0
-  selectedPromotion.value = null
+
+  // ⛔ ถ้าโปรนี้ถูกเลือกอยู่แล้ว → ไม่ทำอะไร
+  if (selectedPromotion.value?.id === p.id) {
+    return
+  }
+
+  // 🧹 ล้างผลโปรเก่า
+  clearPromotionEffect()
 
   selectedPromotion.value = p
+  discount.value = 0
 
+  // 🔹 โปรลด %
   if (p.type === 'PERCENT_DISCOUNT') {
-    discount.value += Math.floor(
+    discount.value = Math.floor(
       sumPrice.value * (p.percent ?? 0) / 100
     )
   }
 
+  // 🔹 โปรแถม
+  if (p.type === 'BUY_X_GET_Y') {
+    p.freeProductIds
+      .filter((id): id is number => id !== null)
+      .forEach(freeId => {
+
+        const product = useProductStore().products.find(pr => pr.id === freeId)
+        if (!product) return
+
+        checkoutStore.productItems.push({
+          id: Date.now() + freeId,
+          product,
+          amount: 1,
+          isFree: true
+        })
+      })
+  }
+
   showPromoDialog.value = false
 }
+function clearPromotionEffect() {
+  // ลบของแถมทั้งหมด
+  checkoutStore.productItems = checkoutStore.productItems.filter(
+    it => !it.isFree
+  )
+
+  // ล้างส่วนลด
+  discount.value = 0
+}
+
+
+
 </script>
 
 <style scoped>

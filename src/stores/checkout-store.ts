@@ -7,7 +7,10 @@ interface ProductItem {
   id: number;
   product: Product;
   amount: number;
+  isFree?: boolean;   // ⭐ kenเพิ่ม
+  promoId?: number;   // ⭐ kenเพิ่ม
 }
+
 
 export const useCheckoutStore = defineStore('checkout', () => {
   const productItems = ref<ProductItem[]>([]);
@@ -27,7 +30,7 @@ export const useCheckoutStore = defineStore('checkout', () => {
     sumPrice: number;
     //cho/////////////////////////////////////////////////////////////////////
     discount: number;
-    appliedPromotion: Promotion | null;
+    appliedPromotion?: Promotion | null;
     //cho/////////////////////////////////////////////////////////////////////
     method: 'cash' | 'qr';
   }) {
