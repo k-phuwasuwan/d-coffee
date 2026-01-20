@@ -12,7 +12,7 @@ export const useUserStore = defineStore('User', () => {
   const users = ref<User[]>([
     {
       id: 1,
-      avatar: '/user01.png',
+      avatar: '/emp1.jpg',
       name: 'Ice',
       email: 'a',
       password: '1234',
@@ -23,7 +23,7 @@ export const useUserStore = defineStore('User', () => {
     },
     {
       id: 2,
-      avatar: '#',
+      avatar: '/emp2.jpg',
       name: 'Pun',
       email: 'supervisor1@gmail.com',
       password: '1234',
@@ -34,7 +34,7 @@ export const useUserStore = defineStore('User', () => {
     },
     {
       id: 3,
-      avatar: '#',
+      avatar: '/emp3.jpg',
       name: 'Pee',
       email: 'employee1@gmail.com',
       password: '1234',
@@ -45,7 +45,7 @@ export const useUserStore = defineStore('User', () => {
     },
     {
       id: 4,
-      avatar: '#',
+      avatar: '/emp4.jpg',
       name: 'Med',
       email: 'supervisor2@gmail.com',
       password: '1234',
@@ -56,7 +56,7 @@ export const useUserStore = defineStore('User', () => {
     },
     {
       id: 5,
-      avatar: '#',
+      avatar: '/emp5.jpg',
       name: 'Palm',
       email: 'manager2@gmail.com',
       password: '1234',
@@ -67,7 +67,7 @@ export const useUserStore = defineStore('User', () => {
     },
     {
       id: 6,
-      avatar: '#',
+      avatar: '/emp6.jpg',
       name: 'Film',
       email: 'supervisor3@gmail.com',
       password: '1234',
@@ -78,7 +78,7 @@ export const useUserStore = defineStore('User', () => {
     },
     {
       id: 7,
-      avatar: '#',
+      avatar: '/emp7.jpg',
       name: 'Cho',
       email: 'employee2@gmail.com',
       password: '1234',
@@ -89,7 +89,7 @@ export const useUserStore = defineStore('User', () => {
     },
     {
       id: 8,
-      avatar: '#',
+      avatar: '/emp8.jpg',
       name: 'Ken',
       email: 'employee2@gmail.com',
       password: '1234',

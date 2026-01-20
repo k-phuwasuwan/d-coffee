@@ -8,7 +8,8 @@
       </q-card-section>
 
       <q-card-section class="q-gutter-y-md">
-        <q-input filled v-model="username" label="ชื่อผู้ใช้งาน" color="brown-5" label-color="brown-5">
+        <q-input filled v-model="username" label="ชื่อผู้ใช้งาน" color="brown-5" label-color="brown-5"
+          @keyup.enter="onLogin">
           <template v-slot:prepend>
             <q-icon name="person" color="brown-5" />
           </template>
