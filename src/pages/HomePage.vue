@@ -130,16 +130,63 @@ import { computed } from 'vue';
 import { useRecieptStore } from 'src/stores/recieptStore';
 import { useProductStore } from 'src/stores/product-store';
 import type { RecieptItem } from 'src/Models';
+import { date } from 'quasar';
 
 const recieptStore = useRecieptStore();
 const productStore = useProductStore();
 
+function parseThaiDate(dateStr: string): Date | null {
+  if (!dateStr) return null;
+
+  try {
+    const [dPart, tPart] = dateStr.split(' ');
+
+    if (!dPart) return null;
+    const parts = dPart.split('/');
+    if (parts.length < 3) return null;
+    const day = parseInt(parts[0]!, 10);
+    const month = parseInt(parts[1]!, 10) - 1;
+    let year = parseInt(parts[2]!, 10);
+    if (year > 2400) {
+      year -= 543;
+    }
+    let hour = 0, min = 0, sec = 0;
+    if (tPart) {
+      const tParts = tPart.split(':');
+      if (tParts.length >= 2) {
+        hour = parseInt(tParts[0]!, 10);
+        min = parseInt(tParts[1]!, 10);
+        if (tParts[2]) {
+          sec = parseInt(tParts[2], 10);
+        }
+      }
+    }
+
+    return new Date(year, month, day, hour, min, sec);
+  } catch (e) {
+    console.error("Error parsing date:", dateStr, e);
+    return null;
+  }
+}
+
+
 const totalRevenue = computed(() => {
-  return recieptStore.reciepts.reduce((sum, bill) => sum + bill.totalAmount, 0);
+  const today = new Date();
+  return recieptStore.reciepts.reduce((sum, bill) => {
+    const billDate = parseThaiDate(bill.date);
+    if (billDate && date.isSameDate(billDate, today, 'day')) {
+      return sum + bill.totalAmount;
+    }
+    return sum;
+  }, 0);
 });
 
 const totalBills = computed(() => {
-  return recieptStore.reciepts.length;
+  const today = new Date();
+  return recieptStore.reciepts.filter(bill => {
+    const billDate = parseThaiDate(bill.date);
+    return billDate && date.isSameDate(billDate, today, 'day');
+  }).length;
 });
 
 const bestSellingProducts = computed(() => {
@@ -150,8 +197,13 @@ const bestSellingProducts = computed(() => {
     totalQty: number;
     totalSales: number
   }> = {};
-
+  const today = new Date();
   recieptStore.reciepts.forEach(bill => {
+    const billDate = parseThaiDate(bill.date);
+    if (!billDate || !date.isSameDate(billDate, today, 'day')) {
+      return;
+    }
+
     bill.items.forEach((item: RecieptItem) => {
       const key = item.id.toString();
       const productMaster = productStore.getProductById(item.id);
@@ -212,7 +264,8 @@ function getRankColor(index: number) {
   min-height: calc(100vh - 64px);
   display: flex;
   padding: 24px;
-  background-color: #f1f2f6;
+  background-color: #e2cfac;
+
 }
 
 .hero-card {

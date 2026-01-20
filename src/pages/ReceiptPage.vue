@@ -15,6 +15,13 @@
           </q-card-section>
           <q-icon name="payments" size="100px" class="absolute-right q-mr-n-lg q-mt-n-sm opacity-20" />
         </q-card>
+        <q-card flat class="bg-brown-9 text-white shadow-2 overflow-hidden">
+          <q-card-section class="q-pa-md">
+            <div class="text-subtitle2 opacity-70">จำนวนบิลทั้งหมด (ตามการกรอง)</div>
+            <div class="text-h4 text-bold">{{ totalBills }} ใบ</div>
+          </q-card-section>
+          <q-icon name="receipt" size="100px" class="absolute-right q-mr-n-lg q-mt-n-sm opacity-20" />
+        </q-card>
       </div>
 
       <div class="col-12 col-md-8">
@@ -54,8 +61,8 @@
 
       <q-card flat bordered class="shadow-2">
         <q-table :rows="filteredReceipts" :columns="columns" row-key="id" :filter="filter"
-          no-data-label="ยังไม่มีรายการขาย" :pagination="{ rowsPerPage: 10 }"
-          table-header-class="bg-brown-5 text-white">
+          no-data-label="ยังไม่มีรายการขาย" :pagination="{ rowsPerPage: 10 }" table-header-class="bg-brown-5 text-white"
+          :rows-per-page-options="[0]">
 
 
           <template v-slot:body-cell-paymentMethod="props">
@@ -310,8 +317,12 @@ const filteredReceipts = computed(() => {
   });
 });
 
+const totalBills = computed(() => {
+  return filteredReceipts.value.length;
+})
+
 const filteredTotal = computed(() => {
-  return filteredReceipts.value.reduce((sum, item) => sum + item.subTotal, 0);
+  return filteredReceipts.value.reduce((sum, item) => sum + item.totalAmount, 0);
 });
 
 const filterOptions = [
