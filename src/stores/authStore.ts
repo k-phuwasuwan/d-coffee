@@ -29,11 +29,19 @@ export const useAuthStore = defineStore('auth', () => {
 
   function login(email: string, password: string): boolean {
     const u = userStore.getUserByEmail(email);
+    const e = userStore.getUserByName(email);
     if (u && u.password == password) {
       user.value = { ...u, password: '' };
       saveUserToStorage();
       return true;
     }
+
+    if (e && e.password == password) {
+      user.value = { ...e, password: '' };
+      saveUserToStorage();
+      return true;
+    }
+
     return false;
   }
 

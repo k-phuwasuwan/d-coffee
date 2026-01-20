@@ -60,11 +60,13 @@ const columns: QTableColumn[] = [
     label: 'แต้มสะสม',
     field: 'point',
     align: 'center',
+    sortable: true
   }, {
     name: 'register',
     label: 'วันที่สมัครสมาชิก',
     field: 'register',
     align: 'center',
+    sortable: true
   },
 ]
 const memberStore = useMemberStore()

@@ -41,7 +41,7 @@ const routes: RouteRecordRaw[] = [
     path: '/pos_page',
     component: () => import('layouts/MainLayout.vue'),
     children: [{ path: '', component: () => import('pages/PosPage.vue') }],
-    meta: { requiresAuth: true, roles: ['Supervisor', 'Manager', 'Employee'] },
+    meta: { requiresAuth: true, roles: ['Supervisor', 'Employee'] },
   },
   // {
   //   path: '/pos_page_emp',
@@ -53,7 +53,7 @@ const routes: RouteRecordRaw[] = [
     path: '/product_page',
     component: () => import('layouts/MainLayout.vue'),
     children: [{ path: '', component: () => import('pages/ProductPage.vue') }],
-    meta: { requiresAuth: true, roles: ['supervisor', 'Manager'] },
+    meta: { requiresAuth: true, roles: ['Supervisor', 'Manager'] },
   },
   {
     path: '/salary_page',
@@ -71,7 +71,7 @@ const routes: RouteRecordRaw[] = [
     path: '/user_page',
     component: () => import('layouts/MainLayout.vue'),
     children: [{ path: '', component: () => import('pages/UserPage.vue') }],
-    meta: { requiresAuth: true, roles: ['Manager'] },
+    meta: { requiresAuth: true, roles: ['Supervisor', 'Manager'] },
   },
   {
     path: '/promotion_page',

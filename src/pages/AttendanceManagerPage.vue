@@ -18,7 +18,8 @@
 
     <q-card class="table-card">
       <q-card-section class="q-pa-none table-wrapper">
-        <q-table :columns="columns" :rows="userStore.users" row-key="id" class="coffee-table" flat>
+        <q-table :columns="columns" :rows="userStore.users" :rows-per-page-options="[8]" row-key="id"
+          class="coffee-table" flat>
 
           <template v-slot:body-cell-status="{ row }">
             <q-td align="center">
@@ -222,8 +223,8 @@ const selectedSelections = ref<Selection[]>([]);
 const columns: QTableColumn[] = [
   { name: 'name', label: 'ชื่อพนักงาน', field: 'name', align: 'center', sortable: true },
   { name: 'telephone', label: 'เบอร์โทรศัพท์', field: 'telephone', align: 'center' },
-  { name: 'role', label: 'ตำแหน่ง', field: 'role', align: 'center' },
-  { name: 'status', label: 'สถานะ', field: 'status', align: 'center' },
+  { name: 'role', label: 'ตำแหน่ง', field: 'role', align: 'center', sortable: true },
+  { name: 'status', label: 'สถานะ', field: 'status', align: 'center', sortable: true },
   { name: 'operation', label: '', field: 'operation', align: 'center' }
 ];
 

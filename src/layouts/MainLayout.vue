@@ -45,7 +45,8 @@
       <q-list>
         <q-item-label header> </q-item-label>
 
-        <EssentialLink v-for="link in filteredLinks" :key="link.title" v-bind="link" />
+        <EssentialLink v-for="link in filteredLinks" :key="link.title" v-bind="link"
+          @click="handleLinkAction(link.link)" />
       </q-list>
 
     </q-drawer>
@@ -81,7 +82,7 @@ const linksList: EssentialLinkProps[] = [
     caption: 'ขายสินค้าและชำระเงิน',
     icon: 'point_of_sale',
     link: 'pos_page',
-    roles: ['Supervisor', 'Manager', 'Employee']
+    roles: ['Supervisor', 'Employee']
   },
   /*AttendancePage*/
   {
@@ -145,7 +146,7 @@ const linksList: EssentialLinkProps[] = [
     caption: 'จัดการบัญชีพนักงาน',
     icon: 'assignment_ind',
     link: '/user_page',
-    roles: ['Manager']
+    roles: ['Supervisor', 'Manager']
   },
   /*PromotionPage*/
   {
@@ -186,6 +187,13 @@ const leftDrawerOpen = ref(false);
 function toggleLeftDrawer() {
   leftDrawerOpen.value = !leftDrawerOpen.value;
 }
+
+function handleLinkAction(link: string | undefined) {
+  if (link === "pos_page") {
+    leftDrawerOpen.value = false;
+  }
+}
+
 
 const userAvatar = computed(() => {
   const user = authStore.user;

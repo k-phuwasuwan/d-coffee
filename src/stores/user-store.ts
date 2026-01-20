@@ -135,7 +135,13 @@ export const useUserStore = defineStore('User', () => {
   function getUserByEmail(email: string): User | undefined {
     return users.value.find((item) => item.email == email);
   }
-  return { filter, filterByName, users, addUser, deleteUser, updateUser, getUserByEmail };
+
+  function getUserByName(username: string): User | undefined {
+    return users.value.find((item) => item.name == username);
+  }
+
+
+  return { filter, filterByName, users, addUser, deleteUser, updateUser, getUserByEmail, getUserByName };
 });
 
 if (import.meta.hot) {

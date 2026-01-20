@@ -291,15 +291,16 @@ function netSalary(row: SalaryRow) {
 
 
 const columns: QTableColumn<SalaryRow>[] = [
-  { name: 'name', label: 'ชื่อ', field: 'name', align: 'left' },
-  { name: 'role', label: 'ตำแหน่ง', field: 'role', align: 'left' },
+  { name: 'name', label: 'ชื่อ', field: 'name', align: 'center' },
+  { name: 'role', label: 'ตำแหน่ง', field: 'role', align: 'center', sortable: true },
 
   {
     name: 'baseSalary',
     label: 'เงินเดือนพื้นฐาน',
     field: 'baseSalary',
-    align: 'right',
-    style: 'width: 140px',
+    align: 'center',
+    // style: 'width: 120px',
+    sortable: true,
     format: v => `฿ ${v.toLocaleString()}`
   },
   {
@@ -307,22 +308,23 @@ const columns: QTableColumn<SalaryRow>[] = [
     label: 'โอที (ชั่วโมง)',
     field: 'otHours',
     align: 'center',
-    style: 'width: 100px'
+    // style: 'width: 120px'
   },
   {
     name: 'otAmount',
     label: 'ค่าโอที (บาท)',
     field: 'otAmount',
-    align: 'right',
-    style: 'width: 120px',
+    align: 'center',
+    // style: 'width: 120px',
     format: v => `฿ ${v.toLocaleString()}`
   },
   {
     name: 'netSalary',
     label: 'เงินเดือนสุทธิ',
     field: row => netSalary(row),
-    align: 'right',
-    style: 'width: 150px',
+    align: 'center',
+    // style: 'width: 120px',
+    sortable: true,
     format: v => `฿ ${v.toLocaleString()}`
   },
   {
@@ -330,21 +332,22 @@ const columns: QTableColumn<SalaryRow>[] = [
     label: 'วันที่จ่ายเงิน',
     field: 'paydate',
     align: 'center',
-    style: 'width: 120px'
+    // style: 'width: 120px'
   },
   {
     name: 'status',
     label: 'สถานะ',
     field: 'status',
     align: 'center',
-    style: 'width: 120px'
+    sortable: true,
+    // style: 'width: 120px'
   },
   {
     name: 'action',
     label: 'การจัดการ',
     field: () => '',
     align: 'center',
-    style: 'width: 150px'
+    // style: 'width: 150px'
   }
 ]
 
