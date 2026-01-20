@@ -409,7 +409,7 @@ function insertKeyPad(s: string) {
 function checkout() {
   const totalDue = total.value;
   if (cash.value < totalDue) {
-    window.alert('เงินไม่พอ กรุณากรอกยอดรับเงินให้ครบ');
+    $q.notify({ message: 'จำนวนเงินที่รับมาไม่เพียงพอ', color: 'red-5', position: 'top', });
     return;
   }
 
