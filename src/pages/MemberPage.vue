@@ -4,6 +4,8 @@
     <!-- HEADER -->
     <q-card class="page-header q-mb-lg">
       <div class="row items-center">
+        <q-icon name="account_circle" size="40px" class="header-icon q-mr-md" />
+
 
         <div>
           <div class="page-title">สมาชิก</div>
@@ -140,5 +142,11 @@ const pagination = ref({
   font-size: 14px;
   border: none;
   background-color: #6f4e37;
+}
+
+.header-icon {
+  color: #6f4e37;
+  padding: 10px;
+  border-radius: 12px;
 }
 </style>

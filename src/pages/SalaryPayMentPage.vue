@@ -2,6 +2,7 @@
   <q-page padding style="background-color: #e2cfac">
     <q-card class="page-header q-mb-md">
       <div class="row items-center">
+        <q-icon name="account_balance" size="32px" class="header-icon q-mr-md" />
         <div class="page-header-text">
           <div class="page-title">การจ่ายเงินเดือน</div>
           <div class="page-description">
@@ -566,5 +567,11 @@ function openAllReceipt() {
 .amount-strong {
   font-weight: 700;
   font-size: 17px;
+}
+
+.header-icon {
+  color: #6f4e37;
+  padding: 10px;
+  border-radius: 12px;
 }
 </style>

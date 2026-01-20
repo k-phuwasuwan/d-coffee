@@ -1,21 +1,22 @@
 <template>
-  <q-page padding class="bg-brown-1">
+  <q-page padding class="bg-page">
 
-    <div class="q-mb-lg bg-white q-pa-md rounded-borders shadow-1 text-brown-10">
-      <div class="row items-center justify-between">
-        <div class="col-12 col-md-5">
-          <div class="text-h5 text-weight-bold text-brown-9 q-mb-xs row items-center">
-            <q-icon name="article" class="q-mr-md text-brown-8" />
-            <div>
-              จัดการกะงาน
-              <div class="text-caption text-brown-5">จัดการกะงานพนักงานในร้าน D-Coffee</div>
-            </div>
+    <q-card class="page-header q-mb-lg">
+      <div class="row items-center no-wrap">
+
+        <q-icon name="calendar_month" size="32px" class="header-icon q-mr-md" />
+
+        <div>
+          <div class="page-title">ตารางกะงาน</div>
+          <div class="page-subtitle">
+            จัดการตารางกะงานพนักงานในร้าน D-Coffee
           </div>
         </div>
-      </div>
-    </div>
 
-    <q-card class="shadow-2 rounded-borders">
+      </div>
+    </q-card>
+
+    <q-card class="table-card">
       <q-card-section class="q-pa-none table-wrapper">
         <q-table :columns="columns" :rows="userStore.users" row-key="id" class="coffee-table" flat>
 
@@ -39,9 +40,11 @@
               </q-btn>
             </q-td>
           </template>
+
         </q-table>
       </q-card-section>
     </q-card>
+
 
   </q-page>
 
@@ -126,7 +129,7 @@
       <q-separator color="grey-3" />
 
       <q-card-actions align="left" class="q-pa-md bg-grey-1">
-          <q-btn flat label="ปิดหน้าต่าง" color="brown-8" v-close-popup />
+        <q-btn flat label="ปิดหน้าต่าง" color="brown-8" v-close-popup />
         <q-space />
         <q-btn outline label="ลบตารางงาน" color="red-4" icon="delete" :disable="selectedSelections.length === 0"
           @click="deleteMonthlyAttendance" />
@@ -179,7 +182,7 @@
       </q-card-section>
 
       <q-card-actions align="right" class="q-pa-md bg-grey-1">
-          <q-btn flat label="ปิดหน้าต่าง" color="brown-8" v-close-popup />
+        <q-btn flat label="ปิดหน้าต่าง" color="brown-8" v-close-popup />
         <q-btn unelevated color="brown-9" label="บันทึกโอที" icon="save" @click="saveOnlyOT" :disable="!otDate" />
       </q-card-actions>
     </q-card>
@@ -409,10 +412,57 @@ function decreaseCount() {
 
 :deep(.coffee-table tbody td) {
   border-bottom: 1px solid #efebe9;
-  /* color: #5d4037; */
 }
 
 .border-brown {
   border: 1px dashed #8d6e63;
+}
+
+.bg-page {
+  background-color: #e2cfac;
+}
+
+.page-header {
+  padding: 18px 24px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fffaf5, #f3e7d7);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.page-title {
+  font-size: 26px;
+  font-weight: 700;
+  color: #4b2e1f;
+}
+
+.page-subtitle {
+  font-size: 14px;
+  color: #8a6d55;
+  margin-top: 2px;
+}
+
+.table-card {
+  border-radius: 18px;
+  overflow: hidden;
+  background: #fffdf9;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+}
+
+.table-wrapper {
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+:deep(.coffee-table thead th) {
+  color: #fffaf5;
+  font-weight: 600;
+  font-size: 14px;
+  background-color: #4b3621;
+}
+
+.header-icon {
+  color: #6f4e37;
+  padding: 10px;
+  border-radius: 12px;
 }
 </style>
