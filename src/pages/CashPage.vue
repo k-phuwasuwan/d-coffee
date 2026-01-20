@@ -123,7 +123,7 @@
       <!-- ใบเสร็จ -->
       <q-dialog v-model="showReport" persistent>
         <q-card style="width: 450px; border-radius: 15px;">
-          <q-card-section class="bg-primary text-white row items-center no-print">
+          <q-card-section class="bg-brown-9 text-white row items-center no-print">
             <div class="text-h6"><q-btn icon="close" flat round dense v-close-popup @click="closeReport" />
               บันทึกการชำระเงิน </div>
 
@@ -131,6 +131,8 @@
 
           <q-card-section class="q-pa-xl printable-area">
             <div class="text-center">
+              <q-icon name="local_cafe" size="70px" class="q-mr-sm" />
+              <div class="text-h6 text-bold">D-Coffee</div>
               <div class="text-h4 text-bold">SALES RECEIPT</div>
               <div class="text-subtitle2 q-mt-xs">เลขที่อ้างอิง: #{{ reportId }}</div>
               <div class="text-caption text-grey-7 q-mt-sm">
@@ -194,9 +196,8 @@
           </q-card-section>
 
           <q-card-actions align="center" class="no-print q-pb-lg">
-            <q-btn unelevated color="secondary" icon="print" label="พิมพ์ใบเสร็จ" @click="printReport"
-              class="q-px-lg" />
-            <q-btn flat color="primary" label="ปิด" v-close-popup @click="closeReport" />
+            <q-btn unelevated color="brown-6" icon="print" label="พิมพ์ใบเสร็จ" @click="printReport" class="q-px-lg" />
+            <q-btn flat color="black" label="ปิด" v-close-popup @click="closeReport" />
           </q-card-actions>
 
           <q-separator spaced />
