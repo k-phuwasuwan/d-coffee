@@ -210,12 +210,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useQuasar, type QTableColumn } from 'quasar'
 import { useUserStore } from 'src/stores/user-store'
 import { useSalaryStore, type SalaryRow } from 'src/stores/salaryStore'
 import { useAttendanceStore } from 'src/stores/attendanceStore'
-
 const attendanceStore = useAttendanceStore()
 const $q = useQuasar()
 const userStore = useUserStore()
@@ -230,20 +229,31 @@ const payMonth = computed(() => {
 })
 
 
-salaryStore.init(
-  userStore.users.map(u => ({
+watch(
+  () => userStore.users.map(u => ({
     id: u.id,
-    name: u.name,
-    role: u.role,
     salary: u.salary,
-    status: u.status === 'Working' ? 'Working' : 'Terminated'
-  }))
+    status: u.status
+  })),
+  (users) => {
+    salaryStore.init(
+      users.map(u => ({
+        id: u.id,
+        name: userStore.users.find(x => x.id === u.id)!.name,
+        role: userStore.users.find(x => x.id === u.id)!.role,
+        salary: u.salary,
+        status: u.status === 'Working' ? 'Working' : 'Terminated'
+      }))
+    )
+
+    users.forEach(u => {
+      const otHours = attendanceStore.getOtHoursByUser(u.id, '2026-01')
+      salaryStore.updateOT(u.id, otHours)
+    })
+  },
+  { immediate: true }
 )
 
-userStore.users.forEach(u => {
-  const otHours = attendanceStore.getOtHoursByUser(u.id, '2026-01')
-  salaryStore.updateOT(u.id, otHours)
-})
 
 
 
@@ -258,8 +268,11 @@ const totalPaidAmount = computed(() =>
 )
 
 function netSalary(row: SalaryRow) {
-  return row.paid ? 0 : row.baseSalary + row.otAmount
+  return row.paid
+    ? row.paidAmount
+    : row.baseSalary + row.otAmount
 }
+
 
 
 
@@ -322,7 +335,7 @@ const allReceiptColumns: QTableColumn<SalaryRow>[] = [
   {
     name: 'netSalary',
     label: 'Net Salary',
-    field: row => row.baseSalary + row.otAmount,
+    field: row => row.paidAmount,
     align: 'right',
     format: v => `฿ ${v.toLocaleString()}`
   },

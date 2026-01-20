@@ -1,6 +1,6 @@
 import { defineStore, acceptHMRUpdate } from 'pinia';
 import type { User } from 'src/Models';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 export const useUserStore = defineStore('User', () => {
   const filter = ref('');
@@ -100,10 +100,23 @@ export const useUserStore = defineStore('User', () => {
     },
   ]);
 
-  let lastUserId = 4;
-  function addUser(u: User) {
-    users.value.push({ ...u, id: ++lastUserId });
+  const lastUserId = computed(() =>
+    users.value.length
+      ? Math.max(...users.value.map(u => u.id))
+      : 0
+  );
+
+  function addUser(u: Omit<User, 'id'>) {
+    const newId = lastUserId.value + 1;
+
+    users.value.push({
+      ...u,
+      salary: Number(u.salary),
+      id: newId,
+    });
   }
+
+
 
   function deleteUser(u: User) {
     const index = users.value.findIndex((item) => {

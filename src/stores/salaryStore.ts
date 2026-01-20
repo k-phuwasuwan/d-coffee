@@ -34,29 +34,36 @@ export const useSalaryStore = defineStore('salary', {
 
   actions: {
     init(users: User[]) {
-      if (!this.salaries.length) {
-        this.salaries = users.map(u => ({
-          id: u.id,
-          name: u.name,
-          role: u.role,
-          baseSalary: u.salary,
+      users.forEach(u => {
+        const row = this.salaries.find(r => r.id === u.id)
+        if (!row) {
+          this.salaries.push({
+            id: u.id,
+            name: u.name,
+            role: u.role,
+            baseSalary: u.salary,
 
-          otHours: 0,
-          otAmount: 0,
+            otHours: 0,
+            otAmount: 0,
 
-          paid: false,
-          paydate: '',
-          paidAmount: 0,
-          status: u.status,
+            paid: false,
+            paydate: '',
+            paidAmount: 0,
+            status: u.status,
+          })
+        } else {
+          row.name = u.name
+          row.role = u.role
+          row.status = u.status
 
-        }))
-      } else {
-        users.forEach(u => {
-          const row = this.salaries.find(r => r.id === u.id)
-          if (row) row.status = u.status
-        })
-      }
+          if (!row.paid) {
+            row.baseSalary = u.salary
+          }
+        }
+
+      })
     },
+
 
     updateOT(userId: number, otHours: number) {
       const row = this.salaries.find(r => r.id === userId)
