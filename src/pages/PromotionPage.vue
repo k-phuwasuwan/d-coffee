@@ -12,44 +12,65 @@
           <q-btn style="padding-left: 10px;" color="brown" icon="add" label="เพิ่มโปรโมชัน" @click="openAddDialog" />
         </div>
       </div>
-      <div class="row q-col-gutter-md">
-        <div v-for="p in store.promotions" :key="p.id" class="col-12 col-md-4">
-          <q-card>
-            <q-card-section class="row items-center justify-between">
 
+      <q-table flat bordered :rows="store.promotions" :columns="columns" row-key="id" class="promotion-table">
+
+        <!-- ชื่อโปร -->
+        <template #body-cell-name="props">
+          <q-td :props="props">
+            <div class="text-weight-bold">{{ props.row.name }}</div>
+          </q-td>
+        </template>
+
+        <!-- วันที่ -->
+        <template #body-cell-date="props">
+          <q-td :props="props">
+            {{ props.row.startAt }} – {{ props.row.endAt }}
+          </q-td>
+        </template>
+
+        <!-- รายละเอียด -->
+        <template #body-cell-detail="props">
+          <q-td :props="props">
+            <div v-if="props.row.type === 'PERCENT_DISCOUNT'">
+              ลด {{ props.row.percent }} %
+            </div>
+
+            <div v-else>
               <div>
-                <div class="text-weight-bold">{{ p.name }}</div>
-
-                <div class="text-caption text-grey">
-                  {{ p.startAt }} ถึง {{ p.endAt }}
-                </div>
-
-                <div v-if="p.type === 'PERCENT_DISCOUNT'" class="text-caption text-brown">
-                  ลด {{ p.percent }} %
-                </div>
-
-                <div v-if="p.type === 'BUY_X_GET_Y'" class="text-caption text-brown">
-                  ซื้อ
-                  <span v-for="(id, i) in p.buyProductIds" :key="'b-' + i" class="q-mr-xs">
-                    {{ getProductName(id) }}
-                  </span>
-                  แถม
-                  <span v-for="(id, i) in p.freeProductIds" :key="'f-' + i" class="q-mr-xs">
-                    {{ getProductName(id) }}
-                  </span>
-                </div>
+                <b>ซื้อ:</b>
+                <span v-for="id in props.row.buyProductIds" :key="'b-' + id" style="margin-left:6px; margin-right:6px;">
+                  {{ getProductName(id) }}
+                </span>
               </div>
 
-              <div class="row items-center q-gutter-sm">
-                <q-toggle :model-value="p.active" @update:model-value="store.togglePromotion(p.id)" />
-                <q-btn flat icon="edit" color="primary" @click="editPromotion(p)" />
-                <q-btn flat icon="delete" color="red" @click="store.removePromotion(p.id)" />
+              <div style="margin-top:4px;">
+                <b>แถม:</b>
+                <span v-for="id in props.row.freeProductIds" :key="'f-' + id"
+                  style="margin-left:6px; margin-right:6px;">
+                  {{ getProductName(id) }}
+                </span>
               </div>
+            </div>
+          </q-td>
+        </template>
 
-            </q-card-section>
-          </q-card>
-        </div>
-      </div>
+        <!-- สถานะ -->
+        <template #body-cell-active="props">
+          <q-td :props="props">
+            <q-toggle :model-value="props.row.active" @update:model-value="store.togglePromotion(props.row.id)" />
+          </q-td>
+        </template>
+
+        <!-- จัดการ -->
+        <template #body-cell-actions="props">
+          <q-td :props="props">
+            <q-btn flat dense icon="edit" color="primary" @click="editPromotion(props.row)" />
+            <q-btn flat dense icon="delete" color="red" @click="store.removePromotion(props.row.id)" />
+          </q-td>
+        </template>
+      </q-table>
+
 
       <!-- DIALOG -->
       <q-dialog v-model="open">
@@ -139,6 +160,7 @@ import { Notify } from 'quasar'
 import { usePromotionStore } from 'src/stores/promotionStore'
 import { useProductStore } from 'src/stores/product-store'
 import type { Promotion } from 'src/Models'
+import type { QTableColumn } from 'quasar'
 
 const store = usePromotionStore()
 const productStore = useProductStore()
@@ -242,6 +264,38 @@ function validateForm(): boolean {
 function getProductName(id?: number | null) {
   return productStore.products.find(p => p.id === id)?.name || '-'
 }
+const columns: QTableColumn<Promotion>[] = [
+  {
+    name: 'name',
+    label: 'ชื่อโปรโมชันและส่วนลด',
+    field: 'name',
+    align: 'left'
+  },
+  {
+    name: 'date',
+    label: 'วันที่',
+    field: (row: Promotion) => `${row.startAt} - ${row.endAt}`,
+    align: 'left'
+  },
+  {
+    name: 'detail',
+    label: 'รายละเอียด',
+    field: 'type',
+    align: 'left'
+  },
+  {
+    name: 'active',
+    label: 'สถานะ',
+    field: 'active',
+    align: 'center'
+  },
+  {
+    name: 'actions',
+    label: '',
+    field: 'id',
+    align: 'center'
+  }
+]
 </script>
 <style scoped>
 .page-header {
@@ -261,8 +315,22 @@ function getProductName(id?: number | null) {
 }
 
 .page-subtitle {
-  font-size: 25px;
+  font-size: 15px;
   color: #8a6d55;
   margin-top: 2px;
+}
+
+.promotion-table {
+  background: #fff;
+  border-radius: 14px;
+}
+
+:deep(.promotion-table thead tr) {
+  background-color: #6f4e37;
+}
+
+:deep(.promotion-table thead th) {
+  color: white;
+  font-weight: 600;
 }
 </style>
