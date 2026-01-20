@@ -2,13 +2,13 @@
   <!-- start page -->
   <q-page padding style="background-color: #e2cfac">
     <!-- start box menu -->
-    <div class="q-mb-lg bg-white q-pa-md rounded-borders shadow-1 page-header">
+    <div class="q-mb-lg q-pa-md rounded-borders shadow-1 page-header">
       <!-- start box  text user name , search bar , add button -->
       <div class="row items-center q-mb-md justify-between">
         <!-- start text user name -->
         <div class="col-12 col-md-5">
           <div class="row items-center">
-            <q-icon name="assignment_ind" size="30px" class="q-mr-md text-brown-8" />
+            <q-icon name="assignment_ind" size="35px" class="q-mr-md text-brown-8" />
             <div>
               <div class="page-title">รายชื่อพนักงาน</div>
               <div class="page-subtitle">จัดการข้อมูลพนักงานในร้าน D-Coffee</div>
@@ -40,10 +40,10 @@
         <!-- start box role -->
         <div class="col-12 col-md-auto">
           <q-icon name="filter_alt" color="" class="q-mr-sm" size="xs" />
-          <span class="text-grey-7 q-mr-sm text-caption text-weight-bold">ตำแหน่ง : </span>
-          <q-btn-toggle v-model="filterRole" rounded unelevated toggle-color="brown-6" color="grey-3"
+          <span class="text-black q-mr-sm text-caption text-weight-bold">ตำแหน่ง : </span>
+          <q-btn-toggle v-model="filterRole" rounded unelevated toggle-color="brown-7" color="grey-3"
             text-color="grey-8" :options="[
-              { label: 'ทั้งหมด', value: null },
+              { label: 'Total', value: null },
               { label: 'Manager', value: 'Manager' },
               { label: 'Supervisor', value: 'Supervisor' },
               { label: 'Employee', value: 'Employee' }
@@ -53,10 +53,10 @@
 
         <!-- start box status -->
         <div class="col-12 col-md-auto">
-          <span class="text-grey-7 q-mr-sm text-caption text-weight-bold">สถานะ : </span>
-          <q-btn-toggle v-model="filterStatus" rounded unelevated toggle-color="brown-6" color="grey-3"
+          <span class="text-black q-mr-sm text-caption text-weight-bold">สถานะ : </span>
+          <q-btn-toggle v-model="filterStatus" rounded unelevated toggle-color="brown-7" color="grey-3"
             text-color="grey-8" :options="[
-              { label: 'ทั้งหมด', value: null },
+              { label: 'Total', value: null },
               { label: 'Working', value: 'Working' },
               { label: 'Lay off', value: 'Lay off' },
               { label: 'Terminated', value: 'Terminated' }
@@ -595,9 +595,10 @@ function onReset() {
 } */
 
 .page-header {
-  background: #f8f1e7;
-  border-radius: 16px;
-  padding: 16px 20px;
+  padding: 18px 24px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fffaf5, #f3e7d7);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
 }
 
 .page-title {
