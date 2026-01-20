@@ -26,7 +26,7 @@
           <!-- end search bar -->
 
           <!-- start add button -->
-          <q-btn class="bg-brown-6" color="primary" icon="add" label="เพิ่มพนักงาน" unelevated rounded @click="dialog = true" />
+          <q-btn style="background-color: #6f4e37; color: white;" icon="add" label="เพิ่มพนักงาน" unelevated rounded @click="dialog = true" />
           <!-- end add button -->
         </div>
         <!-- end box search bar , add button -->
@@ -80,19 +80,21 @@
       <!-- start card dialog -->
       <q-card style="width: 600px; max-width: 90vw;">
         <!-- start title dialog add , edit -->
-        <q-card-section class="row items-center q-pb-none">
+        <q-card-section class="row items-center" style="background-color: #6f4e37; color: white;">
           <div class="text-h6 text-weight-bold">
             {{ id == 0 ? 'เพิ่มพนักงานใหม่' : 'แก้ไขข้อมูลพนักงาน' }}
           </div>
           <q-space />
           <!-- start cancel dialog -->
-          <q-btn icon="close" flat round dense v-close-popup text-color="grey" />
+          <q-btn icon="close" flat round dense v-close-popup text-color="white" />
           <!-- end cancel dialog -->
         </q-card-section>
         <!-- end title dialog add , edit -->
-        <q-separator class="q-my-md" />
+
+        <!-- <q-separator class="q-my-md" /> -->
+
         <!-- start card add , edit -->
-        <q-card-section class="q-pt-none q-px-lg">
+        <q-card-section class="q-px-lg">
           <!-- start form -->
           <q-form ref="form" @submit="onSubmit" @reset="onReset">
             <!-- start choose avatar -->
@@ -127,17 +129,17 @@
               <div class="col-12 col-sm-6">
                 <q-input outlined dense v-model="name" label="ชื่อพนักงาน" lazy-rules
                   :rules="[(val) => (val && val.length > 0) || 'โปรดกรอกชื่อพนักงาน']">
-                  <template v-slot:prepend><q-icon name="badge" color="primary" /></template>
+                  <template v-slot:prepend><q-icon name="badge" color="brown" /></template>
                 </q-input>
 
                 <q-input outlined dense type="password" v-model="password" label="รหัสผ่าน" lazy-rules
                   :rules="[(val) => (val !== null && val !== '') || 'โปรดกรอกรหัสผ่าน']">
-                  <template v-slot:prepend><q-icon name="lock" color="primary" /></template>
+                  <template v-slot:prepend><q-icon name="lock" color="brown" /></template>
                 </q-input>
 
                 <q-select outlined dense v-model="role" :options="roleOptions" label="ตำแหน่ง" emit-value map-options
                   lazy-rules :rules="[(val) => !!val || 'โปรดเลือกตำแหน่งพนักงาน']">
-                  <template v-slot:prepend><q-icon name="work" color="primary" /></template>
+                  <template v-slot:prepend><q-icon name="work" color="brown" /></template>
                 </q-select>
               </div>
               <!-- end user form left -->
@@ -146,17 +148,17 @@
               <div class="col-12 col-sm-6">
                 <q-input outlined dense v-model="email" label="อีเมล" lazy-rules
                   :rules="[(val) => (val && val.length > 0) || 'โปรดกรอกอีเมล']">
-                  <template v-slot:prepend><q-icon name="email" color="primary" /></template>
+                  <template v-slot:prepend><q-icon name="email" color="brown" /></template>
                 </q-input>
 
                 <q-input outlined dense v-model="telephone" label="เบอร์โทรศัพท์" mask="###-#######" lazy-rules
                   :rules="[(val) => (val && val.length > 0) || 'โปรดกรอกเบอร์โทรศัพท์']">
-                  <template v-slot:prepend><q-icon name="phone" color="primary" /></template>
+                  <template v-slot:prepend><q-icon name="phone" color="brown" /></template>
                 </q-input>
 
                 <q-input outlined dense type="number" v-model="salary" label="เงินเดือน" lazy-rules
                   :rules="[(val) => !!val || 'โปรดกรอกเงินเดือนพนักงาน']">
-                  <template v-slot:prepend><q-icon name="payments" color="primary" /></template>
+                  <template v-slot:prepend><q-icon name="payments" color="brown" /></template>
                 </q-input>
               </div>
               <!-- end user form right -->
@@ -165,7 +167,7 @@
               <div class="col-12">
                 <q-select outlined dense v-model="status" :options="statusOptions" label="สถานะการทำงาน" emit-value
                   map-options lazy-rules :rules="[(val) => !!val || 'โปรดเลือกสถานะพนักงาน']">
-                  <template v-slot:prepend><q-icon name="toggle_on" color="primary" /></template>
+                  <template v-slot:prepend><q-icon name="toggle_on" color="brown" /></template>
                   <template v-slot:option="scope">
                     <q-item v-bind="scope.itemProps">
                       <q-item-section>
@@ -180,9 +182,9 @@
             <!-- end user form -->
 
             <!-- start button cancel , summit -->
-            <q-card-actions align="right" class="text-primary q-pt-md">
-              <q-btn flat label="ยกเลิก" color="grey" v-close-popup @click="reset" />
-              <q-btn unelevated label="บันทึกข้อมูล" color="primary" @click="save" />
+            <q-card-actions align="right" class="bg-grey-1">
+              <q-btn flat label="ยกเลิก" color="brown-8" v-close-popup @click="reset" />
+              <q-btn unelevated label="บันทึกข้อมูล" style="background-color: #6f4e37; color: white;" @click="save" />
             </q-card-actions>
             <!-- end button cancel , summit -->
           </q-form>
