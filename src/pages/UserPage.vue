@@ -10,7 +10,7 @@
           <div class="row items-center">
             <q-icon name="assignment_ind" size="35px" class="q-mr-md text-brown-8" />
             <div>
-              <div class="page-title">รายชื่อพนักงาน</div>
+              <div class="page-title">ข้อมูลพนักงาน</div>
               <div class="page-subtitle">จัดการข้อมูลพนักงานในร้าน D-Coffee</div>
             </div>
           </div>

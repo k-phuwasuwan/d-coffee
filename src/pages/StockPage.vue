@@ -5,8 +5,8 @@
       <div class="row items-center q-mb-md justify-between">
         <q-icon name="coffee" size="40px" class="header-icon q-mr-md" />
         <div>
-          <div class="page-title">ตารางวัตถุดิบ</div>
-          <div class="page-subtitle">จัดการข้อมูลวัตถุดิบในร้าน D-Coffee</div>
+          <div class="page-title">คลังวัตถุดิบ</div>
+          <div class="page-subtitle">จัดการคลังวัตถุดิบในร้าน D-Coffee</div>
         </div>
         <q-space />
         <div class="col-12 col-md-5 text-right row justify-end q-gutter-sm">
