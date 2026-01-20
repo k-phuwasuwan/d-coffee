@@ -23,7 +23,7 @@
       <q-card-section>
         <div class="row items-center justify-between q-gutter-y-sm">
 
-          <div class="row items-center bg-brown-7 rounded-borders q-pa-xs">
+          <div class="row items-center rounded-borders q-pa-xs" style="background-color:#6f4e37;color:white">
             <q-btn flat round color="white" icon="chevron_left" @click="prevMonth" />
             <div class="text-h6 text-capitalize text-white q-px-md text-weight-bold"
               style="min-width: 180px; text-align: center;">
@@ -52,7 +52,7 @@
       <q-card-section class="q-pa-md">
         <div class="calendar-grid">
           <div v-for="day in daysOfWeek" :key="day"
-            class="text-center text-weight-bold q-pb-sm text-white bg-brown-7 rounded-borders q-py-xs">
+            class="text-center text-weight-bold q-pb-sm text-white rounded-borders q-py-xs" style="background-color:#6f4e37;color:white">
             {{ day }}
           </div>
 
@@ -98,7 +98,7 @@
 
     <q-dialog v-model="showDialog" transition-show="scale" transition-hide="scale">
       <q-card style="min-width: 350px" class="rounded-borders" v-if="selectedShift">
-        <q-card-section class="bg-brown-9 text-white row items-center">
+        <q-card-section class="row items-center" style="background-color:#6f4e37;color:white">
           <div class="text-h6">รายละเอียดงาน</div>
           <q-space />
           <q-btn icon="close" flat round dense v-close-popup text-color="white" />
