@@ -1,29 +1,33 @@
 <template>
-  <q-page padding style="background-color: #e2cfac">
+  <q-page padding class="bg-page">
     <!-- แถบบน -->
-    <div class="q-mb-lg bg-white q-pa-md rounded-borders shadow-1">
+    <q-card class="page-header q-mb-lg">
       <div class="row items-center q-mb-md justify-between">
-        <div class="col-12 col-md-5">
-          <div class="text-h6 text-primary q-mb-xs">ตารางวัตถุดิบ</div>
-          <div class="text-caption text-grey-7">จัดการข้อมูลวัตถุดิบในร้าน D-Coffee</div>
+        <q-icon name="coffee" size="40px" class="header-icon q-mr-md" />
+        <div>
+          <div class="page-title">ตารางวัตถุดิบ</div>
+          <div class="page-subtitle">จัดการข้อมูลวัตถุดิบในร้าน D-Coffee</div>
         </div>
+        <q-space />
         <div class="col-12 col-md-5 text-right row justify-end q-gutter-sm">
-          <q-input outlined dense rounded v-model="stockStore.filter" placeholder="ค้นหาชื่อวัตถุ..."
+          <q-input outlined dense rounded v-model="stockStore.filter" placeholder="ค้นหาชื่อวัตถุดิบ"
             style="min-width: 200px;">
             <template v-slot:prepend><q-icon name="search" /></template>
           </q-input>
-          <q-btn color="primary" icon="add" label="เพิ่มวัตถดิบ" unelevated rounded @click="dialog = true" />
+          <q-btn style="background-color: #6f4e37; color: white; text-align: center;" icon="add" label="เพิ่มวัตถุดิบ"
+            unelevated rounded @click="dialog = true" />
         </div>
       </div>
+
 
       <q-separator class="q-mb-md" />
 
       <div class="row q-col-gutter-md items-center">
         <div class="col-12 col-md-auto">
           <q-icon name="filter_alt" color="" class="q-mr-sm" size="xs" />
-          <span class="text-grey-7 q-mr-sm text-caption text-weight-bold">สถานะสต็อก : </span>
-          <q-btn-toggle v-model="filterStock" rounded unelevated toggle-color="primary" color="grey-3"
-            text-color="grey-8" :options="[
+          <span class="text-grey-10 q-mr-sm text-caption text-weight-bold">สถานะสต็อก : </span>
+          <q-btn-toggle v-model="filterStock" rounded unelevated color="grey-3" text-color="grey-10"
+            toggle-color="brown-7" :options="[
               { label: 'ทั้งหมด', value: null },
               { label: 'ใกล้หมดสต็อก', value: 'isLow' },
               { label: 'หมดสต็อก', value: 'isOut' },
@@ -31,9 +35,9 @@
         </div>
 
         <div class="col-12 col-md-auto">
-          <span class="text-grey-7 q-mr-sm text-caption text-weight-bold">สถานะวันหมดอายุ : </span>
-          <q-btn-toggle v-model="filterExp" rounded unelevated toggle-color="primary" color="grey-3" text-color="grey-8"
-            :options="[
+          <span class="text-grey-10 q-mr-sm text-caption text-weight-bold">สถานะวันหมดอายุ : </span>
+          <q-btn-toggle v-model="filterExp" rounded unelevated toggle-color="brown-7" color="grey-3"
+            text-color="grey-10" active-class="coffee-active" :options="[
               { label: 'ทั้งหมด', value: null },
               { label: 'ใกล้หมดอายุ', value: 'nearExpiry' },
               { label: 'หมดอายุ', value: 'Expired' },
@@ -44,7 +48,7 @@
         <q-btn v-if="statusFilter.length > 0" flat dense color="negative" icon="restart_alt" label="ล้างตัวกรอง"
           @click="resetFilters" size="sm" />
       </div>
-    </div>
+    </q-card>
 
 
     <!-- dialog เพิ่มของ -->
@@ -84,43 +88,48 @@
 
 
     <!-- ตาราง -->
-    <q-table dense :columns="columns" :rows="filteredRows" :filter="stockStore.filter" table-header-class="bg-primary"
-      :filter-method="stockStore.filterByName" v-model:pagination="stockStore.pagination" :rows-per-page-options="[0]"
-      style="height: 585px;" :row-class="getRowClass">
-      <template v-slot:body-cell-status="props">
-        <q-td :props="props">
-          <q-icon v-if="props.row.qty <= (props.row.total * 0.3) && props.row.qty !== 0" name="warning" color="orange"
-            size="sm" class="q-mr-xs">
-            <q-tooltip>ใกล้หมดสต็อก (เหลือต่ำกว่า 30%)</q-tooltip>
-          </q-icon>
+    <q-card class="table-card">
+      <q-card-section class="q-pa-none table-wrapper">
+        <q-table class="coffee-table" dense :columns="columns" :rows="filteredRows" :filter="stockStore.filter"
+          table-header-class="bg-primary" :filter-method="stockStore.filterByName"
+          v-model:pagination="stockStore.pagination" :rows-per-page-options="[0]" style="height: 585px;"
+          :row-class="getRowClass">
+          <template v-slot:body-cell-status="props">
+            <q-td :props="props">
+              <q-icon v-if="props.row.qty <= (props.row.total * 0.3) && props.row.qty !== 0" name="warning"
+                color="orange" size="sm" class="q-mr-xs">
+                <q-tooltip>ใกล้หมดสต็อก (เหลือต่ำกว่า 30%)</q-tooltip>
+              </q-icon>
 
-          <q-icon v-if="props.row.qty === 0" name="warning" color="negative" size="sm" class="q-mr-xs">
-            <q-tooltip>วัตถุดิบหมดสต็อก</q-tooltip>
-          </q-icon>
+              <q-icon v-if="props.row.qty === 0" name="warning" color="negative" size="sm" class="q-mr-xs">
+                <q-tooltip>วัตถุดิบหมดสต็อก</q-tooltip>
+              </q-icon>
 
-          <q-icon v-if="isNearExpiry(props.row.exp)" name="event_busy" color="warning" size="sm">
-            <q-tooltip>วัตถุดิบใกล้หมดอายุ</q-tooltip>
-          </q-icon>
+              <q-icon v-if="isNearExpiry(props.row.exp)" name="event_busy" color="warning" size="sm">
+                <q-tooltip>วัตถุดิบใกล้หมดอายุ</q-tooltip>
+              </q-icon>
 
-          <q-icon v-if="isExpired(props.row.exp)" name="event_busy" color="red" size="sm">
-            <q-tooltip>วัตถุดิบหมดอายุ</q-tooltip>
-          </q-icon>
+              <q-icon v-if="isExpired(props.row.exp)" name="event_busy" color="red" size="sm">
+                <q-tooltip>วัตถุดิบหมดอายุ</q-tooltip>
+              </q-icon>
 
-          <q-icon
-            v-if="props.row.qty > (props.row.total * 0.3) && !isNearExpiry(props.row.exp) && !isExpired(props.row.exp)"
-            name="check_circle" color="positive" size="sm">
-            <q-tooltip>ปกติ</q-tooltip>
-          </q-icon>
-        </q-td>
-      </template>
+              <q-icon
+                v-if="props.row.qty > (props.row.total * 0.3) && !isNearExpiry(props.row.exp) && !isExpired(props.row.exp)"
+                name="check_circle" color="positive" size="sm">
+                <q-tooltip>ปกติ</q-tooltip>
+              </q-icon>
+            </q-td>
+          </template>
 
-      <template v-slot:body-cell-operation="props">
-        <q-td :props="props">
-          <q-btn flat icon="edit" color="primary" @click="edit(props.row)"></q-btn>
-          <q-btn flat icon="delete" color="negative" @click="remove(props.row)"></q-btn>
-        </q-td>
-      </template>
-    </q-table>
+          <template v-slot:body-cell-operation="props">
+            <q-td :props="props">
+              <q-btn flat icon="edit" color="primary" @click="edit(props.row)"></q-btn>
+              <q-btn flat icon="delete" color="negative" @click="remove(props.row)"></q-btn>
+            </q-td>
+          </template>
+        </q-table>
+      </q-card-section>
+    </q-card>
 
   </q-page>
 
@@ -425,5 +434,72 @@ function resetFilters() {
 :deep(.bg-orange-1:hover td) {
   background-color: inherit !important;
   filter: brightness(0.95);
+}
+
+/*Med*/
+.bg-page {
+  background-color: #e2cfac;
+}
+
+.page-header {
+  padding: 18px 24px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fffaf5, #f3e7d7);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.page-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #4b2e1f;
+}
+
+.page-subtitle {
+  font-size: 14px;
+  color: #8a6d55;
+  margin-top: 2px;
+}
+
+:deep(.coffee-toggle .q-btn--active) {
+  background-color: #6f4e37 !important;
+  color: #fff !important;
+}
+
+:deep(.coffee-active) {
+  background-color: #6f4e37 !important;
+  color: white !important;
+}
+
+.table-card {
+  border-radius: 18px;
+  overflow: hidden;
+  background: #fffdf9;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+}
+
+.table-wrapper {
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+:deep(.coffee-table thead th) {
+  color: #fffaf5;
+  font-weight: 600;
+  font-size: 14px;
+  border: none;
+  background-color:
+    #6f4e37;
+}
+
+:deep(.q-field--outlined .q-field__control::before) {
+  border-color: #6f4e37;
+  background-color: white;
+  border-width: 2px;
+}
+
+.header-icon {
+  color: #6f4e37;
+  padding: 10px;
+  border-radius: 12px;
 }
 </style>

@@ -141,7 +141,8 @@ const pagination = ref({
   font-weight: 600;
   font-size: 14px;
   border: none;
-  background-color: #6f4e37;
+  background-color:
+    #6f4e37;
 }
 
 .header-icon {

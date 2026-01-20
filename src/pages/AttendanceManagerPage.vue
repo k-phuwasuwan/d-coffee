@@ -457,7 +457,7 @@ function decreaseCount() {
   color: #fffaf5;
   font-weight: 600;
   font-size: 14px;
-  background-color: #4b3621;
+  background-color: #6f4e37;
 }
 
 .header-icon {

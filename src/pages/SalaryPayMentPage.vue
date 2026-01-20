@@ -20,7 +20,7 @@
     <!-- ===== TABLE ===== -->
     <q-card class="table-card">
       <q-card-section class="q-pa-none table-wrapper">
-        <q-table :rows="salaryRows" :columns="columns" row-key="id" flat bordered class="fixe-table shadow-5">
+        <q-table :rows="salaryRows" :columns="columns" row-key="id" flat class="fixe-table shadow-5">
 
           <!-- ===== STATUS ===== -->
           <template v-slot:body-cell-status="props">
@@ -284,12 +284,12 @@ function netSalary(row: SalaryRow) {
 
 
 const columns: QTableColumn<SalaryRow>[] = [
-  { name: 'name', label: 'Name', field: 'name', align: 'left', style: 'width: 140px' },
-  { name: 'role', label: 'Role', field: 'role', align: 'center', style: 'width: 120px' },
+  { name: 'name', label: 'ชื่อ', field: 'name', align: 'left' },
+  { name: 'role', label: 'ตำแหน่ง', field: 'role', align: 'left' },
 
   {
     name: 'baseSalary',
-    label: 'Base Salary',
+    label: 'เงินเดือนพื้นฐาน',
     field: 'baseSalary',
     align: 'right',
     style: 'width: 140px',
@@ -297,14 +297,14 @@ const columns: QTableColumn<SalaryRow>[] = [
   },
   {
     name: 'otHours',
-    label: 'OT (ชั่วโมง)',
+    label: 'โอที (ชั่วโมง)',
     field: 'otHours',
     align: 'center',
-    style: 'width: 120px'
+    style: 'width: 100px'
   },
   {
     name: 'otAmount',
-    label: 'OT (บาท)',
+    label: 'ค่าโอที (บาท)',
     field: 'otAmount',
     align: 'right',
     style: 'width: 120px',
@@ -312,32 +312,32 @@ const columns: QTableColumn<SalaryRow>[] = [
   },
   {
     name: 'netSalary',
-    label: 'Net Salary',
+    label: 'เงินเดือนสุทธิ',
     field: row => netSalary(row),
     align: 'right',
-    style: 'width: 140px',
+    style: 'width: 150px',
     format: v => `฿ ${v.toLocaleString()}`
   },
   {
     name: 'paydate',
-    label: 'วันที่จ่าย',
+    label: 'วันที่จ่ายเงิน',
     field: 'paydate',
     align: 'center',
     style: 'width: 120px'
   },
   {
     name: 'status',
-    label: 'Status',
+    label: 'สถานะ',
     field: 'status',
     align: 'center',
     style: 'width: 120px'
   },
   {
     name: 'action',
-    label: 'Action',
+    label: 'การจัดการ',
     field: () => '',
     align: 'center',
-    style: 'width: 140px'
+    style: 'width: 150px'
   }
 ]
 
@@ -480,11 +480,13 @@ function openAllReceipt() {
 }
 
 .fixe-table {
-  table-layout: fixed;
+  table-layout: auto;
+  width: 100%;
 }
 
-.fixe-table th,
-.fixe-table td {
+
+:deep(.q-table td.text-right),
+:deep(.q-table th.text-right) {
   white-space: nowrap;
 }
 
