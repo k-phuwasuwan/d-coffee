@@ -42,7 +42,7 @@
           <q-icon name="filter_alt" color="" class="q-mr-sm" size="xs" />
           <span class="text-black q-mr-sm text-caption text-weight-bold">ตำแหน่ง : </span>
           <q-btn-toggle v-model="filterRole" rounded unelevated toggle-color="brown-7" color="grey-3"
-            text-color="grey-8" :options="[
+            text-color="black" :options="[
               { label: 'Total', value: null },
               { label: 'Manager', value: 'Manager' },
               { label: 'Supervisor', value: 'Supervisor' },
@@ -55,7 +55,7 @@
         <div class="col-12 col-md-auto">
           <span class="text-black q-mr-sm text-caption text-weight-bold">สถานะ : </span>
           <q-btn-toggle v-model="filterStatus" rounded unelevated toggle-color="brown-7" color="grey-3"
-            text-color="grey-8" :options="[
+            text-color="black" :options="[
               { label: 'Total', value: null },
               { label: 'Working', value: 'Working' },
               { label: 'Lay off', value: 'Lay off' },
