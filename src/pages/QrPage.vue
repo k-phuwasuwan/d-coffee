@@ -371,6 +371,7 @@ function hasBuyItems(buyIds: number[]) {
 
 
 
+
 function formatCurrency(n: number) {
   return n.toLocaleString('th-TH', {
     style: 'currency',
@@ -519,35 +520,66 @@ function applyPromotion(p: Promotion) {
     )
   }
 
-  // 🔹 โปรแถม
+  // 🔹 โปรแถม (ตามจำนวนที่ซื้อ)
   if (p.type === 'BUY_X_GET_Y') {
+
+    // 1️⃣ หาจำนวนที่ซื้อได้จริงของตัวหลัก
+    const buyCounts = p.buyProductIds
+      .filter((id): id is number => id !== null)
+      .map(buyId => {
+        const item = checkoutStore.productItems.find(
+          it => it.product.id === buyId && !it.isFree
+        )
+        return item?.amount ?? 0
+      })
+
+    // จำนวนชุดโปรที่ใช้ได้ (เช่น ซื้อ 2 ตัว → ได้ 2)
+    const promoCount = Math.min(...buyCounts)
+
+    if (promoCount <= 0) return
+
+    // 2️⃣ จัดการของแถม
     p.freeProductIds
       .filter((id): id is number => id !== null)
       .forEach(freeId => {
 
+        const existing = checkoutStore.productItems.find(
+          it => it.product.id === freeId && it.isFree
+        )
+
+        if (existing) {
+          // ✅ ถ้ามีของแถมแล้ว → อัปเดตจำนวนให้ตรง
+          existing.amount = promoCount
+          return
+        }
+
         const product = useProductStore().products.find(pr => pr.id === freeId)
         if (!product) return
 
+        // ✅ ถ้ายังไม่มี → เพิ่มใหม่
         checkoutStore.productItems.push({
           id: Date.now() + freeId,
           product,
-          amount: 1,
+          amount: promoCount,
           isFree: true
         })
       })
   }
 
+
   showPromoDialog.value = false
 }
 function clearPromotionEffect() {
-  // ลบของแถมทั้งหมด
-  checkoutStore.productItems = checkoutStore.productItems.filter(
-    it => !it.isFree
+  // ✅ ลบของแถมแบบไม่ทำลาย reference
+  checkoutStore.productItems.splice(
+    0,
+    checkoutStore.productItems.length,
+    ...checkoutStore.productItems.filter(it => !it.isFree)
   )
 
-  // ล้างส่วนลด
   discount.value = 0
 }
+
 
 
 
