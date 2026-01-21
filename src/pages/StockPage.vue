@@ -81,7 +81,7 @@
 
         <q-card-actions align="right" class="text-primary">
           <q-btn style="color:firebrick;" flat label="Cancel" @click="reset" />
-          <q-btn flat label="Summit" @click="save" />
+          <q-btn flat style="color:green;" label="Summit" @click="save" />
         </q-card-actions>
       </q-card>
     </q-dialog>
