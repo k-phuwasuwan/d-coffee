@@ -42,7 +42,7 @@
         <!-- รายการเบิกใช้งาน -->
         <div class="col-12 col-md-6">
           <q-card class="cart-card shadow-2" flat bordered style="border-radius: 18px;">
-            <q-card-section class="row items-center justify-between bg-brown-7">
+            <q-card-section class="row items-center justify-between" style="background-color: #6f4e37; color: white;">
               <div class="text-h5 text-white text-bold">รายการเบิกใช้งาน</div>
               <q-btn size="sm" dense flat round icon="delete_sweep" color="white" @click="clearAll"
                 title="ล้างทั้งหมด" />
