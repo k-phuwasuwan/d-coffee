@@ -659,6 +659,8 @@ const printReport = () => window.print();
 
 .brown-select :deep(.q-field__control) {
   background-color: #6f4e37;
+  color: #6f4e37;
+
   border-radius: 12px;
 }
 

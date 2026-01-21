@@ -2,9 +2,10 @@
   <q-page padding style="background-color: #e2cfac">
     <q-card class="page-header q-mb-md">
       <div class="row items-center">
+        <q-icon name="style" size="40px" class="header-icon q-mr-md" />
         <div>
           <div class="page-title">จัดการโปรโมชั่น</div>
-          <div class="page-subtitle">การจัดการโปรโมชั่นและส่วนลด</div>
+          <div class="page-subtitle">การจัดการโปรโมชั่นและส่วนลดของร้าน D-coffee</div>
         </div>
         <q-space />
 
@@ -12,150 +13,148 @@
           <q-btn style="padding-left: 10px;" color="brown" icon="add" label="เพิ่มโปรโมชัน" @click="openAddDialog" />
         </div>
       </div>
-      <q-card class="table-card">
-        <q-card-section class="q-pa-none table-wrapper">
-          <q-table flat bordered :rows="store.promotions" :columns="columns" row-key="id" class="promotion-table">
+    </q-card>
+    <q-card class="table-card">
+      <q-card-section class="q-pa-none table-wrapper">
+        <q-table flat bordered :rows="store.promotions" :columns="columns" row-key="id" class="promotion-table">
 
-            <!-- ชื่อโปร -->
-            <template #body-cell-name="props">
-              <q-td :props="props">
-                <div class="text-weight-bold">{{ props.row.name }}</div>
-              </q-td>
-            </template>
+          <!-- ชื่อโปร -->
+          <template #body-cell-name="props">
+            <q-td :props="props">
+              <div class="text-weight-bold">{{ props.row.name }}</div>
+            </q-td>
+          </template>
 
-            <!-- วันที่ -->
-            <template #body-cell-date="props">
-              <q-td :props="props">
-                {{ props.row.startAt }} – {{ props.row.endAt }}
-              </q-td>
-            </template>
+          <!-- วันที่ -->
+          <template #body-cell-date="props">
+            <q-td :props="props">
+              {{ props.row.startAt }} – {{ props.row.endAt }}
+            </q-td>
+          </template>
 
-            <!-- รายละเอียด -->
-            <template #body-cell-detail="props">
-              <q-td :props="props">
-                <div v-if="props.row.type === 'PERCENT_DISCOUNT'">
-                  ลด {{ props.row.percent }} %
+          <!-- รายละเอียด -->
+          <template #body-cell-detail="props">
+            <q-td :props="props">
+              <div v-if="props.row.type === 'PERCENT_DISCOUNT'">
+                ลด {{ props.row.percent }} %
+              </div>
+
+              <div v-else>
+                <div>
+                  <b>ซื้อ:</b>
+                  <span v-for="id in props.row.buyProductIds" :key="'b-' + id"
+                    style="margin-left:6px; margin-right:6px;">
+                    {{ getProductName(id) }}
+                  </span>
                 </div>
 
-                <div v-else>
-                  <div>
-                    <b>ซื้อ:</b>
-                    <span v-for="id in props.row.buyProductIds" :key="'b-' + id"
-                      style="margin-left:6px; margin-right:6px;">
-                      {{ getProductName(id) }}
-                    </span>
-                  </div>
-
-                  <div style="margin-top:4px;">
-                    <b>แถม:</b>
-                    <span v-for="id in props.row.freeProductIds" :key="'f-' + id"
-                      style="margin-left:6px; margin-right:6px;">
-                      {{ getProductName(id) }}
-                    </span>
-                  </div>
+                <div style="margin-top:4px;">
+                  <b>แถม:</b>
+                  <span v-for="id in props.row.freeProductIds" :key="'f-' + id"
+                    style="margin-left:6px; margin-right:6px;">
+                    {{ getProductName(id) }}
+                  </span>
                 </div>
-              </q-td>
-            </template>
+              </div>
+            </q-td>
+          </template>
 
-            <!-- สถานะ -->
-            <template #body-cell-active="props">
-              <q-td :props="props">
-                <q-toggle :model-value="props.row.active" @update:model-value="store.togglePromotion(props.row.id)" />
-              </q-td>
-            </template>
+          <!-- สถานะ -->
+          <template #body-cell-active="props">
+            <q-td :props="props">
+              <q-toggle :model-value="props.row.active" @update:model-value="store.togglePromotion(props.row.id)" />
+            </q-td>
+          </template>
 
-            <!-- จัดการ -->
-            <template #body-cell-actions="props">
-              <q-td :props="props">
-                <q-btn flat dense icon="edit" color="primary" @click="editPromotion(props.row)" />
-                <q-btn flat dense icon="delete" color="red" @click="store.removePromotion(props.row.id)" />
-              </q-td>
-            </template>
-          </q-table>
+          <!-- จัดการ -->
+          <template #body-cell-actions="props">
+            <q-td :props="props">
+              <q-btn flat dense icon="edit" color="primary" @click="editPromotion(props.row)" />
+              <q-btn flat dense icon="delete" color="red" @click="store.removePromotion(props.row.id)" />
+            </q-td>
+          </template>
+        </q-table>
+      </q-card-section>
+    </q-card>
+
+
+    <!-- DIALOG -->
+    <q-dialog v-model="open">
+      <q-card style="width: 420px">
+        <q-card-section class="text-h6">
+          {{ editingId === null ? 'เพิ่มโปรโมชัน' : 'แก้ไขโปรโมชัน' }}
         </q-card-section>
-      </q-card>
 
+        <q-card-section class="q-gutter-md">
 
+          <q-input v-model="form.name" label="ชื่อโปรโมชัน" />
 
-      <!-- DIALOG -->
-      <q-dialog v-model="open">
-        <q-card style="width: 420px">
-          <q-card-section class="text-h6">
-            {{ editingId === null ? 'เพิ่มโปรโมชัน' : 'แก้ไขโปรโมชัน' }}
-          </q-card-section>
+          <q-select v-model="form.type" :options="types" label="ประเภทโปร" emit-value map-options />
 
-          <q-card-section class="q-gutter-md">
+          <q-input v-model="form.startAt" label="วันเริ่มโปร" readonly>
+            <template #append>
+              <q-icon name="event">
+                <q-popup-proxy cover>
+                  <q-date v-model="form.startAt" mask="YYYY-MM-DD" />
+                </q-popup-proxy>
+              </q-icon>
+            </template>
+          </q-input>
 
-            <q-input v-model="form.name" label="ชื่อโปรโมชัน" />
+          <q-input v-model="form.endAt" label="วันสิ้นสุดโปร" readonly>
+            <template #append>
+              <q-icon name="event">
+                <q-popup-proxy cover>
+                  <q-date v-model="form.endAt" mask="YYYY-MM-DD" />
+                </q-popup-proxy>
+              </q-icon>
+            </template>
+          </q-input>
 
-            <q-select v-model="form.type" :options="types" label="ประเภทโปร" emit-value map-options />
+          <q-input v-if="form.type === 'PERCENT_DISCOUNT'" v-model.number="form.percent" type="number"
+            label="ส่วนลด (%)" />
 
-            <q-input v-model="form.startAt" label="วันเริ่มโปร" readonly>
-              <template #append>
-                <q-icon name="event">
-                  <q-popup-proxy cover>
-                    <q-date v-model="form.startAt" mask="YYYY-MM-DD" />
-                  </q-popup-proxy>
-                </q-icon>
-              </template>
-            </q-input>
+          <div v-if="form.type === 'BUY_X_GET_Y'" class="q-gutter-md">
 
-            <q-input v-model="form.endAt" label="วันสิ้นสุดโปร" readonly>
-              <template #append>
-                <q-icon name="event">
-                  <q-popup-proxy cover>
-                    <q-date v-model="form.endAt" mask="YYYY-MM-DD" />
-                  </q-popup-proxy>
-                </q-icon>
-              </template>
-            </q-input>
+            <div>
+              <div class="text-caption">เมนูที่ต้องซื้อ</div>
 
-            <q-input v-if="form.type === 'PERCENT_DISCOUNT'" v-model.number="form.percent" type="number"
-              label="ส่วนลด (%)" />
-
-            <div v-if="form.type === 'BUY_X_GET_Y'" class="q-gutter-md">
-
-              <div>
-                <div class="text-caption">เมนูที่ต้องซื้อ</div>
-
-                <div v-for="(_, index) in form.buyProductIds" :key="'buy-' + index"
-                  class="row items-center q-gutter-sm">
-                  <q-select v-model="form.buyProductIds[index]" :options="productOptions" label="ซื้อเมนู" emit-value
-                    map-options class="col" clearable />
-                  <q-btn flat icon="delete" color="red" :disable="form.buyProductIds.length === 1"
-                    @click="removeBuy(index)" />
-                </div>
-
-                <q-btn flat icon="add" label="เพิ่มเมนูซื้อ" @click="addBuy" />
+              <div v-for="(_, index) in form.buyProductIds" :key="'buy-' + index" class="row items-center q-gutter-sm">
+                <q-select v-model="form.buyProductIds[index]" :options="productOptions" label="ซื้อเมนู" emit-value
+                  map-options class="col" clearable />
+                <q-btn flat icon="delete" color="red" :disable="form.buyProductIds.length === 1"
+                  @click="removeBuy(index)" />
               </div>
 
-              <!-- FREE -->
-              <div>
-                <div class="text-caption">เมนูแถม</div>
-
-                <div v-for="(_, index) in form.freeProductIds" :key="'free-' + index"
-                  class="row items-center q-gutter-sm">
-                  <q-select v-model="form.freeProductIds[index]" :options="productOptions" label="แถมเมนู" emit-value
-                    map-options class="col" clearable />
-                  <q-btn flat icon="delete" color="red" :disable="form.freeProductIds.length === 1"
-                    @click="removeFree(index)" />
-                </div>
-
-                <q-btn flat icon="add" label="เพิ่มเมนูแถม" @click="addFree" />
-              </div>
-
+              <q-btn flat icon="add" label="เพิ่มเมนูซื้อ" @click="addBuy" />
             </div>
 
-          </q-card-section>
+            <!-- FREE -->
+            <div>
+              <div class="text-caption">เมนูแถม</div>
 
-          <q-card-actions align="right">
-            <q-btn flat label="ยกเลิก" @click="resetForm" />
-            <q-btn color="brown" :label="editingId === null ? 'เพิ่ม' : 'บันทึก'" @click="savePromotion" />
-          </q-card-actions>
+              <div v-for="(_, index) in form.freeProductIds" :key="'free-' + index"
+                class="row items-center q-gutter-sm">
+                <q-select v-model="form.freeProductIds[index]" :options="productOptions" label="แถมเมนู" emit-value
+                  map-options class="col" clearable />
+                <q-btn flat icon="delete" color="red" :disable="form.freeProductIds.length === 1"
+                  @click="removeFree(index)" />
+              </div>
 
-        </q-card>
-      </q-dialog>
-    </q-card>
+              <q-btn flat icon="add" label="เพิ่มเมนูแถม" @click="addFree" />
+            </div>
+
+          </div>
+
+        </q-card-section>
+
+        <q-card-actions align="right">
+          <q-btn flat label="ยกเลิก" @click="resetForm" />
+          <q-btn color="brown" :label="editingId === null ? 'เพิ่ม' : 'บันทึก'" @click="savePromotion" />
+        </q-card-actions>
+
+      </q-card>
+    </q-dialog>
   </q-page>
 </template>
 
@@ -303,6 +302,12 @@ const columns: QTableColumn<Promotion>[] = [
 ]
 </script>
 <style scoped>
+.header-icon {
+  color: #6f4e37;
+  padding: 10px;
+  border-radius: 12px;
+}
+
 .page-header {
   background: linear-gradient(180deg,
       #fffaf5,
